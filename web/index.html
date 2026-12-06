@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elf-Me Studio (Rust Edition)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #0b1220;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #ef4444;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; }
+    .badge {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+    .tabs { display: flex; gap: 8px; }
+    button, .btn {
+      background: #334155;
+      color: var(--text);
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    button:hover, .btn:hover { background: #475569; }
+    button.primary { background: var(--accent); border-color: #dc2626; }
+    button.primary:hover { background: #dc2626; }
+    button.success { background: #059669; border-color: #10b981; }
+    button.success:hover { background: #047857; }
+    button.active-tab { background: #f8fafc; color: #0f172a; border-color: #f8fafc; }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 270px 1fr 340px;
+      gap: 16px;
+      padding: 16px 20px;
+      max-width: 1550px;
+      margin: 0 auto;
+    }
+    @media (max-width: 1120px) {
+      .grid-main { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .card h2 {
+      margin: 0 0 10px 0;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .muted { color: var(--muted); font-size: 0.8rem; }
+    .inbox-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      max-height: 520px;
+      overflow-y: auto;
+      margin-top: 10px;
+    }
+    .inbox-item {
+      background: var(--panel-2);
+      border: 2px solid transparent;
+      border-radius: 8px;
+      padding: 6px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .inbox-item.selected { border-color: var(--accent-2); }
+    .inbox-item img {
+      width: 100%;
+      height: 84px;
+      object-fit: cover;
+      border-radius: 6px;
+      display: block;
+    }
+    .inbox-item span {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .stage-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .stage-box {
+      background: repeating-conic-gradient(#1e293b 0% 25%, #0f172a 0% 50%) 50% / 20px 20px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+    }
+    canvas#studioCanvas {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      cursor: grab;
+    }
+    canvas#studioCanvas:active { cursor: grabbing; }
+
+    .controls { display: flex; flex-direction: column; gap: 10px; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row > * { flex: 1; }
+    label.field { display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; color: var(--muted); }
+    input[type="range"], input[type="text"], select {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 0.82rem;
+    }
+    textarea.prompt-box {
+      width: 100%;
+      min-height: 92px;
+      background: var(--panel-2);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 0.76rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      resize: vertical;
+    }
+
+    /* Planche A4 view */
+    .planche-view { max-width: 1400px; margin: 0 auto; padding: 18px 20px; display: none; }
+    .planche-view.active { display: block; }
+    .studio-view.hidden { display: none; }
+    .dropzone {
+      border: 2px dashed #475569;
+      background: rgba(15, 23, 42, 0.7);
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 16px;
+      transition: 0.15s ease;
+    }
+    .dropzone.dragover { border-color: var(--accent-2); background: rgba(16, 185, 129, 0.1); }
+    .planche-thumbs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .thumb-card {
+      width: 128px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px;
+      text-align: center;
+      position: relative;
+    }
+    .thumb-card img { width: 100%; height: 110px; object-fit: contain; display: block; }
+    .thumb-card .remove-btn {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      padding: 2px 6px;
+      font-size: 0.7rem;
+      background: #991b1b;
+      border-color: #ef4444;
+    }
+
+    .a4-pages { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+    .a4-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      max-width: 100%;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 4px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      padding: 12mm;
+      display: grid;
+      gap: 8mm;
+      align-content: start;
+    }
+    .a4-sheet.cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .a4-sheet.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .cut-slot {
+      border: 1.5px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 82mm;
+      position: relative;
+    }
+    .cut-slot img { max-width: 100%; max-height: 78mm; object-fit: contain; display: block; }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #065f46;
+      color: #ecfdf5;
+      border: 1px solid #10b981;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: 0.2s ease;
+      pointer-events: none;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media print {
+      body { background: #fff; }
+      header, .studio-view, .no-print, .toast { display: none !important; }
+      .planche-view { display: block !important; padding: 0; }
+      .a4-pages { gap: 0; }
+      .a4-sheet {
+        box-shadow: none;
+        margin: 0;
+        page-break-after: always;
+        break-after: page;
+      }
+      .a4-sheet:last-child { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>🎄 Elf-Me Studio</span>
+      <span class="badge">Rust + Web</span>
+    </div>
+    <div class="tabs">
+      <button id="tabStudio" class="active-tab" onclick="switchTab('studio')">1. Atelier Lutin</button>
+      <button id="tabPlanche" onclick="switchTab('planche')">2. Planche A4 (<span id="plancheCount">0</span>)</button>
+    </div>
+  </header>
+
+  <!-- TAB 1: STUDIO -->
+  <main class="studio-view" id="studioView">
+    <div class="grid-main">
+      <!-- Left: Inbox -->
+      <section class="card">
+        <h2>
+          <span>📥 Inbox Collègues</span>
+          <button onclick="grabClipboard()" title="Grab image from clipboard">📋 Grab</button>
+        </h2>
+        <div class="muted">Colle une image avec <code>/elf-me</code> ou clique sur Grab. Astuce : glisse la tête sur le canevas pour laisser dépasser les cheveux !</div>
+        <div class="inbox-list" id="inboxList"></div>
+      </section>
+
+      <!-- Center: Live Canvas -->
+      <section class="card stage-wrap">
+        <div class="row" style="width: 100%;">
+          <button onclick="randomizeElf()">🎲 Lutin au hasard</button>
+          <button class="success" onclick="addCurrentToPlanche()">➕ Ajouter à ma planche</button>
+        </div>
+        <div class="stage-box">
+          <canvas id="studioCanvas" width="540" height="620"></canvas>
+        </div>
+        <div class="muted">Glisse la tête directement sur le lutin • Molette ou sliders pour ajuster taille, rotation et chapeau.</div>
+      </section>
+
+      <!-- Right: Customization & AI Prompt -->
+      <aside class="card controls">
+        <h2>🎨 Personnalisation</h2>
+
+        <label class="field">
+          Nom / Label collègue
+          <input type="text" id="colleagueLabel" placeholder="ex: Alex, Camille..." />
+        </label>
+
+        <div class="row">
+          <label class="field">
+            Tunique
+            <select id="tunicColor" onchange="render()">
+              <option value="#dc2626">Rouge Noël</option>
+              <option value="#16a34a">Vert Sapin</option>
+              <option value="#2563eb">Bleu Roi</option>
+              <option value="#7c3aed">Violet</option>
+              <option value="#db2777">Rose</option>
+              <option value="#d97706">Ambre</option>
+              <option value="#0d9488">Turquoise</option>
+              <option value="#4f46e5">Indigo</option>
+            </select>
+          </label>
+          <label class="field">
+            Chapeau & Bottes
+            <select id="hatColor" onchange="render()">
+              <option value="#15803d">Vert Sapin</option>
+              <option value="#b91c1c">Rouge Noël</option>
+              <option value="#facc15">Or / Jaune</option>
+              <option value="#1d4ed8">Bleu</option>
+              <option value="#6d28d9">Violet</option>
+              <option value="#f97316">Orange</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="row">
+          <label class="field">
+            Collants
+            <select id="tightsStyle" onchange="render()">
+              <option value="stripes_rw">Rayures Rouge/Blanc</option>
+              <option value="stripes_gw">Rayures Vert/Blanc</option>
+              <option value="stripes_pb">Rayures Violet/Noir</option>
+              <option value="stripes_gy">Rayures Vert/Jaune</option>
+              <option value="solid_dark">Uni Sombre</option>
+            </select>
+          </label>
+          <label class="field">
+            Accessoire
+            <select id="accessoryStyle" onchange="render()">
+              <option value="none">Aucun</option>
+              <option value="candy">Sucre d'orge</option>
+              <option value="gift">Paquet cadeau</option>
+              <option value="bell">Grelot doré</option>
+              <option value="mug">Mug de Noël</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field">
+          Taille tête / cheveux: <span id="headScaleVal">1.00</span>
+          <input type="range" id="headScale" min="0.55" max="1.75" step="0.02" value="1.0" oninput="render()" />
+        </label>
+
+        <label class="field">
+          Inclinaison tête: <span id="headRotVal">0°</span>
+          <input type="range" id="headRot" min="-25" max="25" step="1" value="0" oninput="render()" />
+        </label>
+
+        <label class="field">
+          Position & inclinaison chapeau: <span id="hatOffsetVal">0px / 0°</span>
+          <div class="row">
+            <input type="range" id="hatY" min="-55" max="35" step="1" value="0" oninput="render()" />
+            <input type="range" id="hatRot" min="-30" max="30" step="1" value="0" oninput="render()" />
+          </div>
+        </label>
+
+        <hr style="border: 0; border-top: 1px solid var(--border); width: 100%;" />
+
+        <h2>🤖 Mode IA (Gemini / ChatGPT)</h2>
+        <div class="row">
+          <button onclick="copyCompositeAndPrompt()">📋 Copy Image + Prompt</button>
+          <button class="primary" onclick="downloadComposite()">⬇️ PNG Lutin</button>
+        </div>
+        <textarea id="aiPromptBox" class="prompt-box" readonly></textarea>
+      </aside>
+    </div>
+  </main>
+
+  <!-- TAB 2: PLANCHE A4 -->
+  <section class="planche-view" id="plancheView">
+    <div class="dropzone no-print" id="dropzone"
+      ondragover="event.preventDefault(); this.classList.add('dragover')"
+      ondragleave="this.classList.remove('dragover')"
+      ondrop="handleDrop(event)">
+      <strong>📥 Glisse-dépose ici tes lutins générés (ou ceux ajoutés depuis l'atelier)</strong>
+      <div class="muted" style="margin-top: 4px;">
+        Auto-layout A4 instantané • Compatible PNG/JPG/WEBP • Tu peux aussi importer des fichiers depuis ton disque
+      </div>
+      <div class="row" style="max-width: 560px; margin: 12px auto 0;">
+        <input type="file" id="filePicker" accept="image/*" multiple onchange="handleFilePicker(event)" />
+        <label class="field" style="flex: 0 0 150px;">
+          Par page A4
+          <select id="perPageSelect" onchange="renderPlanche()">
+            <option value="4">4 lutins (2x2)</option>
+            <option value="6" selected>6 lutins (2x3)</option>
+            <option value="8">8 lutins (2x4)</option>
+            <option value="9">9 lutins (3x3)</option>
+          </select>
+        </label>
+        <button class="primary no-print" style="flex: 0 0 auto;" onclick="window.print()">🖨️ Imprimer A4</button>
+      </div>
+    </div>
+
+    <div class="planche-thumbs no-print" id="plancheThumbs"></div>
+    <div class="a4-pages" id="a4Pages"></div>
+  </section>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const state = {
+      inbox: [],
+      selectedInboxUrl: null,
+      headImg: null,
+      headX: 270,
+      headY: 165,
+      draggingHead: false,
+      dragOffsetX: 0,
+      dragOffsetY: 0,
+      plancheItems: [] // { id, name, src }
+    };
+
+    const canvas = document.getElementById("studioCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function switchTab(tab) {
+      const isStudio = tab === "studio";
+      document.getElementById("studioView").classList.toggle("hidden", !isStudio);
+      document.getElementById("plancheView").classList.toggle("active", !isStudio);
+      document.getElementById("tabStudio").classList.toggle("active-tab", isStudio);
+      document.getElementById("tabPlanche").classList.toggle("active-tab", !isStudio);
+      if (!isStudio) renderPlanche();
+    }
+
+    async function refreshStatus() {
+      try {
+        const res = await fetch("/api/status");
+        if (!res.ok) return;
+        const data = await res.json();
+        state.inbox = data.inbox || [];
+        renderInboxList();
+        if (!state.selectedInboxUrl && state.inbox.length > 0) {
+          selectInboxItem(state.inbox[0]);
+        }
+      } catch (_) {}
+    }
+
+    function renderInboxList() {
+      const list = document.getElementById("inboxList");
+      list.innerHTML = "";
+      if (state.inbox.length === 0) {
+        list.innerHTML = '<div class="muted" style="grid-column: 1 / -1;">Aucune image dans workspace/inbox. Copie une capture d'écran et lance <code>/elf-me</code> !</div>';
+        return;
+      }
+      for (const item of state.inbox) {
+        const div = document.createElement("div");
+        div.className = "inbox-item" + (state.selectedInboxUrl === item.url ? " selected" : "");
+        div.onclick = () => selectInboxItem(item);
+        div.innerHTML = `<img src="${item.url}?t=${item.modified_ms}" alt="${item.filename}" /><span>${item.filename}</span>`;
+        list.appendChild(div);
+      }
+    }
+
+    function selectInboxItem(item) {
+      state.selectedInboxUrl = item.url;
+      renderInboxList();
+      const baseName = item.filename.replace(/-\d+\.(png|jpg|jpeg|webp)$/i, "");
+      document.getElementById("colleagueLabel").value = baseName;
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        state.headImg = img;
+        state.headX = 270;
+        state.headY = 165;
+        render();
+      };
+      img.src = `${item.url}?t=${item.modified_ms}`;
+    }
+
+    async function grabClipboard() {
+      const label = document.getElementById("colleagueLabel").value.trim() || null;
+      const res = await fetch("/api/grab-clipboard", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ label, crop: null })
+      });
+      if (!res.ok) {
+        showToast("Aucune image dans le presse-papiers");
+        return;
+      }
+      const out = await res.json();
+      showToast("Capturé : " + out.saved);
+      await refreshStatus();
+      const found = state.inbox.find(i => i.filename === out.saved);
+      if (found) selectInboxItem(found);
+    }
+
+    function randomizeElf() {
+      const tunics = ["#dc2626", "#16a34a", "#2563eb", "#7c3aed", "#db2777", "#d97706", "#0d9488", "#4f46e5"];
+      const hats = ["#15803d", "#b91c1c", "#facc15", "#1d4ed8", "#6d28d9", "#f97316"];
+      const tights = ["stripes_rw", "stripes_gw", "stripes_pb", "stripes_gy", "solid_dark"];
+      const accs = ["none", "candy", "gift", "bell", "mug"];
+
+      document.getElementById("tunicColor").value = tunics[Math.floor(Math.random() * tunics.length)];
+      document.getElementById("hatColor").value = hats[Math.floor(Math.random() * hats.length)];
+      document.getElementById("tightsStyle").value = tights[Math.floor(Math.random() * tights.length)];
+      document.getElementById("accessoryStyle").value = accs[Math.floor(Math.random() * accs.length)];
+      document.getElementById("hatRot").value = String(Math.floor(Math.random() * 25) - 12);
+      document.getElementById("hatY").value = String(Math.floor(Math.random() * 21) - 12);
+      render();
+    }
+
+    function drawElfBody(targetCtx, tunic, hat, tights, acc) {
+      // Legs / tights
+      const legPositions = [228, 286];
+      for (const lx of legPositions) {
+        targetCtx.save();
+        targetCtx.beginPath();
+        targetCtx.roundRect(lx, 415, 26, 115, 10);
+        targetCtx.clip();
+
+        if (tights === "solid_dark") {
+          targetCtx.fillStyle = "#1e293b";
+          targetCtx.fillRect(lx, 415, 26, 115);
+        } else {
+          const [c1, c2] =
+            tights === "stripes_gw" ? ["#16a34a", "#f8fafc"] :
+            tights === "stripes_pb" ? ["#7c3aed", "#1e1b4b"] :
+            tights === "stripes_gy" ? ["#15803d", "#fde047"] :
+            ["#dc2626", "#f8fafc"];
+          for (let y = 415; y < 535; y += 16) {
+            targetCtx.fillStyle = ((y - 415) / 16) % 2 === 0 ? c1 : c2;
+            targetCtx.fillRect(lx, y, 26, 16);
+          }
+        }
+        targetCtx.restore();
+
+        // Pointy elf shoe
+        targetCtx.fillStyle = hat;
+        targetCtx.beginPath();
+        targetCtx.moveTo(lx - 6, 522);
+        targetCtx.quadraticCurveTo(lx + 15, 514, lx + 34, 526);
+        targetCtx.quadraticCurveTo(lx + 46, 534, lx + 42, 544);
+        targetCtx.quadraticCurveTo(lx + 18, 548, lx - 12, 544);
+        targetCtx.quadraticCurveTo(-20 + lx, 532, lx - 6, 522);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.strokeStyle = "#0f172a";
+        targetCtx.lineWidth = 2;
+        targetCtx.stroke();
+
+        // Gold bell on shoe tip
+        targetCtx.fillStyle = "#facc15";
+        targetCtx.beginPath();
+        targetCtx.arc(lx + 42, 536, 5.5, 0, Math.PI * 2);
+        targetCtx.fill();
+      }
+
+      // Arms
+      targetCtx.fillStyle = tunic;
+      targetCtx.strokeStyle = "#0f172a";
+      targetCtx.lineWidth = 2;
+
+      // Left arm
+      targetCtx.beginPath();
+      targetCtx.moveTo(212, 265);
+      targetCtx.lineTo(138, 322);
+      targetCtx.lineTo(154, 344);
+      targetCtx.lineTo(220, 298);
+      targetCtx.closePath();
+      targetCtx.fill();
+      targetCtx.stroke();
+
+      // Right arm
+      targetCtx.beginPath();
+      targetCtx.moveTo(328, 265);
+      targetCtx.lineTo(402, 322);
+      targetCtx.lineTo(386, 344);
+      targetCtx.lineTo(320, 298);
+      targetCtx.closePath();
+      targetCtx.fill();
+      targetCtx.stroke();
+
+      // Hands (mittens / skin)
+      targetCtx.fillStyle = "#fde68a";
+      targetCtx.beginPath();
+      targetCtx.arc(142, 336, 15, 0, Math.PI * 2);
+      targetCtx.arc(398, 336, 15, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.stroke();
+
+      // Tunic torso + jagged hem
+      targetCtx.fillStyle = tunic;
+      targetCtx.beginPath();
+      targetCtx.moveTo(205, 252);
+      targetCtx.lineTo(335, 252);
+      targetCtx.lineTo(352, 424);
+      targetCtx.lineTo(318, 405);
+      targetCtx.lineTo(294, 428);
+      targetCtx.lineTo(270, 405);
+      targetCtx.lineTo(246, 428);
+      targetCtx.lineTo(222, 405);
+      targetCtx.lineTo(188, 424);
+      targetCtx.closePath();
+      targetCtx.fill();
+      targetCtx.stroke();
+
+      // Collar trim
+      targetCtx.fillStyle = "#fef08a";
+      targetCtx.beginPath();
+      targetCtx.moveTo(225, 252);
+      targetCtx.lineTo(270, 286);
+      targetCtx.lineTo(315, 252);
+      targetCtx.closePath();
+      targetCtx.fill();
+      targetCtx.stroke();
+
+      // Belt & buckle
+      targetCtx.fillStyle = "#1e293b";
+      targetCtx.fillRect(202, 366, 136, 20);
+      targetCtx.strokeStyle = "#facc15";
+      targetCtx.lineWidth = 3.5;
+      targetCtx.strokeRect(256, 363, 28, 26);
+
+      // Accessories
+      if (acc === "candy") {
+        targetCtx.save();
+        targetCtx.translate(415, 315);
+        targetCtx.rotate(0.25);
+        targetCtx.strokeStyle = "#dc2626";
+        targetCtx.lineWidth = 8;
+        targetCtx.beginPath();
+        targetCtx.moveTo(0, 35);
+        targetCtx.lineTo(0, -10);
+        targetCtx.arc(10, -10, 10, Math.PI, 0, false);
+        targetCtx.stroke();
+        targetCtx.restore();
+      } else if (acc === "gift") {
+        targetCtx.save();
+        targetCtx.translate(105, 318);
+        targetCtx.fillStyle = "#ef4444";
+        targetCtx.strokeStyle = "#0f172a";
+        targetCtx.lineWidth = 2;
+        targetCtx.fillRect(0, 0, 36, 36);
+        targetCtx.strokeRect(0, 0, 36, 36);
+        targetCtx.fillStyle = "#facc15";
+        targetCtx.fillRect(15, 0, 6, 36);
+        targetCtx.fillRect(0, 15, 36, 6);
+        targetCtx.restore();
+      } else if (acc === "bell") {
+        targetCtx.save();
+        targetCtx.translate(415, 340);
+        targetCtx.fillStyle = "#facc15";
+        targetCtx.strokeStyle = "#854d0e";
+        targetCtx.lineWidth = 2;
+        targetCtx.beginPath();
+        targetCtx.arc(0, 0, 14, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.stroke();
+        targetCtx.restore();
+      } else if (acc === "mug") {
+        targetCtx.save();
+        targetCtx.translate(108, 322);
+        targetCtx.fillStyle = "#f8fafc";
+        targetCtx.strokeStyle = "#0f172a";
+        targetCtx.lineWidth = 2;
+        targetCtx.fillRect(0, 0, 28, 26);
+        targetCtx.strokeRect(0, 0, 28, 26);
+        targetCtx.beginPath();
+        targetCtx.arc(28, 13, 6, -Math.PI / 2, Math.PI / 2);
+        targetCtx.stroke();
+        targetCtx.restore();
+      }
+    }
+
+    function drawElfHat(targetCtx, hatColor, x, y, scale, rotDeg, offsetY, hatRotDeg) {
+      targetCtx.save();
+      targetCtx.translate(x, y - 56 * scale + offsetY);
+      targetCtx.rotate(((rotDeg + hatRotDeg) * Math.PI) / 180);
+      targetCtx.scale(scale, scale);
+
+      // Droopy pointy hat
+      targetCtx.fillStyle = hatColor;
+      targetCtx.strokeStyle = "#0f172a";
+      targetCtx.lineWidth = 2;
+      targetCtx.beginPath();
+      targetCtx.moveTo(-64, 10);
+      targetCtx.quadraticCurveTo(-20, -76, 66, -12);
+      targetCtx.quadraticCurveTo(22, -2, -64, 10);
+      targetCtx.closePath();
+      targetCtx.fill();
+      targetCtx.stroke();
+
+      // Fur/trim band
+      targetCtx.fillStyle = "#f8fafc";
+      targetCtx.beginPath();
+      targetCtx.roundRect(-68, 4, 136, 16, 8);
+      targetCtx.fill();
+      targetCtx.stroke();
+
+      // Pom-pom bell
+      targetCtx.fillStyle = "#facc15";
+      targetCtx.beginPath();
+      targetCtx.arc(68, -10, 10, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.stroke();
+
+      targetCtx.restore();
+    }
+
+    function render() {
+      const tunic = document.getElementById("tunicColor").value;
+      const hat = document.getElementById("hatColor").value;
+      const tights = document.getElementById("tightsStyle").value;
+      const acc = document.getElementById("accessoryStyle").value;
+      const headScale = parseFloat(document.getElementById("headScale").value);
+      const headRot = parseFloat(document.getElementById("headRot").value);
+      const hatY = parseFloat(document.getElementById("hatY").value);
+      const hatRot = parseFloat(document.getElementById("hatRot").value);
+
+      document.getElementById("headScaleVal").textContent = headScale.toFixed(2);
+      document.getElementById("headRotVal").textContent = `${headRot}°`;
+      document.getElementById("hatOffsetVal").textContent = `${hatY}px / ${hatRot}°`;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw elf body first (hair & head sit over shoulders/collar)
+      drawElfBody(ctx, tunic, hat, tights, acc);
+
+      // Draw colleague head/hair unmasked so hair spills out naturally
+      if (state.headImg) {
+        ctx.save();
+        ctx.translate(state.headX, state.headY);
+        ctx.rotate((headRot * Math.PI) / 180);
+        const baseW = 148 * headScale;
+        const aspect = state.headImg.height / Math.max(1, state.headImg.width);
+        const baseH = baseW * aspect;
+        ctx.drawImage(state.headImg, -baseW / 2, -baseH / 2, baseW, baseH);
+        ctx.restore();
+      } else {
+        ctx.save();
+        ctx.fillStyle = "rgba(248, 250, 252, 0.14)";
+        ctx.strokeStyle = "#94a3b8";
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.arc(state.headX, state.headY, 56, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw elf hat on top of head/hair
+      drawElfHat(ctx, hat, state.headX, state.headY, headScale, headRot, hatY, hatRot);
+
+      updatePromptBox(tunic, hat, tights, acc);
+    }
+
+    function updatePromptBox(tunic, hat, tights, acc) {
+      const name = document.getElementById("colleagueLabel").value.trim() || "this colleague";
+      const prompt = [
+        `Turn ${name} from the attached composite image into a playful Christmas elf cutout sticker for an office desk.`,
+        `Keep the exact real face and full natural hair of ${name} (do NOT turn the face into a cartoon or restrict hair into a small circle/oval; let real hair flow naturally).`,
+        `Put a festive elf outfit with tunic color ${tunic}, elf hat and curled pointed shoes in ${hat}, tights style ${tights}, and accessory ${acc}.`,
+        `Place the elf hat naturally on top of the head/hair, add a clean white sticker die-cut border around the full silhouette (head, hair, and elf body), on a plain solid background.`
+      ].join(" ");
+      document.getElementById("aiPromptBox").value = prompt;
+    }
+
+    canvas.addEventListener("mousedown", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const sx = canvas.width / rect.width;
+      const sy = canvas.height / rect.height;
+      const mx = (e.clientX - rect.left) * sx;
+      const my = (e.clientY - rect.top) * sy;
+      if (Math.hypot(mx - state.headX, my - state.headY) < 110) {
+        state.draggingHead = true;
+        state.dragOffsetX = mx - state.headX;
+        state.dragOffsetY = my - state.headY;
+      }
+    });
+    window.addEventListener("mousemove", (e) => {
+      if (!state.draggingHead) return;
+      const rect = canvas.getBoundingClientRect();
+      const sx = canvas.width / rect.width;
+      const sy = canvas.height / rect.height;
+      state.headX = (e.clientX - rect.left) * sx - state.dragOffsetX;
+      state.headY = (e.clientY - rect.top) * sy - state.dragOffsetY;
+      render();
+    });
+    window.addEventListener("mouseup", () => {
+      state.draggingHead = false;
+    });
+
+    function downloadComposite() {
+      const name = (document.getElementById("colleagueLabel").value.trim() || "lutin") + ".png";
+      const link = document.createElement("a");
+      link.download = name;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    async function copyCompositeAndPrompt() {
+      const promptText = document.getElementById("aiPromptBox").value;
+      try {
+        await navigator.clipboard.writeText(promptText);
+      } catch (_) {}
+
+      try {
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+        if (blob && window.ClipboardItem) {
+          await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+          showToast("Image lutin copiée ! Prompt copié aussi.");
+          return;
+        }
+      } catch (_) {}
+
+      showToast("Prompt IA copié (utilise Télécharger PNG si le presse-papiers image est bloqué)");
+    }
+
+    async function addCurrentToPlanche() {
+      const label = document.getElementById("colleagueLabel").value.trim() || "lutin";
+      const dataUrl = canvas.toDataURL("image/png");
+      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      state.plancheItems.push({ id, name: `${label}.png`, src: dataUrl });
+      updatePlancheCount();
+
+      try {
+        await fetch("/api/planche/save", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ filename: `${label}-${Date.now()}`, data_url_png: dataUrl })
+        });
+      } catch (_) {}
+
+      showToast("Ajouté à la planche A4 !");
+    }
+
+    function updatePlancheCount() {
+      document.getElementById("plancheCount").textContent = String(state.plancheItems.length);
+    }
+
+    function addFilesToPlanche(fileList) {
+      for (const file of fileList) {
+        if (!file.type.startsWith("image/")) continue;
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.plancheItems.push({
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            name: file.name,
+            src: String(reader.result)
+          });
+          updatePlancheCount();
+          renderPlanche();
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function handleDrop(e) {
+      e.preventDefault();
+      document.getElementById("dropzone").classList.remove("dragover");
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        addFilesToPlanche(e.dataTransfer.files);
+      }
+    }
+
+    function handleFilePicker(e) {
+      if (e.target.files) addFilesToPlanche(e.target.files);
+    }
+
+    function removePlancheItem(id) {
+      state.plancheItems = state.plancheItems.filter((x) => x.id !== id);
+      updatePlancheCount();
+      renderPlanche();
+    }
+
+    function renderPlanche() {
+      const thumbs = document.getElementById("plancheThumbs");
+      const pagesWrap = document.getElementById("a4Pages");
+      const perPage = parseInt(document.getElementById("perPageSelect").value, 10) || 6;
+      const colsClass = perPage >= 9 ? "cols-3" : "cols-2";
+
+      thumbs.innerHTML = "";
+      for (const item of state.plancheItems) {
+        const card = document.createElement("div");
+        card.className = "thumb-card";
+        card.innerHTML = `
+          <button class="remove-btn" onclick="removePlancheItem('${item.id}')">✕</button>
+          <img src="${item.src}" alt="${item.name}" />
+          <div class="muted" style="margin-top:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${item.name}</div>
+        `;
+        thumbs.appendChild(card);
+      }
+
+      pagesWrap.innerHTML = "";
+      if (state.plancheItems.length === 0) {
+        pagesWrap.innerHTML = '<div class="muted">Ajoute des lutins depuis l'atelier ou glisse-dépose des images générées ici pour auto-paginer en A4.</div>';
+        return;
+      }
+
+      const totalPages = Math.ceil(state.plancheItems.length / perPage);
+      for (let p = 0; p < totalPages; p++) {
+        const sheet = document.createElement("div");
+        sheet.className = `a4-sheet ${colsClass}`;
+        const chunk = state.plancheItems.slice(p * perPage, (p + 1) * perPage);
+        for (const item of chunk) {
+          const slot = document.createElement("div");
+          slot.className = "cut-slot";
+          slot.innerHTML = `<img src="${item.src}" alt="${item.name}" />`;
+          sheet.appendChild(slot);
+        }
+        pagesWrap.appendChild(sheet);
+      }
+    }
+
+    render();
+    refreshStatus();
+    setInterval(refreshStatus, 2500);
+  </script>
+</body>
+</html>
