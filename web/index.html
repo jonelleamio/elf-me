@@ -1,953 +1,2734 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html data-theme="light" lang="fr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Elf-Me Studio (Rust Edition)</title>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --panel-2: #0b1220;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #ef4444;
-      --accent-2: #10b981;
-      --warn: #f59e0b;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Inter, system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-    }
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 14px 20px;
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; }
-    .badge {
-      font-size: 0.72rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(239, 68, 68, 0.18);
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      color: #fca5a5;
-    }
-    .tabs { display: flex; gap: 8px; }
-    button, .btn {
-      background: #334155;
-      color: var(--text);
-      border: 1px solid #475569;
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.15s ease;
-    }
-    button:hover, .btn:hover { background: #475569; }
-    button.primary { background: var(--accent); border-color: #dc2626; }
-    button.primary:hover { background: #dc2626; }
-    button.success { background: #059669; border-color: #10b981; }
-    button.success:hover { background: #047857; }
-    button.active-tab { background: #f8fafc; color: #0f172a; border-color: #f8fafc; }
+    <meta charset="UTF-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Elf-Me Studio — Atelier Lutins</title>
+    <style>
+        :root, [data-theme="light"] {
+            color-scheme: light;
+            --bg: #fdf6ee;
+            --bg-grad: radial-gradient(circle at top right, #ffe8d6 0%, #fdf6ee 48%, #eafaf1 100%);
+            --panel: #ffffff;
+            --panel-2: #fff9f3;
+            --border: #ecd9c6;
+            --text: #1c1917;
+            --muted: #6b625b;
+            --accent: #e11d48;
+            --accent-hover: #be123c;
+            --accent-2: #16a34a;
+            --accent-2-hover: #15803d;
+            --btn-bg: #f6ebe0;
+            --btn-hover: #ebd9c6;
+            --btn-text: #1c1917;
+            --input-bg: #ffffff;
+            --input-border: #dcc5ae;
+            --stage-bg: radial-gradient(circle at 50% 42%, #ffffff 0%, #f8f0e6 100%);
+            --snow-color: #ffffff;
+            --shadow: 0 10px 25px -12px rgba(120, 53, 15, 0.16);
+        }
 
-    .grid-main {
-      display: grid;
-      grid-template-columns: 270px 1fr 340px;
-      gap: 16px;
-      padding: 16px 20px;
-      max-width: 1550px;
-      margin: 0 auto;
-    }
-    @media (max-width: 1120px) {
-      .grid-main { grid-template-columns: 1fr; }
-    }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-    }
-    .card h2 {
-      margin: 0 0 10px 0;
-      font-size: 0.95rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .muted { color: var(--muted); font-size: 0.8rem; }
-    .inbox-list {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      max-height: 520px;
-      overflow-y: auto;
-      margin-top: 10px;
-    }
-    .inbox-item {
-      background: var(--panel-2);
-      border: 2px solid transparent;
-      border-radius: 8px;
-      padding: 6px;
-      cursor: pointer;
-      text-align: center;
-    }
-    .inbox-item.selected { border-color: var(--accent-2); }
-    .inbox-item img {
-      width: 100%;
-      height: 84px;
-      object-fit: cover;
-      border-radius: 6px;
-      display: block;
-    }
-    .inbox-item span {
-      display: block;
-      margin-top: 4px;
-      font-size: 0.72rem;
-      color: var(--muted);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
+        [data-theme="dark"] {
+            color-scheme: dark;
+            --bg: #111827;
+            --bg-grad: radial-gradient(circle at top right, #281926 0%, #111827 52%, #0f241c 100%);
+            --panel: #1f2937;
+            --panel-2: #111827;
+            --border: #374151;
+            --text: #f9fafb;
+            --muted: #9ca3af;
+            --accent: #f43f5e;
+            --accent-hover: #e11d48;
+            --accent-2: #22c55e;
+            --accent-2-hover: #16a34a;
+            --btn-bg: #374151;
+            --btn-hover: #4b5563;
+            --btn-text: #f9fafb;
+            --input-bg: #111827;
+            --input-border: #4b5563;
+            --stage-bg: radial-gradient(circle at 50% 42%, #1f2b3e 0%, #111827 100%);
+            --snow-color: #e2e8f0;
+            --shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.45);
+        }
 
-    .stage-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-    }
-    .stage-box {
-      background: repeating-conic-gradient(#1e293b 0% 25%, #0f172a 0% 50%) 50% / 20px 20px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      width: 100%;
-    }
-    canvas#studioCanvas {
-      max-width: 100%;
-      height: auto;
-      border-radius: 8px;
-      cursor: grab;
-    }
-    canvas#studioCanvas:active { cursor: grabbing; }
+        * {
+            box-sizing: border-box;
+        }
 
-    .controls { display: flex; flex-direction: column; gap: 10px; }
-    .row { display: flex; gap: 8px; align-items: center; }
-    .row > * { flex: 1; }
-    label.field { display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; color: var(--muted); }
-    input[type="range"], input[type="text"], select {
-      width: 100%;
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 6px 8px;
-      font-size: 0.82rem;
-    }
-    textarea.prompt-box {
-      width: 100%;
-      min-height: 92px;
-      background: var(--panel-2);
-      color: #e2e8f0;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px;
-      font-size: 0.76rem;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      resize: vertical;
-    }
+        ::view-transition-old(root),
+        ::view-transition-new(root) {
+            animation-duration: 0.24s;
+            animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+        }
 
-    /* Planche A4 view */
-    .planche-view { max-width: 1400px; margin: 0 auto; padding: 18px 20px; display: none; }
-    .planche-view.active { display: block; }
-    .studio-view.hidden { display: none; }
-    .dropzone {
-      border: 2px dashed #475569;
-      background: rgba(15, 23, 42, 0.7);
-      border-radius: 12px;
-      padding: 18px;
-      text-align: center;
-      margin-bottom: 16px;
-      transition: 0.15s ease;
-    }
-    .dropzone.dragover { border-color: var(--accent-2); background: rgba(16, 185, 129, 0.1); }
-    .planche-thumbs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-    .thumb-card {
-      width: 128px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px;
-      text-align: center;
-      position: relative;
-    }
-    .thumb-card img { width: 100%; height: 110px; object-fit: contain; display: block; }
-    .thumb-card .remove-btn {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      padding: 2px 6px;
-      font-size: 0.7rem;
-      background: #991b1b;
-      border-color: #ef4444;
-    }
+        body {
+            margin: 0;
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            background-image: var(--bg-grad);
+            min-height: 100vh;
+            color: var(--text);
+            transition: background-color 0.25s ease, color 0.25s ease;
+            overflow-x: hidden;
+        }
 
-    .a4-pages { display: flex; flex-direction: column; align-items: center; gap: 24px; }
-    .a4-sheet {
-      width: 210mm;
-      min-height: 297mm;
-      max-width: 100%;
-      background: #ffffff;
-      color: #0f172a;
-      border-radius: 4px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-      padding: 12mm;
-      display: grid;
-      gap: 8mm;
-      align-content: start;
-    }
-    .a4-sheet.cols-2 { grid-template-columns: repeat(2, 1fr); }
-    .a4-sheet.cols-3 { grid-template-columns: repeat(3, 1fr); }
-    .cut-slot {
-      border: 1.5px dashed #94a3b8;
-      border-radius: 10px;
-      padding: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 82mm;
-      position: relative;
-    }
-    .cut-slot img { max-width: 100%; max-height: 78mm; object-fit: contain; display: block; }
+        .festive-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 5;
+        }
 
-    .toast {
-      position: fixed;
-      bottom: 18px;
-      right: 18px;
-      background: #065f46;
-      color: #ecfdf5;
-      border: 1px solid #10b981;
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      opacity: 0;
-      transform: translateY(8px);
-      transition: 0.2s ease;
-      pointer-events: none;
-      z-index: 50;
-    }
-    .toast.show { opacity: 1; transform: translateY(0); }
+        .snowflake {
+            position: absolute;
+            top: -16px;
+            border-radius: 999px;
+            background: var(--snow-color);
+            box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+            will-change: transform, opacity;
+            animation: snow-fall linear infinite;
+        }
 
-    @media print {
-      body { background: #fff; }
-      header, .studio-view, .no-print, .toast { display: none !important; }
-      .planche-view { display: block !important; padding: 0; }
-      .a4-pages { gap: 0; }
-      .a4-sheet {
-        box-shadow: none;
-        margin: 0;
-        page-break-after: always;
-        break-after: page;
-      }
-      .a4-sheet:last-child { page-break-after: auto; break-after: auto; }
-    }
-  </style>
+        @keyframes snow-fall {
+            0% {
+                transform: translate3d(0, -16px, 0);
+                opacity: 0;
+            }
+            14% {
+                opacity: var(--flake-opacity, 0.85);
+            }
+            86% {
+                opacity: var(--flake-opacity, 0.85);
+            }
+            100% {
+                transform: translate3d(var(--drift, 28px), 105vh, 0);
+                opacity: 0;
+            }
+        }
+
+        .sparkle-item {
+            position: absolute;
+            width: var(--sp-size, 18px);
+            height: var(--sp-size, 18px);
+            will-change: transform, opacity;
+            animation: sparkle-pop var(--sp-dur, 2.4s) ease-in-out infinite;
+        }
+
+        @keyframes sparkle-pop {
+            0%, 100% {
+                transform: scale(0.25) rotate(0deg);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1) rotate(45deg);
+                opacity: 0.95;
+            }
+        }
+
+        .santa-popper {
+            position: absolute;
+            width: 68px;
+            height: 68px;
+            opacity: 0;
+            scale: 0.65;
+            rotate: var(--santa-rot, 0deg);
+            transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+            scale 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+            display 0.35s allow-discrete;
+            filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.2));
+        }
+
+        .santa-popper.visible {
+            opacity: 0.95;
+            scale: 1;
+            @starting-style {
+                opacity: 0;
+                scale: 0.65;
+            }
+        }
+
+        .garland-strip {
+            position: relative;
+            z-index: 10;
+            max-width: 1560px;
+            margin: 0 auto;
+            padding: 0 24px;
+            pointer-events: none;
+        }
+
+        .garland-strip svg {
+            width: 100%;
+            height: 30px;
+            display: block;
+        }
+
+        .garland-bulb {
+            animation: garland-twinkle 2.2s ease-in-out infinite alternate;
+        }
+
+        .garland-bulb:nth-child(4n+1) {
+            color: #ef4444;
+            animation-delay: 0s;
+        }
+
+        .garland-bulb:nth-child(4n+2) {
+            color: #eab308;
+            animation-delay: 0.5s;
+        }
+
+        .garland-bulb:nth-child(4n+3) {
+            color: #22c55e;
+            animation-delay: 1s;
+        }
+
+        .garland-bulb:nth-child(4n+4) {
+            color: #38bdf8;
+            animation-delay: 1.5s;
+        }
+
+        @keyframes garland-twinkle {
+            0% {
+                opacity: 0.55;
+            }
+            100% {
+                opacity: 1;
+            }
+        }
+
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 24px;
+            background: color-mix(in srgb, var(--panel) 92%, transparent);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            letter-spacing: -0.01em;
+        }
+
+        .badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: color-mix(in srgb, var(--accent-2) 15%, transparent);
+            border: 1px solid color-mix(in srgb, var(--accent-2) 35%, transparent);
+            color: var(--accent-2);
+        }
+
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        button, .btn {
+            background: var(--btn-bg);
+            color: var(--btn-text);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 7px 13px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease, box-shadow 0.16s ease;
+            opacity: 1;
+        }
+
+        button.btn-sm {
+            padding: 4px 9px;
+            font-size: 0.75rem;
+            border-radius: 8px;
+        }
+
+        button:hover, .btn:hover {
+            background: var(--btn-hover);
+            transform: translateY(-1px);
+        }
+
+        button:active, .btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        button.primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #ffffff;
+        }
+
+        button.primary:hover {
+            background: var(--accent-hover);
+        }
+
+        button.success {
+            background: var(--accent-2);
+            border-color: var(--accent-2);
+            color: #ffffff;
+        }
+
+        button.success:hover {
+            background: var(--accent-2-hover);
+        }
+
+        button.active-tab {
+            background: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+            box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 30%, transparent);
+        }
+
+        .grid-main {
+            position: relative;
+            z-index: 10;
+            display: grid;
+            grid-template-columns: 270px 1fr 360px;
+            gap: 18px;
+            padding: 6px 24px 24px;
+            max-width: 1560px;
+            margin: 0 auto;
+            align-items: start;
+        }
+
+        @media (max-width: 1120px) {
+            .grid-main {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 15px;
+            box-shadow: var(--shadow);
+            transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .card h2 {
+            margin: 0 0 10px 0;
+            font-size: 0.95rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: 0.8rem;
+            line-height: 1.45;
+        }
+
+        code {
+            background: var(--panel-2);
+            border: 1px solid var(--border);
+            padding: 1px 6px;
+            border-radius: 6px;
+            font-size: 0.76rem;
+        }
+
+        .inbox-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            max-height: 540px;
+            overflow-y: auto;
+            margin-top: 12px;
+        }
+
+        .inbox-item {
+            background: var(--panel-2);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 6px;
+            cursor: pointer;
+            text-align: center;
+            transition: border-color 0.16s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .inbox-item:hover {
+            transform: translateY(-2px);
+        }
+
+        .inbox-item.selected {
+            border-color: var(--accent-2);
+        }
+
+        .inbox-item img {
+            width: 100%;
+            height: 86px;
+            object-fit: cover;
+            border-radius: 8px;
+            display: block;
+        }
+
+        .inbox-item span {
+            display: block;
+            margin-top: 5px;
+            font-size: 0.72rem;
+            color: var(--muted);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .stage-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .stage-box {
+            background: var(--stage-bg);
+            border: 1px dashed var(--input-border);
+            border-radius: 16px;
+            padding: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        canvas#studioCanvas {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            cursor: grab;
+        }
+
+        canvas#studioCanvas:active {
+            cursor: grabbing;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .row > * {
+            flex: 1;
+        }
+
+        label.field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        input[type="range"], input[type="text"], select {
+            width: 100%;
+            background: var(--input-bg);
+            color: var(--text);
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            padding: 6px 8px;
+            font-size: 0.82rem;
+            opacity: 1;
+        }
+
+        input[type="range"] {
+            padding: 3px 0;
+            accent-color: var(--accent);
+        }
+
+        textarea.prompt-box {
+            width: 100%;
+            min-height: 124px;
+            background: var(--input-bg);
+            color: var(--text);
+            border: 1px solid var(--input-border);
+            border-radius: 10px;
+            padding: 10px;
+            font-size: 0.77rem;
+            line-height: 1.45;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            resize: vertical;
+            opacity: 1;
+        }
+
+        .tutorial-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            z-index: 60;
+            opacity: 0;
+            transition: opacity 0.22s ease, display 0.22s allow-discrete;
+        }
+
+        .tutorial-backdrop.open {
+            display: flex;
+            opacity: 1;
+            @starting-style {
+                opacity: 0;
+            }
+        }
+
+        .tutorial-modal {
+            width: 100%;
+            max-width: 840px;
+            max-height: 88vh;
+            overflow-y: auto;
+            background: var(--panel);
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            padding: 22px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+            transform: scale(0.96) translateY(8px);
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .tutorial-backdrop.open .tutorial-modal {
+            transform: scale(1) translateY(0);
+        }
+
+        .tutorial-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .tutorial-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .quest-xp {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--panel-2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+        }
+
+        .xp-bar {
+            flex: 1;
+            height: 10px;
+            background: var(--btn-bg);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .xp-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-2), #eab308);
+            transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .mode-switch {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .quest-step, .doc-card, details.faq-item {
+            background: var(--panel-2);
+            border: 1.5px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 10px;
+            transition: border-color 0.16s ease, background-color 0.16s ease;
+        }
+
+        .quest-step.done {
+            border-color: var(--accent-2);
+            background: color-mix(in srgb, var(--accent-2) 7%, var(--panel-2));
+        }
+
+        .quest-step-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 0.92rem;
+        }
+
+        .snippet-box {
+            margin-top: 8px;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 10px;
+            padding: 10px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.78rem;
+            line-height: 1.45;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        details.faq-item summary {
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.9rem;
+            list-style: none;
+        }
+
+        details.faq-item summary::-webkit-details-marker {
+            display: none;
+        }
+
+        details.faq-item[open] {
+            border-color: var(--accent);
+        }
+
+        .planche-view {
+            position: relative;
+            z-index: 10;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 12px 24px 24px;
+            display: none;
+        }
+
+        .planche-view.active {
+            display: block;
+        }
+
+        .studio-view.hidden {
+            display: none;
+        }
+
+        .dropzone {
+            border: 2px dashed var(--input-border);
+            background: var(--panel);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 18px;
+            box-shadow: var(--shadow);
+            transition: border-color 0.16s ease, background-color 0.16s ease;
+        }
+
+        .dropzone.dragover {
+            border-color: var(--accent-2);
+            background: color-mix(in srgb, var(--accent-2) 8%, var(--panel));
+        }
+
+        .planche-thumbs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .thumb-card {
+            width: 132px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 8px;
+            text-align: center;
+            position: relative;
+            box-shadow: var(--shadow);
+        }
+
+        .thumb-card img {
+            width: 100%;
+            height: 110px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .thumb-card .remove-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            padding: 2px 7px;
+            font-size: 0.7rem;
+            background: #be123c;
+            border-color: #e11d48;
+            color: #ffffff;
+        }
+
+        .a4-pages {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .a4-sheet {
+            width: 210mm;
+            min-height: 297mm;
+            max-width: 100%;
+            background: #ffffff;
+            color: #0f172a;
+            border-radius: 6px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+            padding: 12mm;
+            display: grid;
+            gap: 8mm;
+            align-content: start;
+        }
+
+        .a4-sheet.cols-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .a4-sheet.cols-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .cut-slot {
+            border: 1.5px dashed #94a3b8;
+            border-radius: 10px;
+            padding: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 82mm;
+            position: relative;
+        }
+
+        .cut-slot img {
+            max-width: 100%;
+            max-height: 78mm;
+            object-fit: contain;
+            display: block;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #15803d;
+            color: #ffffff;
+            border: 1px solid #22c55e;
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            translate: 0 8px;
+            transition: opacity 0.22s ease, translate 0.22s cubic-bezier(0.22, 1, 0.36, 1), display 0.22s allow-discrete;
+            pointer-events: none;
+            z-index: 70;
+        }
+
+        .toast.show {
+            opacity: 1;
+            translate: 0 0;
+            @starting-style {
+                opacity: 0;
+                translate: 0 8px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .snowflake, .sparkle-item, .garland-bulb {
+                animation: none !important;
+            }
+
+            .santa-popper, .toast, button, .inbox-item, .tutorial-backdrop, .tutorial-modal {
+                transition: none !important;
+            }
+        }
+
+        @media print {
+            body {
+                background: #fff;
+                background-image: none;
+            }
+
+            header, .festive-layer, .garland-strip, .studio-view, .tutorial-backdrop, .no-print, .toast {
+                display: none !important;
+            }
+
+            .planche-view {
+                display: block !important;
+                padding: 0;
+            }
+
+            .a4-pages {
+                gap: 0;
+            }
+
+            .a4-sheet {
+                box-shadow: none;
+                margin: 0;
+                page-break-after: always;
+                break-after: page;
+            }
+
+            .a4-sheet:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+        }
+    </style>
 </head>
 <body>
-  <header>
+<div aria-hidden="true" class="festive-layer" id="festiveLayer"></div>
+
+<header>
     <div class="brand">
-      <span>🎄 Elf-Me Studio</span>
-      <span class="badge">Rust + Web</span>
+        <span>🎄 Elf-Me Studio</span>
+        <span class="badge">✨ Joyeux Noël</span>
     </div>
-    <div class="tabs">
-      <button id="tabStudio" class="active-tab" onclick="switchTab('studio')">1. Atelier Lutin</button>
-      <button id="tabPlanche" onclick="switchTab('planche')">2. Planche A4 (<span id="plancheCount">0</span>)</button>
+    <div class="header-actions">
+        <button class="active-tab" id="tabStudio" onclick="switchTab('studio')">1. Atelier Lutin</button>
+        <button id="tabPlanche" onclick="switchTab('planche')">2. Planche A4 (<span id="plancheCount">0</span>)</button>
+        <button id="themeToggle" onclick="toggleTheme()" title="Changer le thème">🌙 Mode Nuit</button>
+        <button class="primary" id="tutorialBtn" onclick="openTutorial()">📘 Tutoriel</button>
     </div>
-  </header>
+</header>
 
-  <!-- TAB 1: STUDIO -->
-  <main class="studio-view" id="studioView">
+<div aria-hidden="true" class="garland-strip" id="svgGarland">
+    <svg preserveAspectRatio="none" viewBox="0 0 1200 30">
+        <path d="M0,4 Q100,24 200,4 T400,4 T600,4 T800,4 T1000,4 T1200,4"
+              fill="none" opacity="0.65" stroke="#d97706" stroke-width="2"/>
+        <g class="garland-bulb" fill="currentColor">
+            <circle cx="100" cy="14" r="4.2"/>
+        </g>
+        <g class="garland-bulb" fill="currentColor">
+            <circle cx="200" cy="4" r="4.2"/>
+        </g>
+        <g class="garland-bulb" fill="currentColor">
+            <circle cx="300" cy="14" r="4.2"/>
+        </g>
+        <g class="garland-bulb" fill="currentColor">
+            <circle cx="400" cy="4" r="4.2"/>
+        </g>
+        <g class="garland-bulb" fill="currentColor">
+            <circle cx="500" cy="14" r="4.2"/>
+        </g>
+        <g class="garland-bulb" fill="currentColor">
+            <circle cx="600" cy="4" r="4.2"/>
+        </g>
+        <g class="garland-bulb" fill="currentColor">
+            <circle cx="700" cy="14" r="4.2"/>
+        </g>
+        <g class="garland-bulb" fill="currentColor">
+            <circle cx="800" cy="4" r="4.2"/>
+        </g>
+        <g class="garland-bulb" fill="currentColor">
+            <circle cx="900" cy="14" r="4.2"/>
+        </g>
+        <g class="garland-bulb" fill="currentColor">
+            <circle cx="1000" cy="4" r="4.2"/>
+        </g>
+        <g class="garland-bulb" fill="currentColor">
+            <circle cx="1100" cy="14" r="4.2"/>
+        </g>
+    </svg>
+</div>
+
+<!-- TAB 1: STUDIO -->
+<main class="studio-view" id="studioView">
     <div class="grid-main">
-      <!-- Left: Inbox -->
-      <section class="card">
-        <h2>
-          <span>📥 Inbox Collègues</span>
-          <button onclick="grabClipboard()" title="Grab image from clipboard">📋 Grab</button>
-        </h2>
-        <div class="muted">Colle une image avec <code>/elf-me</code> ou clique sur Grab. Astuce : glisse la tête sur le canevas pour laisser dépasser les cheveux !</div>
-        <div class="inbox-list" id="inboxList"></div>
-      </section>
+        <!-- Left: Inbox -->
+        <section class="card">
+            <h2>
+                <span>📥 Inbox Collègues</span>
+                <button onclick="grabClipboard()" title="Grab image from clipboard">📋 Grab</button>
+            </h2>
+            <div class="muted">Colle une image avec <code>/elf-me</code> ou clique sur Grab. Glisse la tête sur le col
+                du lutin et utilise <strong>🪄 Détourer fond</strong> si ta capture a un fond uni !
+            </div>
+            <div class="inbox-list" id="inboxList"></div>
+        </section>
 
-      <!-- Center: Live Canvas -->
-      <section class="card stage-wrap">
-        <div class="row" style="width: 100%;">
-          <button onclick="randomizeElf()">🎲 Lutin au hasard</button>
-          <button class="success" onclick="addCurrentToPlanche()">➕ Ajouter à ma planche</button>
-        </div>
-        <div class="stage-box">
-          <canvas id="studioCanvas" width="540" height="620"></canvas>
-        </div>
-        <div class="muted">Glisse la tête directement sur le lutin • Molette ou sliders pour ajuster taille, rotation et chapeau.</div>
-      </section>
+        <!-- Center: Live Canvas -->
+        <section class="card stage-wrap">
+            <div class="row" style="width: 100%;">
+                <button onclick="randomizeElf()">🎲 Lutin au hasard</button>
+                <button onclick="autoRemoveHeadBg()" title="Efface le fond à partir des coins de la photo">🪄 Détourer
+                    fond
+                </button>
+                <button class="success" onclick="addCurrentToPlanche()">➕ Ajouter à ma planche</button>
+            </div>
+            <div class="stage-box">
+                <canvas height="650" id="studioCanvas" width="540"></canvas>
+            </div>
+            <div class="muted">Glisse la tête directement sur le lutin • Molette sur la tête pour zoomer • Le contour
+                blanc + pointillés s'adapte tout seul !
+            </div>
+        </section>
 
-      <!-- Right: Customization & AI Prompt -->
-      <aside class="card controls">
-        <h2>🎨 Personnalisation</h2>
+        <!-- Right: Customization & AI Prompt -->
+        <aside class="card controls">
+            <h2>🎁 Personnalisation</h2>
 
-        <label class="field">
-          Nom / Label collègue
-          <input type="text" id="colleagueLabel" placeholder="ex: Alex, Camille..." />
-        </label>
+            <div class="row">
+                <label class="field">
+                    Nom / Label collègue
+                    <input id="colleagueLabel" placeholder="ex: Alex, Camille..." type="text"/>
+                </label>
+                <label class="field">
+                    Style de tenue
+                    <select id="outfitStyle" onchange="render()">
+                        <option value="classic">Lutin Classique</option>
+                        <option value="harlequin">Arlequin Festif</option>
+                        <option value="hoodie">Hoodie Lutin</option>
+                        <option value="jersey">Maillot Supporter</option>
+                    </select>
+                </label>
+            </div>
 
-        <div class="row">
-          <label class="field">
-            Tunique
-            <select id="tunicColor" onchange="render()">
-              <option value="#dc2626">Rouge Noël</option>
-              <option value="#16a34a">Vert Sapin</option>
-              <option value="#2563eb">Bleu Roi</option>
-              <option value="#7c3aed">Violet</option>
-              <option value="#db2777">Rose</option>
-              <option value="#d97706">Ambre</option>
-              <option value="#0d9488">Turquoise</option>
-              <option value="#4f46e5">Indigo</option>
-            </select>
-          </label>
-          <label class="field">
-            Chapeau & Bottes
-            <select id="hatColor" onchange="render()">
-              <option value="#15803d">Vert Sapin</option>
-              <option value="#b91c1c">Rouge Noël</option>
-              <option value="#facc15">Or / Jaune</option>
-              <option value="#1d4ed8">Bleu</option>
-              <option value="#6d28d9">Violet</option>
-              <option value="#f97316">Orange</option>
-            </select>
-          </label>
-        </div>
+            <div class="row">
+                <label class="field">
+                    Couleur principale
+                    <select id="tunicColor" onchange="render()">
+                        <option value="#d62828">Rouge Noël</option>
+                        <option value="#1b7f46">Vert Sapin</option>
+                        <option value="#1d4ed8">Bleu Roi</option>
+                        <option value="#6d28d9">Violet Prune</option>
+                        <option value="#7f1d1d">Bordeaux</option>
+                        <option value="#78350f">Brun Chocolat</option>
+                        <option value="#0f766e">Turquoise</option>
+                    </select>
+                </label>
+                <label class="field">
+                    Bonnet, Col &amp; Bottes
+                    <select id="hatColor" onchange="render()">
+                        <option value="#1b7f46">Vert Sapin</option>
+                        <option value="#c81e1e">Rouge Noël</option>
+                        <option value="#eab308">Or Festif</option>
+                        <option value="#1d4ed8">Bleu Roi</option>
+                        <option value="#6d28d9">Violet</option>
+                        <option value="#78350f">Brun Lutin</option>
+                    </select>
+                </label>
+            </div>
 
-        <div class="row">
-          <label class="field">
-            Collants
-            <select id="tightsStyle" onchange="render()">
-              <option value="stripes_rw">Rayures Rouge/Blanc</option>
-              <option value="stripes_gw">Rayures Vert/Blanc</option>
-              <option value="stripes_pb">Rayures Violet/Noir</option>
-              <option value="stripes_gy">Rayures Vert/Jaune</option>
-              <option value="solid_dark">Uni Sombre</option>
-            </select>
-          </label>
-          <label class="field">
-            Accessoire
-            <select id="accessoryStyle" onchange="render()">
-              <option value="none">Aucun</option>
-              <option value="candy">Sucre d'orge</option>
-              <option value="gift">Paquet cadeau</option>
-              <option value="bell">Grelot doré</option>
-              <option value="mug">Mug de Noël</option>
-            </select>
-          </label>
-        </div>
+            <div class="row">
+                <label class="field">
+                    Collants
+                    <select id="tightsStyle" onchange="render()">
+                        <option value="stripes_rw">Rayures Rouge/Blanc</option>
+                        <option value="stripes_rg">Rayures Rouge/Vert</option>
+                        <option value="stripes_gw">Rayures Vert/Blanc</option>
+                        <option value="stripes_pw">Rayures Violet/Blanc</option>
+                        <option value="solid_dark">Uni Sombre</option>
+                    </select>
+                </label>
+                <label class="field">
+                    Accessoire
+                    <select id="accessoryStyle" onchange="render()">
+                        <option value="none">Mains ouvertes</option>
+                        <option value="candy">Sucre d'orge</option>
+                        <option value="gift">Paquet cadeau</option>
+                        <option value="bell">Grelot doré</option>
+                        <option value="mug">Mug de Noël</option>
+                    </select>
+                </label>
+            </div>
 
-        <label class="field">
-          Taille tête / cheveux: <span id="headScaleVal">1.00</span>
-          <input type="range" id="headScale" min="0.55" max="1.75" step="0.02" value="1.0" oninput="render()" />
-        </label>
+            <div class="row">
+                <label class="field">
+                    Découpe photo tête
+                    <select id="headCutMode" onchange="render()">
+                        <option value="soft">Portrait souple (coins adoucis)</option>
+                        <option value="raw">Brut (PNG déjà détouré)</option>
+                    </select>
+                </label>
+                <label class="field">
+                    Bordure bonnet
+                    <select id="hatTrimStyle" onchange="render()">
+                        <option value="zigzag">Couronne Zig-Zag</option>
+                        <option value="fur">Fourrure Blanche</option>
+                    </select>
+                </label>
+            </div>
 
-        <label class="field">
-          Inclinaison tête: <span id="headRotVal">0°</span>
-          <input type="range" id="headRot" min="-25" max="25" step="1" value="0" oninput="render()" />
-        </label>
+            <label class="field">
+                Taille « Grande Tête » &amp; cheveux: <span id="headScaleVal">1.35</span>
+                <input id="headScale" max="2.10" min="0.75" oninput="render()" step="0.02" type="range" value="1.35"/>
+            </label>
 
-        <label class="field">
-          Position & inclinaison chapeau: <span id="hatOffsetVal">0px / 0°</span>
-          <div class="row">
-            <input type="range" id="hatY" min="-55" max="35" step="1" value="0" oninput="render()" />
-            <input type="range" id="hatRot" min="-30" max="30" step="1" value="0" oninput="render()" />
-          </div>
-        </label>
+            <label class="field">
+                Inclinaison tête: <span id="headRotVal">0°</span>
+                <input id="headRot" max="25" min="-25" oninput="render()" step="1" type="range" value="0"/>
+            </label>
 
-        <hr style="border: 0; border-top: 1px solid var(--border); width: 100%;" />
+            <label class="field">
+                Ajustement bonnet (Hauteur / Angle): <span id="hatOffsetVal">0px / 0°</span>
+                <div class="row">
+                    <input id="hatY" max="40" min="-70" oninput="render()" step="1" type="range" value="0"/>
+                    <input id="hatRot" max="30" min="-30" oninput="render()" step="1" type="range" value="0"/>
+                </div>
+            </label>
 
-        <h2>🤖 Mode IA (Gemini / ChatGPT)</h2>
-        <div class="row">
-          <button onclick="copyCompositeAndPrompt()">📋 Copy Image + Prompt</button>
-          <button class="primary" onclick="downloadComposite()">⬇️ PNG Lutin</button>
-        </div>
-        <textarea id="aiPromptBox" class="prompt-box" readonly></textarea>
-      </aside>
+            <hr style="border: 0; border-top: 1px solid var(--border); width: 100%; margin: 2px 0;"/>
+
+            <h2>
+                <span>✨ Mode IA (Gemini / ChatGPT)</span>
+                <span style="display: inline-flex; gap: 4px;">
+            <button class="btn-sm active-tab" id="langEnBtn" onclick="setPromptLang('en')">🇬🇧 EN</button>
+            <button class="btn-sm" id="langFrBtn" onclick="setPromptLang('fr')">🇫🇷 FR</button>
+          </span>
+            </h2>
+            <div class="row">
+                <button onclick="copyCompositeAndPrompt()">📋 Copy Image + Prompt</button>
+                <button class="primary" onclick="downloadComposite()">⬇️ PNG Lutin</button>
+            </div>
+            <textarea class="prompt-box" id="aiPromptBox" readonly></textarea>
+        </aside>
     </div>
-  </main>
+</main>
 
-  <!-- TAB 2: PLANCHE A4 -->
-  <section class="planche-view" id="plancheView">
+<!-- TAB 2: PLANCHE A4 -->
+<section class="planche-view" id="plancheView">
     <div class="dropzone no-print" id="dropzone"
-      ondragover="event.preventDefault(); this.classList.add('dragover')"
-      ondragleave="this.classList.remove('dragover')"
-      ondrop="handleDrop(event)">
-      <strong>📥 Glisse-dépose ici tes lutins générés (ou ceux ajoutés depuis l'atelier)</strong>
-      <div class="muted" style="margin-top: 4px;">
-        Auto-layout A4 instantané • Compatible PNG/JPG/WEBP • Tu peux aussi importer des fichiers depuis ton disque
-      </div>
-      <div class="row" style="max-width: 560px; margin: 12px auto 0;">
-        <input type="file" id="filePicker" accept="image/*" multiple onchange="handleFilePicker(event)" />
-        <label class="field" style="flex: 0 0 150px;">
-          Par page A4
-          <select id="perPageSelect" onchange="renderPlanche()">
-            <option value="4">4 lutins (2x2)</option>
-            <option value="6" selected>6 lutins (2x3)</option>
-            <option value="8">8 lutins (2x4)</option>
-            <option value="9">9 lutins (3x3)</option>
-          </select>
-        </label>
-        <button class="primary no-print" style="flex: 0 0 auto;" onclick="window.print()">🖨️ Imprimer A4</button>
-      </div>
+         ondragleave="this.classList.remove('dragover')"
+         ondragover="event.preventDefault(); this.classList.add('dragover')"
+         ondrop="handleDrop(event)">
+        <strong>📥 Glisse-dépose ici tes lutins générés (ou ceux ajoutés depuis l'atelier)</strong>
+        <div class="muted" style="margin-top: 4px;">
+            Auto-layout A4 instantané • Compatible PNG/JPG/WEBP • Tu peux aussi importer des fichiers depuis ton disque
+        </div>
+        <div class="row" style="max-width: 560px; margin: 12px auto 0;">
+            <input accept="image/*" id="filePicker" multiple onchange="handleFilePicker(event)" type="file"/>
+            <label class="field" style="flex: 0 0 150px;">
+                Par page A4
+                <select id="perPageSelect" onchange="renderPlanche()">
+                    <option value="4">4 lutins (2x2)</option>
+                    <option selected value="6">6 lutins (2x3)</option>
+                    <option value="8">8 lutins (2x4)</option>
+                    <option value="9">9 lutins (3x3)</option>
+                </select>
+            </label>
+            <button class="primary no-print" onclick="window.print()" style="flex: 0 0 auto;">🖨️ Imprimer A4</button>
+        </div>
     </div>
 
     <div class="planche-thumbs no-print" id="plancheThumbs"></div>
     <div class="a4-pages" id="a4Pages"></div>
-  </section>
+</section>
 
-  <div class="toast" id="toast"></div>
+<!-- MODALE TUTORIEL COMPLET -->
+<div class="tutorial-backdrop" id="tutorialModal" onclick="if (event.target === this) closeTutorial()">
+    <div aria-labelledby="tutorialTitle" aria-modal="true" class="tutorial-modal" role="dialog">
+        <div class="tutorial-top">
+            <div>
+                <h2 id="tutorialTitle" style="margin: 0;">📘 Tutoriel Complet Elf-Me Studio</h2>
+                <div class="muted">Parcours pas-à-pas façon quête, documentation des fonctionnalités et FAQ.</div>
+            </div>
+            <button onclick="closeTutorial()">✕ Fermer</button>
+        </div>
 
-  <script>
+        <div class="tutorial-nav">
+            <button class="active-tab" id="secQuestsBtn" onclick="setTutorialSection('quests')">🎮 Parcours Quête
+            </button>
+            <button id="secDocsBtn" onclick="setTutorialSection('docs')">🧩 Fonctionnalités</button>
+            <button id="secFaqBtn" onclick="setTutorialSection('faq')">❓ FAQ</button>
+        </div>
+
+        <div id="tutorialBody"></div>
+
+        <div class="row" style="margin-top: 14px;">
+            <button onclick="closeTutorial(); switchTab('studio');">🎨 Aller à l'Atelier</button>
+            <button class="success" onclick="closeTutorial(); switchTab('planche');">🖨️ Aller à la Planche A4</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
     const state = {
-      inbox: [],
-      selectedInboxUrl: null,
-      headImg: null,
-      headX: 270,
-      headY: 165,
-      draggingHead: false,
-      dragOffsetX: 0,
-      dragOffsetY: 0,
-      plancheItems: [] // { id, name, src }
+        inbox: [],
+        selectedInboxUrl: null,
+        rawHeadImg: null,
+        headImg: null,
+        headBgRemoved: false,
+        headX: 270,
+        headY: 205,
+        draggingHead: false,
+        dragOffsetX: 0,
+        dragOffsetY: 0,
+        promptLang: "en",
+        plancheItems: [],
+        tutorialSection: "quests",
+        questMode: "terminal",
+        completedSteps: {}
     };
 
     const canvas = document.getElementById("studioCanvas");
     const ctx = canvas.getContext("2d");
 
+    // Offscreen canvases pour calculer le vrai contour sticker + pointillés autour de TOUT le lutin
+    const artCanvas = document.createElement("canvas");
+    artCanvas.width = canvas.width;
+    artCanvas.height = canvas.height;
+    const artCtx = artCanvas.getContext("2d");
+
+    const GRID_W = 270;
+    const GRID_H = 325;
+    const maskCanvas = document.createElement("canvas");
+    maskCanvas.width = GRID_W;
+    maskCanvas.height = GRID_H;
+    const maskCtx = maskCanvas.getContext("2d", {willReadFrequently: true});
+
+    const QUESTS = {
+        terminal: [
+            {
+                id: "t1",
+                title: "Quête 1 — Copie tes photos dans le dossier du projet",
+                desc: "Place tes photos/captures de collègues dans workspace/inbox (ou utilise grab dans le terminal).",
+                snippet: "cargo run -- grab --file \"./photo-collegue.png\" --label \"alex\"",
+                copyValue: "cargo run -- grab --file \"./photo-collegue.png\" --label \"alex\""
+            },
+            {
+                id: "t2",
+                title: "Quête 2 — Va sur ton Terminal ou ton IDE",
+                desc: "Lance le serveur local Rust depuis la racine du projet pour ouvrir Elf-Me Studio.",
+                snippet: "cd elf-me && cargo run -- serve --port 3333",
+                copyValue: "cd elf-me && cargo run -- serve --port 3333"
+            },
+            {
+                id: "t3",
+                title: "Quête 3 — Lance le skill / prompt avec ton image",
+                desc: "Copie une image dans le presse-papiers puis lance le skill ou le prompt dans ton IDE.",
+                snippet: "/elf-me",
+                copyValue: "/elf-me"
+            },
+            {
+                id: "t4",
+                title: "Quête 4 — Passe sur Planche A4 et imprime",
+                desc: "Ajoute tes lutins à la planche, choisis 4, 6, 8 ou 9 par page, puis clique sur Imprimer A4.",
+                snippet: "Onglet « 2. Planche A4 » → « 🖨️ Imprimer A4 »",
+                copyValue: ""
+            }
+        ],
+        web: [
+            {
+                id: "w1",
+                title: "Quête 1 — Copie une photo dans ton presse-papiers",
+                desc: "Fais Cmd+C (Mac) ou Ctrl+C (Windows/Linux) sur une photo ou capture d'écran.",
+                snippet: "Astuce : choisis une photo où le visage et les cheveux sont bien lisibles.",
+                copyValue: ""
+            },
+            {
+                id: "w2",
+                title: "Quête 2 — Clique sur « 📋 Grab » dans Inbox Collègues",
+                desc: "L'image arrive directement dans Inbox Collègues et s'affiche sur le col du lutin.",
+                snippet: "Colonne gauche → bouton « 📋 Grab » (puis « 🪄 Détourer fond » si besoin)",
+                copyValue: ""
+            },
+            {
+                id: "w3",
+                title: "Quête 3 — Glisse la tête & choisis la tenue",
+                desc: "Glisse la tête sur le canevas, zoome à la molette, teste Arlequin / Hoodie / Classique ou « 🎲 Lutin au hasard ».",
+                snippet: "Bouton « 🎲 Lutin au hasard » → « ➕ Ajouter à ma planche »",
+                copyValue: ""
+            },
+            {
+                id: "w4",
+                title: "Quête 4 — Mode IA ou Impression Planche A4 directe",
+                desc: "Le sticker est déjà prêt à découper ! Tu peux aussi cliquer « 📋 Copy Image + Prompt » (EN ou FR) pour Gemini/ChatGPT.",
+                snippet: "Onglet « 2. Planche A4 » → « 🖨️ Imprimer A4 »",
+                copyValue: ""
+            }
+        ]
+    };
+
+    const FEATURE_DOCS = [
+        {
+            title: "📥 Inbox Collègues & Détourage Rapide",
+            body: "Récupère les images du presse-papiers en 1 clic et permet d'adoucir les coins rectangulaires ou d'effacer le fond uni des coins avec « 🪄 Détourer fond »."
+        },
+        {
+            title: "🎨 Lutins Illustrés & Contour Sticker Unifié",
+            body: "4 tenues inspirées des vraies planches stickers (Classique, Arlequin, Hoodie, Maillot), vraies mains ouvertes, bottes recourbées à grelots, col festif par-dessus le cou, et bordure blanche + pointillés + ciseaux générés autour de toute la silhouette."
+        },
+        {
+            title: "✨ Mode IA Bilingue (EN « Turn me... » / FR « Transforme-moi... »)",
+            body: "Génère un prompt ultra-précis en anglais ou en français pour transformer le composite en sticker photo grande tête sans déformer le visage ni inventer de cheveux."
+        },
+        {
+            title: "🖨️ Planche A4 Imprimable",
+            body: "Assemble automatiquement tes lutins en grilles A4 (4, 6, 8 ou 9 par page) prêtes à imprimer et découper au bureau."
+        }
+    ];
+
+    const FAQ_ITEMS = [
+        {
+            q: "Comment éviter l'effet carré autour de la photo de mon collègue ?",
+            a: "Le mode « Portrait souple » adoucit déjà les angles et glisse le bas du cou sous le col du lutin. Si la photo a un mur ou un fond uni derrière les cheveux, clique sur « 🪄 Détourer fond » au-dessus du canevas !"
+        },
+        {
+            q: "Pourquoi y a-t-il un switch EN / FR sur le prompt IA ?",
+            a: "EN commence par « Turn me from the attached composite image... » et FR commence par « Transforme-moi, à partir de l'image composite ci-jointe... » pour que tu utilises celui qui marche le mieux dans ton outil IA."
+        },
+        {
+            q: "Les photos de mes collègues restent-elles en local ?",
+            a: "Oui, tout tourne sur 127.0.0.1. Ne commite simplement pas workspace/inbox ni workspace/planche sur Git."
+        }
+    ];
+
+    function runSmoothly(fn) {
+        if (typeof document.startViewTransition === "function") {
+            document.startViewTransition(fn);
+        } else {
+            fn();
+        }
+    }
+
+    function openTutorial() {
+        runSmoothly(() => {
+            document.getElementById("tutorialModal").classList.add("open");
+            renderTutorial();
+        });
+    }
+
+    function closeTutorial() {
+        runSmoothly(() => {
+            document.getElementById("tutorialModal").classList.remove("open");
+        });
+    }
+
+    function setTutorialSection(section) {
+        state.tutorialSection = section;
+        document.getElementById("secQuestsBtn").classList.toggle("active-tab", section === "quests");
+        document.getElementById("secDocsBtn").classList.toggle("active-tab", section === "docs");
+        document.getElementById("secFaqBtn").classList.toggle("active-tab", section === "faq");
+        renderTutorial();
+    }
+
+    function setQuestMode(mode) {
+        state.questMode = mode;
+        renderTutorial();
+    }
+
+    function toggleQuestStep(stepId) {
+        state.completedSteps[stepId] = !state.completedSteps[stepId];
+        renderTutorial();
+    }
+
+    async function copySnippet(text) {
+        if (!text) return;
+        try {
+            await navigator.clipboard.writeText(text);
+            showToast("Copié dans le presse-papiers !");
+        } catch (_) {
+            showToast("Copie impossible automatiquement");
+        }
+    }
+
+    function renderTutorial() {
+        const body = document.getElementById("tutorialBody");
+        if (!body) return;
+
+        if (state.tutorialSection === "docs") {
+            body.innerHTML = FEATURE_DOCS.map((doc) => `
+          <div class="doc-card">
+            <div class="quest-step-head"><span>${doc.title}</span></div>
+            <div class="muted" style="margin-top: 6px;">${doc.body}</div>
+          </div>
+        `).join("");
+            return;
+        }
+
+        if (state.tutorialSection === "faq") {
+            body.innerHTML = FAQ_ITEMS.map((item) => `
+          <details class="faq-item">
+            <summary>${item.q}</summary>
+            <div class="muted" style="margin-top: 8px;">${item.a}</div>
+          </details>
+        `).join("");
+            return;
+        }
+
+        const steps = QUESTS[state.questMode] || [];
+        const doneCount = steps.filter(s => !!state.completedSteps[s.id]).length;
+        const pct = steps.length > 0 ? Math.round((doneCount / steps.length) * 100) : 0;
+
+        body.innerHTML = `
+        <div class="quest-xp">
+          <strong>Progression : ${doneCount} / ${steps.length} quêtes</strong>
+          <div class="xp-bar"><div class="xp-fill" style="width: ${pct}%;"></div></div>
+        </div>
+        <div class="mode-switch">
+          <button class="${state.questMode === "terminal" ? "active-tab" : ""}" onclick="setQuestMode('terminal')">💻 Mode 1 : Terminal / IDE</button>
+          <button class="${state.questMode === "web" ? "active-tab" : ""}" onclick="setQuestMode('web')">🌐 Mode 2 : Via Web</button>
+        </div>
+        ${steps.map((step) => {
+            const isDone = !!state.completedSteps[step.id];
+            return `
+            <div class="quest-step ${isDone ? "done" : ""}">
+              <div class="quest-step-head">
+                <span>${isDone ? "✅" : "⬜"} ${step.title}</span>
+                <div style="display: flex; gap: 6px;">
+                  ${step.copyValue ? `<button onclick="copySnippet(${JSON.stringify(step.copyValue)})">📋 Copier</button>` : ""}
+                  <button class="${isDone ? "" : "success"}" onclick="toggleQuestStep('${step.id}')">${isDone ? "Refaire" : "Valider"}</button>
+                </div>
+              </div>
+              <div class="muted" style="margin-top: 6px;">${step.desc}</div>
+              <div class="snippet-box">${step.snippet}</div>
+            </div>
+          `;
+        }).join("")}
+      `;
+    }
+
+    function createSparkleSvg(color) {
+        return `
+        <svg viewBox="0 0 24 24" width="100%" height="100%">
+          <path fill="${color}" d="M12 1 L14.6 9.4 L23 12 L14.6 14.6 L12 23 L9.4 14.6 L1 12 L9.4 9.4 Z" />
+        </svg>
+      `;
+    }
+
+    function createMiniSantaSvg() {
+        return `
+        <svg viewBox="0 0 64 64" width="100%" height="100%">
+          <path d="M14 26 Q32 4 50 26 Z" fill="#dc2626" stroke="#1e293b" stroke-width="2" />
+          <rect x="12" y="24" width="40" height="8" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="2" />
+          <circle cx="51" cy="24" r="5" fill="#ffffff" stroke="#1e293b" stroke-width="2" />
+          <circle cx="32" cy="39" r="13" fill="#fde68a" stroke="#1e293b" stroke-width="2" />
+          <circle cx="27.5" cy="37.5" r="1.8" fill="#1e293b" />
+          <circle cx="36.5" cy="37.5" r="1.8" fill="#1e293b" />
+          <circle cx="32" cy="40.5" r="2.2" fill="#f43f5e" />
+          <path d="M19 42 Q32 59 45 42 Q38 48 32 46 Q26 48 19 42 Z" fill="#ffffff" stroke="#1e293b" stroke-width="1.8" />
+        </svg>
+      `;
+    }
+
+    function initFestiveEffects() {
+        const layer = document.getElementById("festiveLayer");
+        if (!layer) return;
+
+        for (let i = 0; i < 26; i++) {
+            const flake = document.createElement("span");
+            flake.className = "snowflake";
+            const size = 3 + Math.random() * 5;
+            flake.style.width = `${size}px`;
+            flake.style.height = `${size}px`;
+            flake.style.left = `${Math.random() * 100}%`;
+            flake.style.animationDuration = `${7 + Math.random() * 9}s`;
+            flake.style.animationDelay = `${-Math.random() * 12}s`;
+            flake.style.setProperty("--drift", `${(Math.random() * 70 - 35).toFixed(0)}px`);
+            flake.style.setProperty("--flake-opacity", (0.45 + Math.random() * 0.45).toFixed(2));
+            layer.appendChild(flake);
+        }
+
+        const sparkleColors = ["#facc15", "#fb7185", "#38bdf8", "#4ade80"];
+        [[7, 18], [92, 16], [14, 72], [88, 66], [48, 13], [78, 84]].forEach(([x, y], idx) => {
+            const sp = document.createElement("div");
+            sp.className = "sparkle-item";
+            sp.style.left = `${x}%`;
+            sp.style.top = `${y}%`;
+            sp.style.setProperty("--sp-size", `${14 + (idx % 3) * 5}px`);
+            sp.style.setProperty("--sp-dur", `${2.1 + idx * 0.35}s`);
+            sp.style.animationDelay = `${idx * 0.4}s`;
+            sp.innerHTML = createSparkleSvg(sparkleColors[idx % sparkleColors.length]);
+            layer.appendChild(sp);
+        });
+
+        const santas = [];
+        for (let i = 0; i < 3; i++) {
+            const el = document.createElement("div");
+            el.className = "santa-popper";
+            el.innerHTML = createMiniSantaSvg();
+            layer.appendChild(el);
+            santas.push(el);
+        }
+
+        function popRandomSanta() {
+            const santa = santas[Math.floor(Math.random() * santas.length)];
+            santa.style.left = `${4 + Math.random() * 88}%`;
+            santa.style.top = `${14 + Math.random() * 74}%`;
+            santa.style.setProperty("--santa-rot", `${Math.floor(Math.random() * 24 - 12)}deg`);
+            santa.classList.add("visible");
+            setTimeout(() => santa.classList.remove("visible"), 2200);
+        }
+
+        setTimeout(popRandomSanta, 900);
+        setInterval(popRandomSanta, 3400);
+    }
+
+    function updateThemeButton(theme) {
+        const btn = document.getElementById("themeToggle");
+        if (!btn) return;
+        btn.textContent = theme === "dark" ? "☀️ Mode Clair" : "🌙 Mode Nuit";
+    }
+
+    function initTheme() {
+        const saved = localStorage.getItem("elf_me_theme") || "light";
+        document.documentElement.setAttribute("data-theme", saved);
+        updateThemeButton(saved);
+    }
+
+    function toggleTheme() {
+        runSmoothly(() => {
+            const current = document.documentElement.getAttribute("data-theme") || "light";
+            const next = current === "dark" ? "light" : "dark";
+            document.documentElement.setAttribute("data-theme", next);
+            localStorage.setItem("elf_me_theme", next);
+            updateThemeButton(next);
+        });
+    }
+
+    function setPromptLang(lang) {
+        state.promptLang = lang;
+        document.getElementById("langEnBtn").classList.toggle("active-tab", lang === "en");
+        document.getElementById("langFrBtn").classList.toggle("active-tab", lang === "fr");
+        render();
+    }
+
     function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2400);
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        setTimeout(() => el.classList.remove("show"), 2400);
     }
 
     function switchTab(tab) {
-      const isStudio = tab === "studio";
-      document.getElementById("studioView").classList.toggle("hidden", !isStudio);
-      document.getElementById("plancheView").classList.toggle("active", !isStudio);
-      document.getElementById("tabStudio").classList.toggle("active-tab", isStudio);
-      document.getElementById("tabPlanche").classList.toggle("active-tab", !isStudio);
-      if (!isStudio) renderPlanche();
+        runSmoothly(() => {
+            const isStudio = tab === "studio";
+            document.getElementById("studioView").classList.toggle("hidden", !isStudio);
+            document.getElementById("plancheView").classList.toggle("active", !isStudio);
+            document.getElementById("tabStudio").classList.toggle("active-tab", isStudio);
+            document.getElementById("tabPlanche").classList.toggle("active-tab", !isStudio);
+            if (!isStudio) renderPlanche();
+        });
     }
 
     async function refreshStatus() {
-      try {
-        const res = await fetch("/api/status");
-        if (!res.ok) return;
-        const data = await res.json();
-        state.inbox = data.inbox || [];
-        renderInboxList();
-        if (!state.selectedInboxUrl && state.inbox.length > 0) {
-          selectInboxItem(state.inbox[0]);
+        try {
+            const res = await fetch("/api/status");
+            if (!res.ok) return;
+            const data = await res.json();
+            state.inbox = data.inbox || [];
+            renderInboxList();
+            if (!state.selectedInboxUrl && state.inbox.length > 0) {
+                selectInboxItem(state.inbox[0]);
+            }
+        } catch (_) {
         }
-      } catch (_) {}
     }
 
     function renderInboxList() {
-      const list = document.getElementById("inboxList");
-      list.innerHTML = "";
-      if (state.inbox.length === 0) {
-        list.innerHTML = '<div class="muted" style="grid-column: 1 / -1;">Aucune image dans workspace/inbox. Copie une capture d'écran et lance <code>/elf-me</code> !</div>';
-        return;
-      }
-      for (const item of state.inbox) {
-        const div = document.createElement("div");
-        div.className = "inbox-item" + (state.selectedInboxUrl === item.url ? " selected" : "");
-        div.onclick = () => selectInboxItem(item);
-        div.innerHTML = `<img src="${item.url}?t=${item.modified_ms}" alt="${item.filename}" /><span>${item.filename}</span>`;
-        list.appendChild(div);
-      }
+        const list = document.getElementById("inboxList");
+        list.innerHTML = "";
+        if (state.inbox.length === 0) {
+            list.innerHTML = `<div class="muted" style="grid-column: 1 / -1;">Aucune image dans workspace/inbox. Copie une capture d'écran et lance <code>/elf-me</code> !</div>`;
+            return;
+        }
+        for (const item of state.inbox) {
+            const div = document.createElement("div");
+            div.className = "inbox-item" + (state.selectedInboxUrl === item.url ? " selected" : "");
+            div.onclick = () => selectInboxItem(item);
+            div.innerHTML = `<img src="${item.url}?t=${item.modified_ms}" alt="${item.filename}" /><span>${item.filename}</span>`;
+            list.appendChild(div);
+        }
     }
 
     function selectInboxItem(item) {
-      state.selectedInboxUrl = item.url;
-      renderInboxList();
-      const baseName = item.filename.replace(/-\d+\.(png|jpg|jpeg|webp)$/i, "");
-      document.getElementById("colleagueLabel").value = baseName;
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.onload = () => {
-        state.headImg = img;
-        state.headX = 270;
-        state.headY = 165;
+        state.selectedInboxUrl = item.url;
+        renderInboxList();
+        const baseName = item.filename.replace(/-\d+\.(png|jpg|jpeg|webp)$/i, "");
+        document.getElementById("colleagueLabel").value = baseName;
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+            state.rawHeadImg = img;
+            state.headImg = img;
+            state.headBgRemoved = false;
+            state.headX = 270;
+            state.headY = 205;
+            render();
+        };
+        img.src = `${item.url}?t=${item.modified_ms}`;
+    }
+
+    // Détourage magique local (inonde depuis les 4 coins pour retirer un mur / fond uni autour des cheveux)
+    function autoRemoveHeadBg() {
+        if (!state.rawHeadImg) {
+            showToast("Sélectionne d'abord une photo dans Inbox !");
+            return;
+        }
+        if (state.headBgRemoved) {
+            state.headImg = state.rawHeadImg;
+            state.headBgRemoved = false;
+            showToast("Photo originale restaurée");
+            render();
+            return;
+        }
+
+        const w = state.rawHeadImg.width;
+        const h = state.rawHeadImg.height;
+        const tmp = document.createElement("canvas");
+        tmp.width = w;
+        tmp.height = h;
+        const tctx = tmp.getContext("2d");
+        tctx.drawImage(state.rawHeadImg, 0, 0);
+
+        let imgData;
+        try {
+            imgData = tctx.getImageData(0, 0, w, h);
+        } catch (_) {
+            showToast("Impossible de lire les pixels de cette image");
+            return;
+        }
+
+        const data = imgData.data;
+        const visited = new Uint8Array(w * h);
+        const queue = [];
+
+        const seeds = [
+            [0, 0], [w - 1, 0], [0, Math.min(h - 1, Math.floor(h * 0.35))], [w - 1, Math.min(h - 1, Math.floor(h * 0.35))]
+        ];
+
+        const seedColors = seeds.map(([sx, sy]) => {
+            const idx = (sy * w + sx) * 4;
+            return [data[idx], data[idx + 1], data[idx + 2]];
+        });
+
+        function matchesBg(idx4) {
+            const r = data[idx4], g = data[idx4 + 1], b = data[idx4 + 2];
+            for (const [sr, sg, sb] of seedColors) {
+                const dist = Math.abs(r - sr) + Math.abs(g - sg) + Math.abs(b - sb);
+                if (dist < 88) return true;
+            }
+            return false;
+        }
+
+        for (const [sx, sy] of seeds) {
+            const p = sy * w + sx;
+            if (!visited[p]) {
+                visited[p] = 1;
+                queue.push(p);
+            }
+        }
+
+        let head = 0;
+        while (head < queue.length) {
+            const p = queue[head++];
+            const idx4 = p * 4;
+            if (!matchesBg(idx4)) continue;
+            data[idx4 + 3] = 0;
+
+            const x = p % w;
+            const y = (p - x) / w;
+            if (x > 0 && !visited[p - 1]) {
+                visited[p - 1] = 1;
+                queue.push(p - 1);
+            }
+            if (x + 1 < w && !visited[p + 1]) {
+                visited[p + 1] = 1;
+                queue.push(p + 1);
+            }
+            if (y > 0 && !visited[p - w]) {
+                visited[p - w] = 1;
+                queue.push(p - w);
+            }
+            if (y + 1 < h && !visited[p + w]) {
+                visited[p + w] = 1;
+                queue.push(p + w);
+            }
+        }
+
+        tctx.putImageData(imgData, 0, 0);
+        state.headImg = tmp;
+        state.headBgRemoved = true;
+        showToast("Fond des coins détouré ! (Reclique pour annuler)");
         render();
-      };
-      img.src = `${item.url}?t=${item.modified_ms}`;
     }
 
     async function grabClipboard() {
-      const label = document.getElementById("colleagueLabel").value.trim() || null;
-      const res = await fetch("/api/grab-clipboard", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ label, crop: null })
-      });
-      if (!res.ok) {
-        showToast("Aucune image dans le presse-papiers");
-        return;
-      }
-      const out = await res.json();
-      showToast("Capturé : " + out.saved);
-      await refreshStatus();
-      const found = state.inbox.find(i => i.filename === out.saved);
-      if (found) selectInboxItem(found);
+        const label = document.getElementById("colleagueLabel").value.trim() || null;
+        const res = await fetch("/api/grab-clipboard", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({label, crop: null})
+        });
+        if (!res.ok) {
+            showToast("Aucune image dans le presse-papiers");
+            return;
+        }
+        const out = await res.json();
+        showToast("Capturé : " + out.saved);
+        await refreshStatus();
+        const found = state.inbox.find(i => i.filename === out.saved);
+        if (found) selectInboxItem(found);
     }
 
     function randomizeElf() {
-      const tunics = ["#dc2626", "#16a34a", "#2563eb", "#7c3aed", "#db2777", "#d97706", "#0d9488", "#4f46e5"];
-      const hats = ["#15803d", "#b91c1c", "#facc15", "#1d4ed8", "#6d28d9", "#f97316"];
-      const tights = ["stripes_rw", "stripes_gw", "stripes_pb", "stripes_gy", "solid_dark"];
-      const accs = ["none", "candy", "gift", "bell", "mug"];
+        const outfits = ["classic", "classic", "harlequin", "hoodie", "jersey"];
+        const tunics = ["#d62828", "#1b7f46", "#1d4ed8", "#6d28d9", "#7f1d1d", "#78350f", "#0f766e"];
+        const hats = ["#1b7f46", "#c81e1e", "#eab308", "#1d4ed8", "#6d28d9", "#78350f"];
+        const tights = ["stripes_rw", "stripes_rg", "stripes_gw", "stripes_pw", "solid_dark"];
+        const accs = ["none", "none", "candy", "gift", "bell", "mug"];
+        const trims = ["zigzag", "fur"];
 
-      document.getElementById("tunicColor").value = tunics[Math.floor(Math.random() * tunics.length)];
-      document.getElementById("hatColor").value = hats[Math.floor(Math.random() * hats.length)];
-      document.getElementById("tightsStyle").value = tights[Math.floor(Math.random() * tights.length)];
-      document.getElementById("accessoryStyle").value = accs[Math.floor(Math.random() * accs.length)];
-      document.getElementById("hatRot").value = String(Math.floor(Math.random() * 25) - 12);
-      document.getElementById("hatY").value = String(Math.floor(Math.random() * 21) - 12);
-      render();
+        document.getElementById("outfitStyle").value = outfits[Math.floor(Math.random() * outfits.length)];
+        document.getElementById("tunicColor").value = tunics[Math.floor(Math.random() * tunics.length)];
+        document.getElementById("hatColor").value = hats[Math.floor(Math.random() * hats.length)];
+        document.getElementById("tightsStyle").value = tights[Math.floor(Math.random() * tights.length)];
+        document.getElementById("accessoryStyle").value = accs[Math.floor(Math.random() * accs.length)];
+        document.getElementById("hatTrimStyle").value = trims[Math.floor(Math.random() * trims.length)];
+        document.getElementById("hatRot").value = String(Math.floor(Math.random() * 18) - 9);
+        document.getElementById("hatY").value = String(Math.floor(Math.random() * 14) - 6);
+        render();
     }
 
-    function drawElfBody(targetCtx, tunic, hat, tights, acc) {
-      // Legs / tights
-      const legPositions = [228, 286];
-      for (const lx of legPositions) {
-        targetCtx.save();
-        targetCtx.beginPath();
-        targetCtx.roundRect(lx, 415, 26, 115, 10);
-        targetCtx.clip();
+    // --- Dessin illustré haute qualité du lutin ---
+    const INK = "#261c1a";
 
-        if (tights === "solid_dark") {
-          targetCtx.fillStyle = "#1e293b";
-          targetCtx.fillRect(lx, 415, 26, 115);
-        } else {
-          const [c1, c2] =
-            tights === "stripes_gw" ? ["#16a34a", "#f8fafc"] :
-            tights === "stripes_pb" ? ["#7c3aed", "#1e1b4b"] :
-            tights === "stripes_gy" ? ["#15803d", "#fde047"] :
-            ["#dc2626", "#f8fafc"];
-          for (let y = 415; y < 535; y += 16) {
-            targetCtx.fillStyle = ((y - 415) / 16) % 2 === 0 ? c1 : c2;
-            targetCtx.fillRect(lx, y, 26, 16);
-          }
+    function drawJingleBell(g, x, y, r) {
+        g.save();
+        g.beginPath();
+        g.arc(x, y, r, 0, Math.PI * 2);
+        const grad = g.createRadialGradient(x - r * 0.3, y - r * 0.3, 1, x, y, r);
+        grad.addColorStop(0, "#fef08a");
+        grad.addColorStop(0.65, "#facc15");
+        grad.addColorStop(1, "#ca8a04");
+        g.fillStyle = grad;
+        g.fill();
+        g.lineWidth = 2;
+        g.strokeStyle = INK;
+        g.stroke();
+
+        g.beginPath();
+        g.moveTo(x - r * 0.45, y + r * 0.15);
+        g.lineTo(x + r * 0.45, y + r * 0.15);
+        g.strokeStyle = "#713f12";
+        g.lineWidth = 1.6;
+        g.stroke();
+        g.restore();
+    }
+
+    function drawCartoonHand(g, x, y, side) {
+        // side: -1 = main gauche (à gauche de l'écran), +1 = main droite (à droite de l'écran)
+        g.save();
+        g.translate(x, y);
+        g.scale(side, 1);
+        g.rotate(-0.18);
+
+        g.fillStyle = "#f6c89f";
+        g.strokeStyle = INK;
+        g.lineWidth = 2.2;
+        g.lineJoin = "round";
+        g.lineCap = "round";
+
+        // Paume + doigts ouverts expressifs (zéro trait parasite !)
+        g.beginPath();
+        g.moveTo(-10, -7);
+        // Pouce vers le haut
+        g.quadraticCurveTo(-8, -22, 0, -23);
+        g.quadraticCurveTo(6, -22, 4, -10);
+        // Index
+        g.quadraticCurveTo(22, -14, 24, -8);
+        g.quadraticCurveTo(25, -3, 10, -2);
+        // Majeur
+        g.quadraticCurveTo(26, -3, 27, 3);
+        g.quadraticCurveTo(26, 8, 11, 6);
+        // Annulaire
+        g.quadraticCurveTo(24, 8, 24, 13);
+        g.quadraticCurveTo(22, 17, 9, 13);
+        // Auriculaire
+        g.quadraticCurveTo(19, 16, 18, 20);
+        g.quadraticCurveTo(15, 23, 2, 18);
+        g.quadraticCurveTo(-8, 16, -11, 7);
+        g.closePath();
+        g.fill();
+        g.stroke();
+
+        g.restore();
+    }
+
+    function drawCurledBoot(g, hipX, ankleX, ankleY, dir, bootColor) {
+        // dir: -1 = pied gauche (pointe recourbée vers la gauche), +1 = pied droit (vers la droite)
+        g.save();
+        g.translate(ankleX, ankleY);
+        g.scale(dir, 1);
+
+        // Botte de lutin à pointe recourbée en spirale (comme sur la planche modèle)
+        g.fillStyle = bootColor;
+        g.strokeStyle = INK;
+        g.lineWidth = 2.4;
+        g.lineJoin = "round";
+
+        g.beginPath();
+        // Haut de la botte à revers en pointes
+        g.moveTo(-16, -8);
+        g.lineTo(0, 0);
+        g.lineTo(17, -9);
+        // Cou-de-pied vers la pointe recourbée
+        g.quadraticCurveTo(22, 14, 42, 16);
+        g.bezierCurveTo(64, 18, 68, -14, 50, -18);
+        g.bezierCurveTo(38, -20, 35, -5, 44, -2);
+        g.quadraticCurveTo(49, 0, 46, 5);
+        g.quadraticCurveTo(34, 6, 26, -2);
+        // Semelle arrondie jusqu'au talon
+        g.bezierCurveTo(48, 28, 18, 30, -15, 25);
+        g.quadraticCurveTo(-22, 12, -16, -8);
+        g.closePath();
+        g.fill();
+        g.stroke();
+
+        // Petit reflet discret sur la botte
+        g.beginPath();
+        g.quadraticCurveTo(18, 16, 40, 18);
+        g.strokeStyle = "rgba(255,255,255,0.22)";
+        g.lineWidth = 2;
+        g.stroke();
+
+        // Grelot doré au bout de la spirale
+        drawJingleBell(g, 49, -20, 6.2);
+
+        g.restore();
+    }
+
+    function getStripePalette(tights) {
+        if (tights === "stripes_rg") return ["#d62828", "#1b7f46"];
+        if (tights === "stripes_gw") return ["#1b7f46", "#ffffff"];
+        if (tights === "stripes_pw") return ["#6d28d9", "#f5f3ff"];
+        return ["#d62828", "#ffffff"];
+    }
+
+    function drawLegsAndBoots(g, hatColor, tights) {
+        const legs = [
+            {topX: 244, botX: 224, dir: -1},
+            {topX: 296, botX: 316, dir: 1}
+        ];
+
+        for (const leg of legs) {
+            g.save();
+            g.beginPath();
+            g.moveTo(leg.topX - 15, 442);
+            g.lineTo(leg.topX + 15, 442);
+            g.lineTo(leg.botX + 13, 556);
+            g.lineTo(leg.botX - 13, 556);
+            g.closePath();
+            g.clip();
+
+            if (tights === "solid_dark") {
+                g.fillStyle = "#1f2937";
+                g.fillRect(180, 440, 180, 125);
+            } else {
+                const [c1, c2] = getStripePalette(tights);
+                for (let i = 0; i < 9; i++) {
+                    g.fillStyle = i % 2 === 0 ? c1 : c2;
+                    g.fillRect(180, 440 + i * 14, 180, 14);
+                }
+            }
+            g.restore();
+
+            // Contour jambe
+            g.beginPath();
+            g.moveTo(leg.topX - 15, 442);
+            g.lineTo(leg.topX + 15, 442);
+            g.lineTo(leg.botX + 13, 556);
+            g.lineTo(leg.botX - 13, 556);
+            g.closePath();
+            g.strokeStyle = INK;
+            g.lineWidth = 2.4;
+            g.stroke();
+
+            drawCurledBoot(g, leg.topX, leg.botX, 556, leg.dir, hatColor);
         }
-        targetCtx.restore();
-
-        // Pointy elf shoe
-        targetCtx.fillStyle = hat;
-        targetCtx.beginPath();
-        targetCtx.moveTo(lx - 6, 522);
-        targetCtx.quadraticCurveTo(lx + 15, 514, lx + 34, 526);
-        targetCtx.quadraticCurveTo(lx + 46, 534, lx + 42, 544);
-        targetCtx.quadraticCurveTo(lx + 18, 548, lx - 12, 544);
-        targetCtx.quadraticCurveTo(-20 + lx, 532, lx - 6, 522);
-        targetCtx.closePath();
-        targetCtx.fill();
-        targetCtx.strokeStyle = "#0f172a";
-        targetCtx.lineWidth = 2;
-        targetCtx.stroke();
-
-        // Gold bell on shoe tip
-        targetCtx.fillStyle = "#facc15";
-        targetCtx.beginPath();
-        targetCtx.arc(lx + 42, 536, 5.5, 0, Math.PI * 2);
-        targetCtx.fill();
-      }
-
-      // Arms
-      targetCtx.fillStyle = tunic;
-      targetCtx.strokeStyle = "#0f172a";
-      targetCtx.lineWidth = 2;
-
-      // Left arm
-      targetCtx.beginPath();
-      targetCtx.moveTo(212, 265);
-      targetCtx.lineTo(138, 322);
-      targetCtx.lineTo(154, 344);
-      targetCtx.lineTo(220, 298);
-      targetCtx.closePath();
-      targetCtx.fill();
-      targetCtx.stroke();
-
-      // Right arm
-      targetCtx.beginPath();
-      targetCtx.moveTo(328, 265);
-      targetCtx.lineTo(402, 322);
-      targetCtx.lineTo(386, 344);
-      targetCtx.lineTo(320, 298);
-      targetCtx.closePath();
-      targetCtx.fill();
-      targetCtx.stroke();
-
-      // Hands (mittens / skin)
-      targetCtx.fillStyle = "#fde68a";
-      targetCtx.beginPath();
-      targetCtx.arc(142, 336, 15, 0, Math.PI * 2);
-      targetCtx.arc(398, 336, 15, 0, Math.PI * 2);
-      targetCtx.fill();
-      targetCtx.stroke();
-
-      // Tunic torso + jagged hem
-      targetCtx.fillStyle = tunic;
-      targetCtx.beginPath();
-      targetCtx.moveTo(205, 252);
-      targetCtx.lineTo(335, 252);
-      targetCtx.lineTo(352, 424);
-      targetCtx.lineTo(318, 405);
-      targetCtx.lineTo(294, 428);
-      targetCtx.lineTo(270, 405);
-      targetCtx.lineTo(246, 428);
-      targetCtx.lineTo(222, 405);
-      targetCtx.lineTo(188, 424);
-      targetCtx.closePath();
-      targetCtx.fill();
-      targetCtx.stroke();
-
-      // Collar trim
-      targetCtx.fillStyle = "#fef08a";
-      targetCtx.beginPath();
-      targetCtx.moveTo(225, 252);
-      targetCtx.lineTo(270, 286);
-      targetCtx.lineTo(315, 252);
-      targetCtx.closePath();
-      targetCtx.fill();
-      targetCtx.stroke();
-
-      // Belt & buckle
-      targetCtx.fillStyle = "#1e293b";
-      targetCtx.fillRect(202, 366, 136, 20);
-      targetCtx.strokeStyle = "#facc15";
-      targetCtx.lineWidth = 3.5;
-      targetCtx.strokeRect(256, 363, 28, 26);
-
-      // Accessories
-      if (acc === "candy") {
-        targetCtx.save();
-        targetCtx.translate(415, 315);
-        targetCtx.rotate(0.25);
-        targetCtx.strokeStyle = "#dc2626";
-        targetCtx.lineWidth = 8;
-        targetCtx.beginPath();
-        targetCtx.moveTo(0, 35);
-        targetCtx.lineTo(0, -10);
-        targetCtx.arc(10, -10, 10, Math.PI, 0, false);
-        targetCtx.stroke();
-        targetCtx.restore();
-      } else if (acc === "gift") {
-        targetCtx.save();
-        targetCtx.translate(105, 318);
-        targetCtx.fillStyle = "#ef4444";
-        targetCtx.strokeStyle = "#0f172a";
-        targetCtx.lineWidth = 2;
-        targetCtx.fillRect(0, 0, 36, 36);
-        targetCtx.strokeRect(0, 0, 36, 36);
-        targetCtx.fillStyle = "#facc15";
-        targetCtx.fillRect(15, 0, 6, 36);
-        targetCtx.fillRect(0, 15, 36, 6);
-        targetCtx.restore();
-      } else if (acc === "bell") {
-        targetCtx.save();
-        targetCtx.translate(415, 340);
-        targetCtx.fillStyle = "#facc15";
-        targetCtx.strokeStyle = "#854d0e";
-        targetCtx.lineWidth = 2;
-        targetCtx.beginPath();
-        targetCtx.arc(0, 0, 14, 0, Math.PI * 2);
-        targetCtx.fill();
-        targetCtx.stroke();
-        targetCtx.restore();
-      } else if (acc === "mug") {
-        targetCtx.save();
-        targetCtx.translate(108, 322);
-        targetCtx.fillStyle = "#f8fafc";
-        targetCtx.strokeStyle = "#0f172a";
-        targetCtx.lineWidth = 2;
-        targetCtx.fillRect(0, 0, 28, 26);
-        targetCtx.strokeRect(0, 0, 28, 26);
-        targetCtx.beginPath();
-        targetCtx.arc(28, 13, 6, -Math.PI / 2, Math.PI / 2);
-        targetCtx.stroke();
-        targetCtx.restore();
-      }
     }
 
-    function drawElfHat(targetCtx, hatColor, x, y, scale, rotDeg, offsetY, hatRotDeg) {
-      targetCtx.save();
-      targetCtx.translate(x, y - 56 * scale + offsetY);
-      targetCtx.rotate(((rotDeg + hatRotDeg) * Math.PI) / 180);
-      targetCtx.scale(scale, scale);
+    function drawElfTorsoAndArms(g, outfit, tunic, hat, acc) {
+        g.save();
+        g.lineJoin = "round";
+        g.lineCap = "round";
+        g.strokeStyle = INK;
+        g.lineWidth = 2.4;
 
-      // Droopy pointy hat
-      targetCtx.fillStyle = hatColor;
-      targetCtx.strokeStyle = "#0f172a";
-      targetCtx.lineWidth = 2;
-      targetCtx.beginPath();
-      targetCtx.moveTo(-64, 10);
-      targetCtx.quadraticCurveTo(-20, -76, 66, -12);
-      targetCtx.quadraticCurveTo(22, -2, -64, 10);
-      targetCtx.closePath();
-      targetCtx.fill();
-      targetCtx.stroke();
+        const leftSleeveColor = outfit === "harlequin" ? hat : tunic;
+        const rightSleeveColor = outfit === "harlequin" ? "#eab308" : tunic;
 
-      // Fur/trim band
-      targetCtx.fillStyle = "#f8fafc";
-      targetCtx.beginPath();
-      targetCtx.roundRect(-68, 4, 136, 16, 8);
-      targetCtx.fill();
-      targetCtx.stroke();
+        if (outfit === "hoodie") {
+            // Bras relaxés le long du hoodie (comme le lutin hoodie sur l'image modèle)
+            drawCartoonHand(g, 184, 424, -1);
+            drawCartoonHand(g, 356, 424, 1);
 
-      // Pom-pom bell
-      targetCtx.fillStyle = "#facc15";
-      targetCtx.beginPath();
-      targetCtx.arc(68, -10, 10, 0, Math.PI * 2);
-      targetCtx.fill();
-      targetCtx.stroke();
+            // Manches hoodie
+            g.fillStyle = tunic;
+            g.beginPath();
+            g.moveTo(214, 304);
+            g.quadraticCurveTo(176, 344, 174, 416);
+            g.lineTo(198, 420);
+            g.quadraticCurveTo(204, 366, 218, 344);
+            g.closePath();
+            g.fill();
+            g.stroke();
 
-      targetCtx.restore();
+            g.beginPath();
+            g.moveTo(326, 304);
+            g.quadraticCurveTo(364, 344, 366, 416);
+            g.lineTo(342, 420);
+            g.quadraticCurveTo(336, 366, 322, 344);
+            g.closePath();
+            g.fill();
+            g.stroke();
+
+            // Corps du hoodie
+            g.fillStyle = tunic;
+            g.beginPath();
+            g.moveTo(212, 300);
+            g.lineTo(328, 300);
+            g.quadraticCurveTo(346, 376, 340, 450);
+            g.lineTo(200, 450);
+            g.quadraticCurveTo(194, 376, 212, 300);
+            g.closePath();
+            g.fill();
+            g.stroke();
+
+            // Poche kangourou + zip + cordons
+            g.beginPath();
+            g.moveTo(270, 306);
+            g.lineTo(270, 450);
+            g.stroke();
+
+            g.beginPath();
+            g.moveTo(222, 398);
+            g.lineTo(236, 378);
+            g.lineTo(304, 378);
+            g.lineTo(318, 398);
+            g.lineTo(318, 434);
+            g.lineTo(222, 434);
+            g.closePath();
+            g.strokeStyle = "rgba(0,0,0,0.35)";
+            g.stroke();
+
+            g.strokeStyle = "#f8fafc";
+            g.lineWidth = 2.5;
+            g.beginPath();
+            g.moveTo(256, 310);
+            g.lineTo(254, 348);
+            g.moveTo(284, 310);
+            g.lineTo(286, 348);
+            g.stroke();
+        } else {
+            // Mains ouvertes accueillantes (dessinées juste avant les manchettes)
+            drawCartoonHand(g, 114, 304, -1);
+            drawCartoonHand(g, 426, 304, 1);
+
+            // Manche gauche courbée accueillante
+            g.fillStyle = leftSleeveColor;
+            g.beginPath();
+            g.moveTo(216, 304);
+            g.quadraticCurveTo(170, 316, 126, 294);
+            g.lineTo(118, 320);
+            g.quadraticCurveTo(168, 346, 212, 342);
+            g.closePath();
+            g.fill();
+            g.stroke();
+
+            // Manche droite courbée accueillante
+            g.fillStyle = rightSleeveColor;
+            g.beginPath();
+            g.moveTo(324, 304);
+            g.quadraticCurveTo(370, 316, 414, 294);
+            g.lineTo(422, 320);
+            g.quadraticCurveTo(372, 346, 328, 342);
+            g.closePath();
+            g.fill();
+            g.stroke();
+
+            // Manchettes blanches douillettes aux poignets
+            g.fillStyle = "#f8fafc";
+            g.beginPath();
+            g.roundRect(114, 290, 16, 34, 7);
+            g.fill();
+            g.stroke();
+
+            g.beginPath();
+            g.roundRect(410, 290, 16, 34, 7);
+            g.fill();
+            g.stroke();
+
+            if (outfit === "jersey") {
+                // Maillot Supporter (façon maillot FRANCE sur la planche modèle)
+                g.fillStyle = tunic;
+                g.beginPath();
+                g.moveTo(210, 298);
+                g.lineTo(330, 298);
+                g.lineTo(344, 452);
+                g.lineTo(196, 452);
+                g.closePath();
+                g.fill();
+                g.stroke();
+
+                g.fillStyle = "#ffffff";
+                g.font = "800 22px Inter, system-ui, sans-serif";
+                g.textAlign = "center";
+                const labelTxt = (document.getElementById("colleagueLabel").value.trim() || "FRANCE").toUpperCase().slice(0, 9);
+                g.fillText(labelTxt, 270, 376);
+
+                // Petit drapeau tricolore poitrine
+                g.fillStyle = "#1d4ed8";
+                g.fillRect(298, 330, 6, 12);
+                g.fillStyle = "#ffffff";
+                g.fillRect(304, 330, 6, 12);
+                g.fillStyle = "#dc2626";
+                g.fillRect(310, 330, 6, 12);
+                g.strokeRect(298, 330, 18, 12);
+            } else {
+                // Tunique de lutin évasée à pointes (Classique ou Arlequin)
+                const leftTorso = tunic;
+                const rightTorso = outfit === "harlequin" ? hat : tunic;
+
+                // Moitié gauche
+                g.fillStyle = leftTorso;
+                g.beginPath();
+                g.moveTo(212, 298);
+                g.lineTo(271, 298);
+                g.lineTo(271, 444);
+                g.lineTo(244, 466);
+                g.lineTo(222, 440);
+                g.lineTo(188, 460);
+                g.quadraticCurveTo(202, 378, 212, 298);
+                g.closePath();
+                g.fill();
+
+                // Moitié droite
+                g.fillStyle = rightTorso;
+                g.beginPath();
+                g.moveTo(269, 298);
+                g.lineTo(328, 298);
+                g.quadraticCurveTo(338, 378, 352, 460);
+                g.lineTo(318, 440);
+                g.lineTo(296, 466);
+                g.lineTo(269, 444);
+                g.closePath();
+                g.fill();
+
+                // Ombre latérale subtile pour donner du volume
+                g.fillStyle = "rgba(0, 0, 0, 0.09)";
+                g.beginPath();
+                g.moveTo(314, 298);
+                g.lineTo(328, 298);
+                g.quadraticCurveTo(338, 378, 352, 460);
+                g.lineTo(328, 446);
+                g.closePath();
+                g.fill();
+
+                // Contour complet de la tunique à pointes
+                g.beginPath();
+                g.moveTo(212, 298);
+                g.lineTo(328, 298);
+                g.quadraticCurveTo(338, 378, 352, 460);
+                g.lineTo(318, 440);
+                g.lineTo(296, 466);
+                g.lineTo(270, 442);
+                g.lineTo(244, 466);
+                g.lineTo(222, 440);
+                g.lineTo(188, 460);
+                g.quadraticCurveTo(202, 378, 212, 298);
+                g.closePath();
+                g.stroke();
+
+                if (outfit === "harlequin") {
+                    g.beginPath();
+                    g.moveTo(270, 304);
+                    g.lineTo(270, 442);
+                    g.stroke();
+                }
+
+                // Boutons dorés
+                drawJingleBell(g, 270, 344, 5);
+                drawJingleBell(g, 270, 368, 5);
+            }
+
+            // Ceinture cuir sombre + boucle dorée arrondie
+            g.fillStyle = "#29201e";
+            g.beginPath();
+            g.roundRect(202, 390, 136, 22, 4);
+            g.fill();
+            g.stroke();
+
+            g.fillStyle = "#facc15";
+            g.beginPath();
+            g.roundRect(253, 385, 34, 32, 6);
+            g.fill();
+            g.stroke();
+
+            g.fillStyle = "#29201e";
+            g.beginPath();
+            g.roundRect(261, 393, 18, 16, 3);
+            g.fill();
+            g.stroke();
+        }
+
+        // Accessoires optionnels tenus proprement
+        if (acc === "candy") {
+            g.save();
+            g.translate(436, 286);
+            g.rotate(0.24);
+            g.lineCap = "round";
+            g.strokeStyle = INK;
+            g.lineWidth = 12;
+            g.beginPath();
+            g.moveTo(0, 42);
+            g.lineTo(0, -12);
+            g.arc(12, -12, 12, Math.PI, 0, false);
+            g.stroke();
+
+            g.strokeStyle = "#ffffff";
+            g.lineWidth = 7.5;
+            g.stroke();
+
+            g.strokeStyle = "#dc2626";
+            g.setLineDash([7, 7]);
+            g.stroke();
+            g.setLineDash([]);
+            g.restore();
+        } else if (acc === "gift") {
+            g.save();
+            g.translate(82, 266);
+            g.rotate(-0.12);
+            g.fillStyle = "#ef4444";
+            g.beginPath();
+            g.roundRect(0, 0, 38, 38, 5);
+            g.fill();
+            g.stroke();
+            g.fillStyle = "#facc15";
+            g.fillRect(15, 0, 8, 38);
+            g.fillRect(0, 15, 38, 8);
+            g.strokeRect(15, 0, 8, 38);
+            g.strokeRect(0, 15, 38, 8);
+            g.restore();
+        } else if (acc === "bell") {
+            drawJingleBell(g, 438, 312, 13);
+        } else if (acc === "mug") {
+            g.save();
+            g.translate(422, 282);
+            g.fillStyle = "#ffffff";
+            g.beginPath();
+            g.roundRect(0, 0, 28, 30, 5);
+            g.fill();
+            g.stroke();
+            g.beginPath();
+            g.arc(28, 15, 7, -Math.PI / 2, Math.PI / 2);
+            g.lineWidth = 3.5;
+            g.stroke();
+            g.restore();
+        }
+
+        g.restore();
+    }
+
+    // Col festif dessiné PAR-DESSUS le bas du cou de la photo pour une jonction naturelle !
+    function drawFestiveCollar(g, outfit, tunic, hat) {
+        if (outfit === "jersey") return;
+
+        g.save();
+        g.strokeStyle = INK;
+        g.lineWidth = 2.4;
+        g.lineJoin = "round";
+
+        if (outfit === "hoodie") {
+            g.fillStyle = tunic;
+            g.beginPath();
+            g.moveTo(212, 294);
+            g.quadraticCurveTo(270, 326, 328, 294);
+            g.quadraticCurveTo(318, 318, 270, 320);
+            g.quadraticCurveTo(222, 318, 212, 294);
+            g.closePath();
+            g.fill();
+            g.stroke();
+            g.restore();
+            return;
+        }
+
+        const collarColor = hat === tunic ? "#1b7f46" : hat;
+        g.fillStyle = collarColor;
+        g.beginPath();
+        g.moveTo(206, 294);
+        g.quadraticCurveTo(270, 310, 334, 294);
+        g.lineTo(348, 316);
+        g.lineTo(314, 310);
+        g.lineTo(296, 332);
+        g.lineTo(270, 312);
+        g.lineTo(244, 332);
+        g.lineTo(226, 310);
+        g.lineTo(192, 316);
+        g.closePath();
+        g.fill();
+        g.stroke();
+
+        drawJingleBell(g, 244, 333, 4.2);
+        drawJingleBell(g, 296, 333, 4.2);
+        g.restore();
+    }
+
+    function drawColleagueHead(g, headScale, headRot, cutMode) {
+        if (state.headImg) {
+            g.save();
+            g.translate(state.headX, state.headY);
+            g.rotate((headRot * Math.PI) / 180);
+
+            const baseW = 158 * headScale;
+            const aspect = state.headImg.height / Math.max(1, state.headImg.width);
+            const baseH = baseW * aspect;
+
+            if (cutMode === "soft") {
+                // Forme portrait généreuse : laisse respirer les cheveux sur le haut/côtés et affine le bas vers le col
+                g.beginPath();
+                const hw = baseW * 0.49;
+                const hh = baseH * 0.49;
+                g.moveTo(0, -hh);
+                g.bezierCurveTo(hw * 0.95, -hh, hw, -hh * 0.45, hw * 0.96, hh * 0.25);
+                g.bezierCurveTo(hw * 0.90, hh * 0.78, hw * 0.46, hh, 0, hh);
+                g.bezierCurveTo(-hw * 0.46, hh, -hw * 0.90, hh * 0.78, -hw * 0.96, hh * 0.25);
+                g.bezierCurveTo(-hw, -hh * 0.45, -hw * 0.95, -hh, 0, -hh);
+                g.closePath();
+                g.clip();
+            }
+
+            g.drawImage(state.headImg, -baseW / 2, -baseH / 2, baseW, baseH);
+            g.restore();
+        } else {
+            // Silhouette d'attente sympathique
+            g.save();
+            g.translate(state.headX, state.headY);
+            g.fillStyle = "#fde6c4";
+            g.strokeStyle = INK;
+            g.lineWidth = 2.4;
+            g.beginPath();
+            g.ellipse(0, 8, 66, 76, 0, 0, Math.PI * 2);
+            g.fill();
+            g.stroke();
+
+            g.fillStyle = "#6b625b";
+            g.font = "600 13px Inter, sans-serif";
+            g.textAlign = "center";
+            g.fillText("Photo collègue", 0, 12);
+            g.restore();
+        }
+    }
+
+    function drawElfHat(g, hatColor, tunicColor, trimStyle, x, y, scale, rotDeg, offsetY, hatRotDeg) {
+        g.save();
+        g.translate(x, y - 56 * scale + offsetY);
+        g.rotate(((rotDeg + hatRotDeg) * Math.PI) / 180);
+        g.scale(scale, scale);
+
+        g.strokeStyle = INK;
+        g.lineWidth = 2.2;
+        g.lineJoin = "round";
+
+        // Dôme pointu courbé et retombant façon planche modèle
+        g.fillStyle = hatColor;
+        g.beginPath();
+        g.moveTo(-66, 12);
+        g.bezierCurveTo(-68, -56, -8, -88, 36, -64);
+        g.bezierCurveTo(68, -46, 86, -16, 82, 4);
+        g.bezierCurveTo(66, -12, 46, -24, 24, -18);
+        g.quadraticCurveTo(-18, -6, -66, 12);
+        g.closePath();
+        g.fill();
+        g.stroke();
+
+        if (trimStyle === "zigzag") {
+            const bandColor = hatColor.toLowerCase() === tunicColor.toLowerCase() ? "#dc2626" : tunicColor;
+            g.fillStyle = bandColor;
+            g.beginPath();
+            g.moveTo(-69, 14);
+            g.lineTo(-56, -12);
+            g.lineTo(-34, 2);
+            g.lineTo(-12, -18);
+            g.lineTo(12, 0);
+            g.lineTo(34, -16);
+            g.lineTo(56, 8);
+            g.quadraticCurveTo(0, -4, -69, 14);
+            g.closePath();
+            g.fill();
+            g.stroke();
+        } else {
+            g.fillStyle = "#ffffff";
+            g.beginPath();
+            g.roundRect(-70, -2, 132, 18, 9);
+            g.fill();
+            g.stroke();
+        }
+
+        // Grelot doré au bout du bonnet
+        drawJingleBell(g, 83, 8, 9.5);
+
+        g.restore();
+    }
+
+    // --- Algorithme Marching Squares sur champ de distance pour le liseré blanc + pointillés + ciseaux ---
+    function extractIsoLoops(distField, W, H, iso) {
+        const hCount = W * H;
+        const coords = new Map();
+        const adj = new Map();
+
+        function addLink(a, b) {
+            let listA = adj.get(a);
+            if (!listA) {
+                listA = [];
+                adj.set(a, listA);
+            }
+            listA.push(b);
+
+            let listB = adj.get(b);
+            if (!listB) {
+                listB = [];
+                adj.set(b, listB);
+            }
+            listB.push(a);
+        }
+
+        function interp(v1, v2) {
+            const denom = v2 - v1;
+            if (Math.abs(denom) < 1e-5) return 0.5;
+            return Math.max(0, Math.min(1, (iso - v1) / denom));
+        }
+
+        for (let y = 0; y < H - 1; y++) {
+            const row = y * W;
+            const nextRow = (y + 1) * W;
+            for (let x = 0; x < W - 1; x++) {
+                const vTL = distField[row + x];
+                const vTR = distField[row + x + 1];
+                const vBR = distField[nextRow + x + 1];
+                const vBL = distField[nextRow + x];
+
+                const idx =
+                    (vTL <= iso ? 8 : 0) |
+                    (vTR <= iso ? 4 : 0) |
+                    (vBR <= iso ? 2 : 0) |
+                    (vBL <= iso ? 1 : 0);
+
+                if (idx === 0 || idx === 15) continue;
+
+                const eTop = row + x;
+                const eBottom = nextRow + x;
+                const eLeft = hCount + y * (W + 1) + x;
+                const eRight = hCount + y * (W + 1) + (x + 1);
+
+                if ((idx & 8) !== ((idx & 4) << 1)) {
+                    if (!coords.has(eTop)) coords.set(eTop, [(x + interp(vTL, vTR)) * 2, y * 2]);
+                }
+                if (((idx & 4) >> 2) !== ((idx & 2) >> 1)) {
+                    if (!coords.has(eRight)) coords.set(eRight, [(x + 1) * 2, (y + interp(vTR, vBR)) * 2]);
+                }
+                if (((idx & 1)) !== ((idx & 2) >> 1)) {
+                    if (!coords.has(eBottom)) coords.set(eBottom, [(x + interp(vBL, vBR)) * 2, (y + 1) * 2]);
+                }
+                if (((idx & 8) >> 3) !== (idx & 1)) {
+                    if (!coords.has(eLeft)) coords.set(eLeft, [x * 2, (y + interp(vTL, vBL)) * 2]);
+                }
+
+                // Enregistrement sûr des coordonnées des arêtes utilisées
+                const ensureEdge = (id) => {
+                    if (coords.has(id)) return;
+                    if (id === eTop) coords.set(id, [(x + interp(vTL, vTR)) * 2, y * 2]);
+                    else if (id === eRight) coords.set(id, [(x + 1) * 2, (y + interp(vTR, vBR)) * 2]);
+                    else if (id === eBottom) coords.set(id, [(x + interp(vBL, vBR)) * 2, (y + 1) * 2]);
+                    else if (id === eLeft) coords.set(id, [x * 2, (y + interp(vTL, vBL)) * 2]);
+                };
+
+                const seg = (a, b) => {
+                    ensureEdge(a);
+                    ensureEdge(b);
+                    addLink(a, b);
+                };
+
+                switch (idx) {
+                    case 1:
+                    case 14:
+                        seg(eLeft, eBottom);
+                        break;
+                    case 2:
+                    case 13:
+                        seg(eBottom, eRight);
+                        break;
+                    case 3:
+                    case 12:
+                        seg(eLeft, eRight);
+                        break;
+                    case 4:
+                    case 11:
+                        seg(eTop, eRight);
+                        break;
+                    case 6:
+                    case 9:
+                        seg(eTop, eBottom);
+                        break;
+                    case 7:
+                    case 8:
+                        seg(eTop, eLeft);
+                        break;
+                    case 5: {
+                        const center = 0.25 * (vTL + vTR + vBR + vBL);
+                        if (center <= iso) {
+                            seg(eTop, eLeft);
+                            seg(eBottom, eRight);
+                        } else {
+                            seg(eTop, eRight);
+                            seg(eLeft, eBottom);
+                        }
+                        break;
+                    }
+                    case 10: {
+                        const center = 0.25 * (vTL + vTR + vBR + vBL);
+                        if (center <= iso) {
+                            seg(eTop, eRight);
+                            seg(eLeft, eBottom);
+                        } else {
+                            seg(eTop, eLeft);
+                            seg(eBottom, eRight);
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+
+        const visited = new Set();
+        const loops = [];
+
+        for (const startId of adj.keys()) {
+            if (visited.has(startId)) continue;
+            const pts = [];
+            let curr = startId;
+            let prev = -1;
+
+            while (curr !== undefined && !visited.has(curr)) {
+                visited.add(curr);
+                const pt = coords.get(curr);
+                if (pt) pts.push(pt);
+                const neighbors = adj.get(curr) || [];
+                let next = undefined;
+                for (const nb of neighbors) {
+                    if (nb !== prev && !visited.has(nb)) {
+                        next = nb;
+                        break;
+                    }
+                }
+                prev = curr;
+                curr = next;
+            }
+
+            if (pts.length >= 12) {
+                // Léger lissage pour une courbe de découpe ultra-propre
+                const smoothed = pts.map((p, i) => {
+                    const pPrev = pts[(i - 1 + pts.length) % pts.length];
+                    const pNext = pts[(i + 1) % pts.length];
+                    return [
+                        0.25 * pPrev[0] + 0.5 * p[0] + 0.25 * pNext[0],
+                        0.25 * pPrev[1] + 0.5 * p[1] + 0.25 * pNext[1]
+                    ];
+                });
+                loops.push(smoothed);
+            }
+        }
+
+        return loops;
+    }
+
+    function drawScissorsIcon(g, x, y, angleRad) {
+        g.save();
+        g.translate(x, y);
+        g.rotate(angleRad);
+        g.strokeStyle = "#64748b";
+        g.fillStyle = "#64748b";
+        g.lineWidth = 1.7;
+        g.lineCap = "round";
+
+        // Lames des ciseaux
+        g.beginPath();
+        g.moveTo(-3, 2);
+        g.lineTo(11, -4);
+        g.moveTo(-3, -2);
+        g.lineTo(11, 4);
+        g.stroke();
+
+        // Anneaux des ciseaux
+        g.beginPath();
+        g.arc(-7, -4.5, 3.6, 0, Math.PI * 2);
+        g.stroke();
+        g.beginPath();
+        g.arc(-7, 4.5, 3.6, 0, Math.PI * 2);
+        g.stroke();
+
+        g.restore();
+    }
+
+    function drawUnifiedStickerBackdrop(mainCtx, sourceCanvas) {
+        maskCtx.clearRect(0, 0, GRID_W, GRID_H);
+        maskCtx.drawImage(sourceCanvas, 0, 0, GRID_W, GRID_H);
+
+        let alphaData;
+        try {
+            alphaData = maskCtx.getImageData(0, 0, GRID_W, GRID_H).data;
+        } catch (_) {
+            return;
+        }
+
+        const INF = 9999;
+        const rowSq = new Float32Array(GRID_W * GRID_H);
+        const dist = new Float32Array(GRID_W * GRID_H);
+
+        // Passe 1 : distance horizontale exacte
+        const d1 = new Float32Array(GRID_W);
+        for (let y = 0; y < GRID_H; y++) {
+            const off = y * GRID_W;
+            for (let x = 0; x < GRID_W; x++) {
+                const isBorder = x <= 1 || x >= GRID_W - 2 || y <= 1 || y >= GRID_H - 2;
+                const solid = !isBorder && alphaData[(off + x) * 4 + 3] > 24;
+                d1[x] = solid ? 0 : (x > 0 ? d1[x - 1] + 1 : INF);
+            }
+            for (let x = GRID_W - 2; x >= 0; x--) {
+                if (d1[x + 1] + 1 < d1[x]) d1[x] = d1[x + 1] + 1;
+            }
+            for (let x = 0; x < GRID_W; x++) {
+                rowSq[off + x] = d1[x] * d1[x];
+            }
+        }
+
+        // Passe 2 : distance euclidienne 2D (rayon jusqu'à 13 cellules = 26px)
+        const MAX_R = 13;
+        for (let x = 0; x < GRID_W; x++) {
+            for (let y = 0; y < GRID_H; y++) {
+                if (x === 0 || x === GRID_W - 1 || y === 0 || y === GRID_H - 1) {
+                    dist[y * GRID_W + x] = 99;
+                    continue;
+                }
+                let best = INF;
+                const y0 = Math.max(0, y - MAX_R);
+                const y1 = Math.min(GRID_H - 1, y + MAX_R);
+                for (let ny = y0; ny <= y1; ny++) {
+                    const dy = y - ny;
+                    const val = rowSq[ny * GRID_W + x] + dy * dy;
+                    if (val < best) best = val;
+                }
+                dist[y * GRID_W + x] = Math.sqrt(best);
+            }
+        }
+
+        const whiteLoops = extractIsoLoops(dist, GRID_W, GRID_H, 7.2); // ~14.4px de bordure blanche
+        const dashLoops = extractIsoLoops(dist, GRID_W, GRID_H, 10.2); // ~20.4px ligne pointillée
+
+        // 1. Fond sticker blanc uni avec ombre douce
+        mainCtx.save();
+        mainCtx.shadowColor = "rgba(28, 25, 23, 0.16)";
+        mainCtx.shadowBlur = 14;
+        mainCtx.shadowOffsetY = 5;
+        mainCtx.fillStyle = "#ffffff";
+        mainCtx.beginPath();
+        for (const loop of whiteLoops) {
+            mainCtx.moveTo(loop[0][0], loop[0][1]);
+            for (let i = 1; i < loop.length; i++) mainCtx.lineTo(loop[i][0], loop[i][1]);
+            mainCtx.closePath();
+        }
+        mainCtx.fill();
+        mainCtx.restore();
+
+        // 2. Fine ligne de découpe en pointillés tout autour + icône ciseaux alignée
+        mainCtx.save();
+        mainCtx.strokeStyle = "#64748b";
+        mainCtx.lineWidth = 1.5;
+        mainCtx.setLineDash([6, 5]);
+        mainCtx.beginPath();
+        let mainLoop = null;
+        for (const loop of dashLoops) {
+            if (!mainLoop || loop.length > mainLoop.length) mainLoop = loop;
+            mainCtx.moveTo(loop[0][0], loop[0][1]);
+            for (let i = 1; i < loop.length; i++) mainCtx.lineTo(loop[i][0], loop[i][1]);
+            mainCtx.closePath();
+        }
+        mainCtx.stroke();
+        mainCtx.setLineDash([]);
+
+        // Positionne les petits ciseaux sur le flanc gauche de la ligne de découpe
+        if (mainLoop && mainLoop.length > 20) {
+            let bestIdx = 0;
+            let bestScore = Infinity;
+            for (let i = 0; i < mainLoop.length; i++) {
+                const [px, py] = mainLoop[i];
+                if (px < 245) {
+                    const score = Math.abs(py - 235) + px * 0.35;
+                    if (score < bestScore) {
+                        bestScore = score;
+                        bestIdx = i;
+                    }
+                }
+            }
+            const pA = mainLoop[(bestIdx - 3 + mainLoop.length) % mainLoop.length];
+            const pB = mainLoop[(bestIdx + 3) % mainLoop.length];
+            const [sx, sy] = mainLoop[bestIdx];
+            const ang = Math.atan2(pB[1] - pA[1], pB[0] - pA[0]);
+            drawScissorsIcon(mainCtx, sx - 10, sy, ang);
+        }
+        mainCtx.restore();
     }
 
     function render() {
-      const tunic = document.getElementById("tunicColor").value;
-      const hat = document.getElementById("hatColor").value;
-      const tights = document.getElementById("tightsStyle").value;
-      const acc = document.getElementById("accessoryStyle").value;
-      const headScale = parseFloat(document.getElementById("headScale").value);
-      const headRot = parseFloat(document.getElementById("headRot").value);
-      const hatY = parseFloat(document.getElementById("hatY").value);
-      const hatRot = parseFloat(document.getElementById("hatRot").value);
+        const outfit = document.getElementById("outfitStyle").value;
+        const tunic = document.getElementById("tunicColor").value;
+        const hat = document.getElementById("hatColor").value;
+        const tights = document.getElementById("tightsStyle").value;
+        const acc = document.getElementById("accessoryStyle").value;
+        const cutMode = document.getElementById("headCutMode").value;
+        const trimStyle = document.getElementById("hatTrimStyle").value;
+        const headScale = parseFloat(document.getElementById("headScale").value);
+        const headRot = parseFloat(document.getElementById("headRot").value);
+        const hatY = parseFloat(document.getElementById("hatY").value);
+        const hatRot = parseFloat(document.getElementById("hatRot").value);
 
-      document.getElementById("headScaleVal").textContent = headScale.toFixed(2);
-      document.getElementById("headRotVal").textContent = `${headRot}°`;
-      document.getElementById("hatOffsetVal").textContent = `${hatY}px / ${hatRot}°`;
+        document.getElementById("headScaleVal").textContent = headScale.toFixed(2);
+        document.getElementById("headRotVal").textContent = `${headRot}°`;
+        document.getElementById("hatOffsetVal").textContent = `${hatY}px / ${hatRot}°`;
 
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+        // 1. Dessine le personnage complet sur le canevas offscreen
+        artCtx.clearRect(0, 0, artCanvas.width, artCanvas.height);
+        drawLegsAndBoots(artCtx, hat, tights);
+        drawElfTorsoAndArms(artCtx, outfit, tunic, hat, acc);
+        drawColleagueHead(artCtx, headScale, headRot, cutMode);
+        drawFestiveCollar(artCtx, outfit, tunic, hat);
+        drawElfHat(artCtx, hat, tunic, trimStyle, state.headX, state.headY, headScale, headRot, hatY, hatRot);
 
-      // Draw elf body first (hair & head sit over shoulders/collar)
-      drawElfBody(ctx, tunic, hat, tights, acc);
+        // 2. Calcule et dessine la bordure sticker blanche + pointillés + ciseaux, puis le lutin par-dessus
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        drawUnifiedStickerBackdrop(ctx, artCanvas);
+        ctx.drawImage(artCanvas, 0, 0);
 
-      // Draw colleague head/hair unmasked so hair spills out naturally
-      if (state.headImg) {
-        ctx.save();
-        ctx.translate(state.headX, state.headY);
-        ctx.rotate((headRot * Math.PI) / 180);
-        const baseW = 148 * headScale;
-        const aspect = state.headImg.height / Math.max(1, state.headImg.width);
-        const baseH = baseW * aspect;
-        ctx.drawImage(state.headImg, -baseW / 2, -baseH / 2, baseW, baseH);
-        ctx.restore();
-      } else {
-        ctx.save();
-        ctx.fillStyle = "rgba(248, 250, 252, 0.14)";
-        ctx.strokeStyle = "#94a3b8";
-        ctx.setLineDash([5, 5]);
-        ctx.beginPath();
-        ctx.arc(state.headX, state.headY, 56, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // Draw elf hat on top of head/hair
-      drawElfHat(ctx, hat, state.headX, state.headY, headScale, headRot, hatY, hatRot);
-
-      updatePromptBox(tunic, hat, tights, acc);
+        updatePromptBox(outfit, tunic, hat, tights, acc);
     }
 
-    function updatePromptBox(tunic, hat, tights, acc) {
-      const name = document.getElementById("colleagueLabel").value.trim() || "this colleague";
-      const prompt = [
-        `Turn ${name} from the attached composite image into a playful Christmas elf cutout sticker for an office desk.`,
-        `Keep the exact real face and full natural hair of ${name} (do NOT turn the face into a cartoon or restrict hair into a small circle/oval; let real hair flow naturally).`,
-        `Put a festive elf outfit with tunic color ${tunic}, elf hat and curled pointed shoes in ${hat}, tights style ${tights}, and accessory ${acc}.`,
-        `Place the elf hat naturally on top of the head/hair, add a clean white sticker die-cut border around the full silhouette (head, hair, and elf body), on a plain solid background.`
-      ].join(" ");
-      document.getElementById("aiPromptBox").value = prompt;
+    function updatePromptBox(outfit, tunic, hat, tights, acc) {
+        const outfitEn =
+            outfit === "harlequin" ? "a two-tone festive harlequin jester-elf tunic" :
+                outfit === "hoodie" ? "a cozy winter hoodie paired with elf tights and curled elf boots" :
+                    outfit === "jersey" ? "a sporty supporter jersey paired with elf boots" :
+                        "a classic scalloped Christmas elf tunic with gold buttons, festive pointed collar, and leather belt";
+
+        const outfitFr =
+            outfit === "harlequin" ? "une tunique de lutin arlequin bicolore ultra-festive" :
+                outfit === "hoodie" ? "un hoodie d'hiver décontracté associé aux collants et bottes de lutin" :
+                    outfit === "jersey" ? "un maillot de supporter associé aux bottes de lutin" :
+                        "une tunique de lutin classique à pointes avec col festif, boutons dorés et ceinture à boucle";
+
+        let prompt;
+        if (state.promptLang === "fr") {
+            prompt = [
+                `Transforme-moi, à partir de l'image composite ci-jointe, en un autocollant de lutin de Noël ludique prêt à découper pour un bureau, inspiré d'une planche de stickers photo « grande tête » joyeuse.`,
+                `Conserve mon vrai visage photo exact (lunettes, barbe et expression incluses) ainsi que ma coupe et longueur de cheveux naturelle exacte (ne transforme PAS mon visage en dessin animé, n'invente et n'allonge PAS les cheveux, et ne les enferme PAS dans un rond rigide).`,
+                `Pose ma tête légèrement surdimensionnée et expressive au-dessus d'une tenue illustrée pleine de charme (${outfitFr}, couleur principale ${tunic}, bonnet pointu courbé et chaussures de lutin pointues recourbées en spirale avec grelots dorés en ${hat}, collants ${tights}, bras ouverts accueillants avec de vraies mains expressives, accessoire ${acc}).`,
+                `Place le bonnet naturellement sur le dessus de ma tête et entoure toute la silhouette d'une bordure d'autocollant blanche nette, suivie d'une fine ligne de découpe en pointillés et d'une petite icône de ciseaux sur un fond clair uni.`
+            ].join(" ");
+        } else {
+            prompt = [
+                `Turn me from the attached composite image into a playful Christmas elf die-cut sticker for an office desk, inspired by a joyful big-head photo-collage sticker sheet.`,
+                `Keep my exact real photographic face (including glasses/beard/expression) and exact natural hair length and shape (do NOT turn my face into a cartoon, do NOT invent or lengthen hair, and do NOT trap hair inside a rigid circle).`,
+                `Place my slightly oversized expressive head cleanly onto a charming illustrated elf body (${outfitEn}, main color ${tunic}, curved droopy elf hat and spiral-curled pointed elf boots in ${hat} with golden jingle bells, ${tights} stockings, welcoming open arms with expressive hands, accessory ${acc}).`,
+                `Seat the elf hat naturally on top of my head/hair, and surround the entire cutout silhouette with a crisp white die-cut sticker border, a thin outer dashed cutting line, and a small scissors icon on a plain light background.`
+            ].join(" ");
+        }
+
+        document.getElementById("aiPromptBox").value = prompt;
     }
 
     canvas.addEventListener("mousedown", (e) => {
-      const rect = canvas.getBoundingClientRect();
-      const sx = canvas.width / rect.width;
-      const sy = canvas.height / rect.height;
-      const mx = (e.clientX - rect.left) * sx;
-      const my = (e.clientY - rect.top) * sy;
-      if (Math.hypot(mx - state.headX, my - state.headY) < 110) {
-        state.draggingHead = true;
-        state.dragOffsetX = mx - state.headX;
-        state.dragOffsetY = my - state.headY;
-      }
-    });
-    window.addEventListener("mousemove", (e) => {
-      if (!state.draggingHead) return;
-      const rect = canvas.getBoundingClientRect();
-      const sx = canvas.width / rect.width;
-      const sy = canvas.height / rect.height;
-      state.headX = (e.clientX - rect.left) * sx - state.dragOffsetX;
-      state.headY = (e.clientY - rect.top) * sy - state.dragOffsetY;
-      render();
-    });
-    window.addEventListener("mouseup", () => {
-      state.draggingHead = false;
+        const rect = canvas.getBoundingClientRect();
+        const sx = canvas.width / rect.width;
+        const sy = canvas.height / rect.height;
+        const mx = (e.clientX - rect.left) * sx;
+        const my = (e.clientY - rect.top) * sy;
+        if (Math.hypot(mx - state.headX, my - state.headY) < 135) {
+            state.draggingHead = true;
+            state.dragOffsetX = mx - state.headX;
+            state.dragOffsetY = my - state.headY;
+        }
     });
 
+    window.addEventListener("mousemove", (e) => {
+        if (!state.draggingHead) return;
+        const rect = canvas.getBoundingClientRect();
+        const sx = canvas.width / rect.width;
+        const sy = canvas.height / rect.height;
+        state.headX = (e.clientX - rect.left) * sx - state.dragOffsetX;
+        state.headY = (e.clientY - rect.top) * sy - state.dragOffsetY;
+        render();
+    });
+
+    window.addEventListener("mouseup", () => {
+        state.draggingHead = false;
+    });
+
+    // Zoom rapide à la molette directement sur le canevas
+    canvas.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        const slider = document.getElementById("headScale");
+        const cur = parseFloat(slider.value);
+        const next = Math.min(2.1, Math.max(0.75, cur - e.deltaY * 0.001));
+        slider.value = next.toFixed(2);
+        render();
+    }, {passive: false});
+
     function downloadComposite() {
-      const name = (document.getElementById("colleagueLabel").value.trim() || "lutin") + ".png";
-      const link = document.createElement("a");
-      link.download = name;
-      link.href = canvas.toDataURL("image/png");
-      link.click();
+        const name = (document.getElementById("colleagueLabel").value.trim() || "lutin") + ".png";
+        const link = document.createElement("a");
+        link.download = name;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
     }
 
     async function copyCompositeAndPrompt() {
-      const promptText = document.getElementById("aiPromptBox").value;
-      try {
-        await navigator.clipboard.writeText(promptText);
-      } catch (_) {}
-
-      try {
-        const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
-        if (blob && window.ClipboardItem) {
-          await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-          showToast("Image lutin copiée ! Prompt copié aussi.");
-          return;
+        const promptText = document.getElementById("aiPromptBox").value;
+        try {
+            await navigator.clipboard.writeText(promptText);
+        } catch (_) {
         }
-      } catch (_) {}
 
-      showToast("Prompt IA copié (utilise Télécharger PNG si le presse-papiers image est bloqué)");
+        try {
+            const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+            if (blob && window.ClipboardItem) {
+                await navigator.clipboard.write([new ClipboardItem({"image/png": blob})]);
+                showToast("Image lutin copiée ! Prompt copié aussi.");
+                return;
+            }
+        } catch (_) {
+        }
+
+        showToast("Prompt IA copié (utilise Télécharger PNG si le presse-papiers image est bloqué)");
     }
 
     async function addCurrentToPlanche() {
-      const label = document.getElementById("colleagueLabel").value.trim() || "lutin";
-      const dataUrl = canvas.toDataURL("image/png");
-      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-      state.plancheItems.push({ id, name: `${label}.png`, src: dataUrl });
-      updatePlancheCount();
+        const label = document.getElementById("colleagueLabel").value.trim() || "lutin";
+        const dataUrl = canvas.toDataURL("image/png");
+        const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+        state.plancheItems.push({id, name: `${label}.png`, src: dataUrl});
+        updatePlancheCount();
 
-      try {
-        await fetch("/api/planche/save", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ filename: `${label}-${Date.now()}`, data_url_png: dataUrl })
-        });
-      } catch (_) {}
+        try {
+            await fetch("/api/planche/save", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({filename: `${label}-${Date.now()}`, data_url_png: dataUrl})
+            });
+        } catch (_) {
+        }
 
-      showToast("Ajouté à la planche A4 !");
+        showToast("Ajouté à la planche A4 !");
     }
 
     function updatePlancheCount() {
-      document.getElementById("plancheCount").textContent = String(state.plancheItems.length);
+        document.getElementById("plancheCount").textContent = String(state.plancheItems.length);
     }
 
     function addFilesToPlanche(fileList) {
-      for (const file of fileList) {
-        if (!file.type.startsWith("image/")) continue;
-        const reader = new FileReader();
-        reader.onload = () => {
-          state.plancheItems.push({
-            id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-            name: file.name,
-            src: String(reader.result)
-          });
-          updatePlancheCount();
-          renderPlanche();
-        };
-        reader.readAsDataURL(file);
-      }
+        for (const file of fileList) {
+            if (!file.type.startsWith("image/")) continue;
+            const reader = new FileReader();
+            reader.onload = () => {
+                state.plancheItems.push({
+                    id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                    name: file.name,
+                    src: String(reader.result)
+                });
+                updatePlancheCount();
+                renderPlanche();
+            };
+            reader.readAsDataURL(file);
+        }
     }
 
     function handleDrop(e) {
-      e.preventDefault();
-      document.getElementById("dropzone").classList.remove("dragover");
-      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-        addFilesToPlanche(e.dataTransfer.files);
-      }
+        e.preventDefault();
+        document.getElementById("dropzone").classList.remove("dragover");
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            addFilesToPlanche(e.dataTransfer.files);
+        }
     }
 
     function handleFilePicker(e) {
-      if (e.target.files) addFilesToPlanche(e.target.files);
+        if (e.target.files) addFilesToPlanche(e.target.files);
     }
 
     function removePlancheItem(id) {
-      state.plancheItems = state.plancheItems.filter((x) => x.id !== id);
-      updatePlancheCount();
-      renderPlanche();
+        state.plancheItems = state.plancheItems.filter((x) => x.id !== id);
+        updatePlancheCount();
+        renderPlanche();
     }
 
     function renderPlanche() {
-      const thumbs = document.getElementById("plancheThumbs");
-      const pagesWrap = document.getElementById("a4Pages");
-      const perPage = parseInt(document.getElementById("perPageSelect").value, 10) || 6;
-      const colsClass = perPage >= 9 ? "cols-3" : "cols-2";
+        const thumbs = document.getElementById("plancheThumbs");
+        const pagesWrap = document.getElementById("a4Pages");
+        const perPage = parseInt(document.getElementById("perPageSelect").value, 10) || 6;
+        const colsClass = perPage >= 9 ? "cols-3" : "cols-2";
 
-      thumbs.innerHTML = "";
-      for (const item of state.plancheItems) {
-        const card = document.createElement("div");
-        card.className = "thumb-card";
-        card.innerHTML = `
+        thumbs.innerHTML = "";
+        for (const item of state.plancheItems) {
+            const card = document.createElement("div");
+            card.className = "thumb-card";
+            card.innerHTML = `
           <button class="remove-btn" onclick="removePlancheItem('${item.id}')">✕</button>
           <img src="${item.src}" alt="${item.name}" />
           <div class="muted" style="margin-top:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${item.name}</div>
         `;
-        thumbs.appendChild(card);
-      }
-
-      pagesWrap.innerHTML = "";
-      if (state.plancheItems.length === 0) {
-        pagesWrap.innerHTML = '<div class="muted">Ajoute des lutins depuis l'atelier ou glisse-dépose des images générées ici pour auto-paginer en A4.</div>';
-        return;
-      }
-
-      const totalPages = Math.ceil(state.plancheItems.length / perPage);
-      for (let p = 0; p < totalPages; p++) {
-        const sheet = document.createElement("div");
-        sheet.className = `a4-sheet ${colsClass}`;
-        const chunk = state.plancheItems.slice(p * perPage, (p + 1) * perPage);
-        for (const item of chunk) {
-          const slot = document.createElement("div");
-          slot.className = "cut-slot";
-          slot.innerHTML = `<img src="${item.src}" alt="${item.name}" />`;
-          sheet.appendChild(slot);
+            thumbs.appendChild(card);
         }
-        pagesWrap.appendChild(sheet);
-      }
+
+        pagesWrap.innerHTML = "";
+        if (state.plancheItems.length === 0) {
+            pagesWrap.innerHTML = `<div class="muted">Ajoute des lutins depuis l'atelier ou glisse-dépose des images générées ici pour auto-paginer en A4.</div>`;
+            return;
+        }
+
+        const totalPages = Math.ceil(state.plancheItems.length / perPage);
+        for (let p = 0; p < totalPages; p++) {
+            const sheet = document.createElement("div");
+            sheet.className = `a4-sheet ${colsClass}`;
+            const chunk = state.plancheItems.slice(p * perPage, (p + 1) * perPage);
+            for (const item of chunk) {
+                const slot = document.createElement("div");
+                slot.className = "cut-slot";
+                slot.innerHTML = `<img src="${item.src}" alt="${item.name}" />`;
+                sheet.appendChild(slot);
+            }
+            pagesWrap.appendChild(sheet);
+        }
     }
 
+    initTheme();
+    initFestiveEffects();
     render();
     refreshStatus();
     setInterval(refreshStatus, 2500);
-  </script>
+</script>
 </body>
 </html>

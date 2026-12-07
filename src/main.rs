@@ -418,7 +418,7 @@ async fn delete_inbox_handler(
     State(state): State<Arc<AppState>>,
     AxumPath(name): AxumPath<String>,
 ) -> impl IntoResponse {
-    if name.contains('/') || name.contains('\') || name.contains("..") {
+    if name.contains('/') || name.contains('\\') || name.contains("..") {
         return (StatusCode::BAD_REQUEST, "Invalid filename").into_response();
     }
     let target = state.workspace.join("inbox").join(&name);
