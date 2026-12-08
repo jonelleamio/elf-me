@@ -19,4 +19,12 @@ Add `--workspace <folder>` to use another folder.
 - An open studio picks up new photos within a few seconds.
 - There is no HTTP server or port.
 
-The repository includes ready-made `/elf-me` commands for Claude Code and GitHub Copilot, and a `$elf-me` agent skill.
+The repository includes `/elf-me` (one photo) and `/elf-all` (a local folder)
+commands for Claude Code and GitHub Copilot, plus matching agent skills.
+Their shared operating instructions are in the repository-root `AGENTS.md`.
+
+For [batch image-AI work](image-ai.md#a-folder-with-elf-all), use
+`/elf-all ./workspace/inbox`: one picture, one elf in a fresh asynchronous worker,
+with the main chat coordinating. `/elf-me ./photo.png` handles just one photo.
+This requires the host's image and worker tools; it is not a `cargo` subcommand.
+`grab` imports a photo but does not generate an elf.

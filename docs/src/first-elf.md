@@ -1,4 +1,7 @@
-# Make your first elf
+# Make your first elf in the studio
+
+This is the hands-on, local tutorial: no agent or image AI needed. Prefer to
+hand over the photos and randomize everything? Follow [Let the AI do it](agent-tutorial.md).
 
 ![The studio in day theme: photos on the left, the elf in the middle, choices on the right](images/studio-day.png)
 
@@ -28,6 +31,8 @@ The **Photo fit** panel has sliders for the same things.
 ## 3. Choose the elf
 
 Click **New random elf** until you like one, or pick parts yourself.
+You can leave everything random; customization is optional. Have a seed?
+Enter it in the seed field to reuse an outfit; see [Seeds](seeds.md).
 
 <img src="images/step-customize.png" alt="The Customize panel with a menu and a lock button for each part" width="360">
 

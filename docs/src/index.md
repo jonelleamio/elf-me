@@ -13,4 +13,6 @@ Turn a photo of anyone, yourself, a friend or your dog, into a Christmas elf you
 
 > Ask before printing someone else's face.
 
-Next: [install the app](install.md) or [make your first elf](first-elf.md).
+Choose your tutorial: [make an elf in the local studio](first-elf.md), or
+[let the AI randomize and create the elves](agent-tutorial.md).
+Need the desktop app? [Install it first](install.md).
