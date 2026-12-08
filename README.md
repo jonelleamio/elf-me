@@ -14,7 +14,7 @@ Elf-Me is a Rust desktop app ([Tauri](https://tauri.app)) with a small command l
 
 **[Try it in your browser](https://jonelleamio.github.io/elf-me/demo/)** · **[Read the guide](https://jonelleamio.github.io/elf-me/)**
 
-**Contents:** [Install](#install) · [Make an elf](#make-an-elf) · [Image AI](#using-an-image-ai-optional) · [Seeds](#seeds-procedural-elves) · [Command line](#command-line) · [AI agents](#for-ai-agents) · [Your files](#your-files-and-privacy) · [Troubleshooting](#troubleshooting) · [Development](#development)
+**Contents:** [Install](#install) · [Make an elf](#make-an-elf) · [Agent commands](#agent-commands-elf-me-and-elf-all) · [Image AI](#using-an-image-ai-optional) · [Seeds](#seeds-procedural-elves) · [Command line](#command-line) · [AI agents](#for-ai-agents) · [Your files](#your-files-and-privacy) · [Troubleshooting](#troubleshooting) · [Development](#development)
 
 ## Install
 
@@ -33,6 +33,10 @@ The first build takes a few minutes. To update later, run `git pull` and then `c
 
 ## Make an elf
 
+Choose the **[hands-on studio tutorial](docs/src/first-elf.md)** (local, no AI) or
+**[Let the AI do it](docs/src/agent-tutorial.md)** (random elves, one fresh worker
+per picture).
+
 1. **Add a photo** (PNG, JPEG or WebP): copy any picture and click *Paste from clipboard*, drop a file on the Photos panel, or click *Add a photo file*.
 2. **Fit the head:** drag it, or focus the preview and use arrow keys, `+` `−` and `[` `]`. Try *Remove background* for plain walls.
 3. **Pick an elf:** click *New random elf*, type a seed, or choose parts. Lock a choice to keep it between rolls.
@@ -50,9 +54,82 @@ The first build takes a few minutes. To update later, run `git pull` and then `c
 
 `Tab` moves between controls, arrow keys switch between the *Studio* and *A4 sheet* tabs, and `Esc` closes dialogs.
 
+## Agent commands: `/elf-me` and `/elf-all`
+
+**One picture, one elf.** Use `/elf-me` with an attached photo or a local file:
+
+```text
+/elf-me ./workspace/inbox/sam.png
+```
+
+It asks whether you have a seed or want a random elf, then creates one printable
+elf in a fresh worker context without earlier faces or conversation history.
+No seed? The whole outfit is randomized, with no customization needed. No
+lettering is added unless requested; the print background stays white.
+
+**A whole folder, one elf per picture.** Use `/elf-all`:
+
+```text
+/elf-all ./workspace/inbox
+```
+
+The batch command snapshots PNG, JPEG and WebP files directly inside the selected
+local folder, without scanning subfolders or including hidden files and symlinks.
+It does not clone a repository. Each photo produces exactly one elf in its own
+fresh worker. For group photos, identify which person to use. You can also supply
+a studio composite and ask to polish only its photo/drawing joins.
+
+The seed question is asked once per batch, not per worker. Say “randomize all”
+to skip customization, give one batch seed for varied repeatable outfits, or
+reuse a per-photo seed for matching outfits. Names label outputs; they do not
+automatically become seeds or printed text.
+
+Use natural language or any clear mapping. For precision, recommend filenames
+like `name=Sam__seed=frost-pine-0421.jpg`, or paste:
+
+```yaml
+batch_seed: winter-party-2026
+photos:
+  - file: sam.jpg
+    name: Sam
+    seed: frost-pine-0421
+  - file: alex.jpg
+    name: Alex
+```
+
+Sam uses the explicit seed; Alex gets a seed derived from the batch seed and
+filename. Without either, the agent picks a random seed. It shows the resolved
+mapping and asks about ambiguity instead of guessing. This structure is optional
+chat input, not a CLI configuration file. See the [AI tutorial](docs/src/agent-tutorial.md)
+for filename-only seeds, arbitrary structured batch seeds and mapping precedence.
+
+The coordinator sends only the selected input and instructions to each fresh
+worker, runs up to three at a time by default, and returns control to you after
+dispatch. Keep using the main chat to steer: “make the queued elves blue,”
+“stop Sam's elf,” or “include this new photo too.” Changes cannot
+necessarily stop an image request already running; replacement generations
+need your approval.
+
+Workers report back automatically. The coordinator shares the real output files
+and reports the final ready/failed/cancelled/blocked counts. Downloaded images can
+be dropped on the **A4 sheet**; automatic import is only used when the host can
+access the saved results. Printing remains your choice.
+
+This requires a host with image generation and asynchronous workers/notifications.
+Copilot App can use nested child chats; other hosts may offer background subagents
+instead. Without those tools, use one new image-AI chat per elf manually.
+**These are agent workflows, not rendering CLI commands.** Image AI may use
+credits, sends the selected photos to the provider, and can change facial details.
+Use the studio's own PNGs when exact photographic identity is essential.
+For a local page of variants using **one photo** without AI, use **Fill a page
+with random elves** in the studio.
+
 ## Using an image AI (optional)
 
-The studio's own PNG is already print-ready and keeps the face pixel for pixel. An image AI can only smooth the join between photo and drawing, and may still change details.
+The studio's own PNG is already print-ready and keeps the face pixel for pixel.
+`/elf-me` can create an elf directly from a photo; to preserve an existing studio
+design instead, use image AI only to smooth the join between photo and drawing.
+Either approach may change facial details.
 
 1. Click **Copy image**, open a **new chat**, and paste it.
 2. Open *Prompt for an image AI*, click **Copy prompt**, paste and send.
@@ -63,7 +140,11 @@ One elf per chat keeps earlier faces and outfits from leaking into the next one.
 
 ## Seeds (procedural elves)
 
-Every elf comes from a short text seed such as `frost-pine-0421`. The same seed gives the same elf, and there are over a trillion combinations. Manual changes, locks, hand tone and the photo are not stored in the seed.
+Every procedural studio outfit comes from a short text seed such as
+`frost-pine-0421`. The same seed gives the same outfit, and there are over a
+trillion combinations. Manual changes, locks, hand tone and the photo are not
+stored in the seed. Agent workers receive the resolved seeded design, but image
+AI does not guarantee identical pixels or perfect adherence to every part.
 
 Each part is chosen independently, so adding new art changes only the seeds that roll the new part. Renaming or removing a part id, or changing the hashing in `web/js/look.js`, changes existing seeds.
 
@@ -85,7 +166,19 @@ Add `--workspace <folder>` to any command to use another folder.
 - `grab` prints the saved path and exits. `status` prints JSON.
 - `cargo run` opens a window and blocks, so run it in the background. Do not open a second one; an open studio picks up new photos within a few seconds.
 - There is no HTTP server or port.
-- Ready-made commands: `.claude/commands/elf-me.md`, `.github/prompts/elf-me.prompt.md`, `.agents/skills/elf-me/SKILL.md`.
+- Ready-made `/elf-me` and `/elf-all` entry points: `.claude/commands/`, `.github/prompts/`, `.agents/skills/`.
+- Single-photo and asynchronous batch operating instructions live in [`AGENTS.md`](AGENTS.md).
+- **Local harness (any tool).** `AGENTS.md` (and `CLAUDE.md`, which imports it)
+  tells agents to read the Git-ignored `.local/AGENTS.md`.
+  [`.worktreeinclude`](.worktreeinclude) lists ignored paths every new worktree
+  needs; [`scripts/worktree-setup.sh`](scripts/worktree-setup.sh) copies them from
+  the main checkout without overwriting. It runs:
+  - on any `git worktree add` (Codex, Cursor, IDEs, terminal) after a one-time
+    `git config core.hooksPath .githooks`;
+  - natively in Claude Code, which reads `.worktreeinclude`;
+  - on session creation in Copilot App via [`.github/github-app.yml`](.github/github-app.yml)
+    (accept the repository configuration once);
+  - manually: `sh scripts/worktree-setup.sh` from inside a worktree.
 
 ## Add your own art
 
@@ -107,7 +200,9 @@ The studio aims for WCAG 2.2 AA: contrast-checked glass themes (day and night), 
 | Elves on the A4 sheet | `workspace/planche/` |
 | *Save PNG* | Your Downloads folder |
 
-`workspace/` is ignored by Git. The app sends nothing anywhere; an image leaves your computer only if you paste it into another tool yourself.
+`workspace/` is ignored by Git. The desktop app sends nothing anywhere. If you
+request image-AI processing, the agent sends the selected images to that provider;
+the same applies when you paste them into an external AI tool yourself.
 
 ## Troubleshooting
 

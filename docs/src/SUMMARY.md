@@ -5,7 +5,8 @@
 # Using Elf-Me
 
 - [Install](install.md)
-- [Make your first elf](first-elf.md)
+- [Make your first elf in the studio](first-elf.md)
+- [Let the AI do it](agent-tutorial.md)
 - [Seeds: procedural elves](seeds.md)
 - [Print the A4 sheet](printing.md)
 - [Use an image AI](image-ai.md)

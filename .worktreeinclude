@@ -1,0 +1,4 @@
+# Ignored files to copy from the main checkout into each new Git worktree.
+# One repository-relative path per line (no globs). Read by Claude Code natively
+# and by scripts/worktree-setup.sh for every other tool.
+.local/
