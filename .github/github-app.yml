@@ -1,0 +1,5 @@
+scripts:
+  - name: Copy .worktreeinclude files into worktree
+    command: sh scripts/worktree-setup.sh
+    triggers:
+      - session.create
