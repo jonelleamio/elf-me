@@ -12,4 +12,6 @@ A **Python-free Rust CLI + Tauri desktop studio** that turns any photo into a pr
 - UI is plain HTML/CSS/ES modules in `web/` (no Node build step); it is embedded at compile time.
 - Elf art is SVG in `web/assets/elf/`, listed in `manifest.json`. Do not rename part ids: seeds depend on them.
 - Keep English and French strings in step (`web/js/i18n.js`).
+- The image-AI prompt is in `web/js/prompt.js`: it must ask for an edit of the attached image and name only parts that are present.
+- If the UI changes visibly, refresh the screenshots in `docs/images/`. Never put a real person's photo in them.
 - Before finishing: `cargo test`, `cargo clippy`, `node --test tests/*.test.mjs` (contrast checks for the glass theme).

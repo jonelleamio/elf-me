@@ -6,6 +6,14 @@ Elf-Me is a Rust desktop app ([Tauri](https://tauri.app)) with a small command l
 
 > Ask before printing someone else's face.
 
+![The studio in night theme, showing a randomly generated elf with an empty space for a photo](docs/images/studio-night.png)
+
+| Day theme | A4 sheet |
+| --- | --- |
+| ![The studio in day theme](docs/images/studio-day.png) | ![Six random elves laid out on an A4 page](docs/images/a4-sheet.png) |
+
+**Contents:** [Install](#install) · [Make an elf](#make-an-elf) · [Image AI](#using-an-image-ai-optional) · [Seeds](#seeds-procedural-elves) · [Command line](#command-line) · [AI agents](#for-ai-agents) · [Your files](#your-files-and-privacy) · [Troubleshooting](#troubleshooting) · [Development](#development)
+
 ## Install
 
 1. Install Rust from [rustup.rs](https://rustup.rs/).
@@ -19,14 +27,26 @@ Elf-Me is a Rust desktop app ([Tauri](https://tauri.app)) with a small command l
 cargo run
 ```
 
-The first build takes a few minutes.
+The first build takes a few minutes. To update later, run `git pull` and then `cargo run`.
 
 ## Make an elf
 
-1. **Add a photo:** copy any picture and click *Paste from clipboard*, drop a file on the Photos panel, or click *Add a photo file*.
+1. **Add a photo** (PNG, JPEG or WebP): copy any picture and click *Paste from clipboard*, drop a file on the Photos panel, or click *Add a photo file*.
 2. **Fit the head:** drag it, or focus the preview and use arrow keys, `+` `−` and `[` `]`. Try *Remove background* for plain walls.
 3. **Pick an elf:** click *New random elf*, type a seed, or choose parts. Lock a choice to keep it between rolls.
-4. **Print:** *Add to sheet*, open *A4 sheet*, choose 4, 6, 8 or 9 per page, then *Print*.
+4. **Print:** *Add to sheet*, open *A4 sheet*, choose 4, 6, 8 or 9 per page, then *Print* on A4 at 100% scale.
+
+*Save PNG* and *Copy image* give you a single elf. *Fill a page with random elves* uses the current photo on every elf.
+
+### Keyboard (with the elf preview focused)
+
+| Keys | Action |
+| --- | --- |
+| Arrow keys (with Shift for bigger steps) | Move the head |
+| `+` / `−` | Resize the head |
+| `[` / `]` | Tilt the head |
+
+`Tab` moves between controls, arrow keys switch between the *Studio* and *A4 sheet* tabs, and `Esc` closes dialogs.
 
 ## Using an image AI (optional)
 
@@ -77,11 +97,29 @@ Colors are written as `style="fill:var(--primary,#d62828)"`. Available names: `p
 
 The studio aims for WCAG 2.2 AA: contrast-checked glass themes (day and night), full keyboard use, visible focus, labelled controls, single-pointer alternatives to dragging, and a *Calm mode* that stops animation and removes transparency. It also follows the system's reduced-motion, reduced-transparency, increased-contrast and forced-colors settings where the webview reports them. It has not yet had a screen-reader audit, so reports are welcome.
 
-## Privacy
+## Your files and privacy
 
-Photos stay on your computer in `workspace/` (ignored by Git). The app sends nothing anywhere. *Save PNG* writes to your Downloads folder.
+| What | Where |
+| --- | --- |
+| Photos you add | `workspace/inbox/` |
+| Elves on the A4 sheet | `workspace/planche/` |
+| *Save PNG* | Your Downloads folder |
 
-## Project layout
+`workspace/` is ignored by Git. The app sends nothing anywhere; an image leaves your computer only if you paste it into another tool yourself.
+
+## Troubleshooting
+
+| Problem | Try |
+| --- | --- |
+| "No image found in the clipboard" | Copy the picture itself rather than the file, or use *Add a photo file*. |
+| The photo looks like a square | Keep *Soften photo corners* on, or use *Remove background* on a plain wall. |
+| `serve` or port 3333 no longer works | The browser server was replaced by the desktop app. Run `cargo run`. |
+| The build fails on a fresh machine | Check the webview tools under [Install](#install). |
+| The image AI changed the face | Start a new chat, or skip the AI and print the studio's own PNG. |
+
+## Development
+
+### Project layout
 
 | Path | What it holds |
 | --- | --- |
@@ -95,6 +133,8 @@ cargo test
 node --test tests/*.test.mjs   # optional, needs Node
 ```
 
+Opening `web/` through any static file server gives a browser preview for UI work. It keeps photos in memory only, and some desktop features are unavailable.
+
 ## License
 
-See [LICENSE](LICENSE).
+GPL-3.0. See [LICENSE](LICENSE).
