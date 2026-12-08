@@ -93,6 +93,21 @@ fn status_lists_grabbed_photos_as_json() {
     assert_eq!(inbox[0]["height"], 4);
 }
 
+#[cfg(unix)]
+#[test]
+fn status_excludes_symlinked_photos() {
+    use std::os::unix::fs::symlink;
+
+    let sandbox = Sandbox::new("status-symlink");
+    fs::create_dir_all(sandbox.workspace().join("inbox")).unwrap();
+    let outside = sandbox.photo(6, 4);
+    symlink(&outside, sandbox.workspace().join("inbox").join("photo.png")).unwrap();
+
+    let json: serde_json::Value =
+        serde_json::from_str(&stdout(&sandbox.run(&["status"]))).unwrap();
+    assert!(json["inbox"].as_array().unwrap().is_empty());
+}
+
 #[test]
 fn grab_fails_on_a_missing_file() {
     let sandbox = Sandbox::new("missing");
