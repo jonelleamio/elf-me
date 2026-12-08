@@ -9,6 +9,11 @@ import {buildPrompt} from "../web/js/prompt.js";
 const read = (path) => readFileSync(new URL(`../web/${path}`, import.meta.url), "utf8");
 const manifest = JSON.parse(read("assets/elf/manifest.json"));
 
+test("/elf-all forwards the requested folder argument", () => {
+    const prompt = readFileSync(new URL("../.github/prompts/elf-all.prompt.md", import.meta.url), "utf8");
+    assert.match(prompt, /User input: \$ARGUMENTS/);
+});
+
 test("a seed always gives the same elf", () => {
     assert.deepEqual(generateLook(manifest, "Frost Pine"), generateLook(manifest, "frost-pine"));
 });

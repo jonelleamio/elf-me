@@ -122,7 +122,7 @@ pub fn list(ws: &Path, kind: &str) -> Result<Vec<MediaItem>> {
     for entry in fs::read_dir(dir)? {
         let entry = entry?;
         let path = entry.path();
-        if !path.is_file() || mime_of(&path).is_none() {
+        if entry.file_type()?.is_symlink() || !path.is_file() || mime_of(&path).is_none() {
             continue;
         }
         let Ok((width, height)) = image::image_dimensions(&path) else {

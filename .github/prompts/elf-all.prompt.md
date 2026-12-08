@@ -11,3 +11,5 @@ resolved assignments and randomize full outfits wherever no seed is supplied.
 Enable completion notifications and return control after bounded dispatch so
 the user can steer. Report real outputs and final counts when all jobs finish.
 Do not assume unavailable tools or a CLI renderer.
+
+User input: $ARGUMENTS
