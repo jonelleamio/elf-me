@@ -4,3 +4,5 @@
 !/workspace/inbox/.gitkeep
 !/workspace/planche/.gitkeep
 .DS_Store
+/gen
+/workspace/exports/

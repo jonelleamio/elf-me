@@ -1,11 +1,11 @@
 ---
-description: Grab an image into workspace/inbox and launch the Rust Elf-Me Studio web viewer
+description: Add a photo and open the Elf-Me desktop studio
 ---
 
 Execute the `elf-me` Rust binary in this workspace:
 
 - If a file path is provided: `cargo run -- grab --file "<path>"`
-- Otherwise grab from OS clipboard: `cargo run -- grab`
-- Start or keep running the web studio: `cargo run -- serve --port 3333`
+- Otherwise grab from the OS clipboard: `cargo run -- grab`
+- Open the studio with `cargo run` (in the background), unless it is already open.
 
-Confirm that the new colleague image appears in the web studio (`http://127.0.0.1:3333`) so the user can adjust hair/head/hat, copy the prompt for Gemini/AI, or drop elves into the A4 planche.
+Confirm that the new photo appears in the studio so the user can adjust the head and hat, roll an elf, and print the A4 sheet.

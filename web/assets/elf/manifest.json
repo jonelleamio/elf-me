@@ -1,0 +1,740 @@
+{
+ "viewBox": {
+  "body": "0 0 540 650",
+  "hat": "-110 -130 220 170",
+  "held": "-40 -55 80 100"
+ },
+ "slots": {
+  "legs": [
+   {
+    "id": "stripes",
+    "en": "striped tights",
+    "fr": "collants rayés",
+    "file": "legs/stripes.svg"
+   },
+   {
+    "id": "candy",
+    "en": "candy-cane tights",
+    "fr": "collants sucre d'orge",
+    "file": "legs/candy.svg"
+   },
+   {
+    "id": "dots",
+    "en": "polka-dot tights",
+    "fr": "collants à pois",
+    "file": "legs/dots.svg"
+   },
+   {
+    "id": "argyle",
+    "en": "argyle tights",
+    "fr": "collants à losanges",
+    "file": "legs/argyle.svg"
+   },
+   {
+    "id": "zigzag",
+    "en": "zig-zag tights",
+    "fr": "collants zig-zag",
+    "file": "legs/zigzag.svg"
+   },
+   {
+    "id": "checks",
+    "en": "checked tights",
+    "fr": "collants à carreaux",
+    "file": "legs/checks.svg"
+   },
+   {
+    "id": "solid",
+    "en": "plain tights",
+    "fr": "collants unis",
+    "file": "legs/solid.svg"
+   }
+  ],
+  "boots": [
+   {
+    "id": "curled",
+    "en": "curled elf boots with jingle bells",
+    "fr": "bottes recourbées à grelots",
+    "file": "boots/curled.svg"
+   },
+   {
+    "id": "round",
+    "en": "round clog boots",
+    "fr": "bottines rondes",
+    "file": "boots/round.svg"
+   },
+   {
+    "id": "snow",
+    "en": "fur-topped snow boots",
+    "fr": "bottes fourrées",
+    "file": "boots/snow.svg"
+   },
+   {
+    "id": "slipper",
+    "en": "pompom slippers",
+    "fr": "chaussons à pompon",
+    "file": "boots/slipper.svg"
+   },
+   {
+    "id": "skate",
+    "en": "ice skates",
+    "fr": "patins à glace",
+    "file": "boots/skate.svg"
+   }
+  ],
+  "arms": [
+   {
+    "id": "open",
+    "en": "welcoming open arms",
+    "fr": "bras grands ouverts",
+    "file": "arms/open.svg",
+    "hold": [
+     440,
+     292
+    ]
+   },
+   {
+    "id": "wave",
+    "en": "one hand waving",
+    "fr": "une main qui salue",
+    "file": "arms/wave.svg",
+    "hold": [
+     400,
+     222
+    ]
+   },
+   {
+    "id": "cheer",
+    "en": "both arms raised cheering",
+    "fr": "les deux bras levés",
+    "file": "arms/cheer.svg",
+    "hold": [
+     400,
+     222
+    ]
+   },
+   {
+    "id": "relaxed",
+    "en": "relaxed arms",
+    "fr": "bras détendus",
+    "file": "arms/relaxed.svg",
+    "hold": [
+     360,
+     424
+    ]
+   },
+   {
+    "id": "hips",
+    "en": "one hand on the hip",
+    "fr": "une main sur la hanche",
+    "file": "arms/hips.svg",
+    "hold": [
+     360,
+     424
+    ]
+   }
+  ],
+  "torso": [
+   {
+    "id": "classic",
+    "en": "a classic scalloped elf tunic",
+    "fr": "une tunique de lutin classique à pointes",
+    "file": "torso/classic.svg"
+   },
+   {
+    "id": "harlequin",
+    "en": "a two-tone harlequin tunic",
+    "fr": "une tunique arlequin bicolore",
+    "file": "torso/harlequin.svg",
+    "splitSleeves": true
+   },
+   {
+    "id": "hoodie",
+    "en": "a cozy winter hoodie",
+    "fr": "un hoodie d'hiver douillet",
+    "file": "torso/hoodie.svg",
+    "collar": "hood",
+    "noBelt": true,
+    "noEmblem": true
+   },
+   {
+    "id": "jersey",
+    "en": "a sporty team jersey",
+    "fr": "un maillot d'équipe",
+    "file": "torso/jersey.svg",
+    "collar": "none",
+    "name": true
+   },
+   {
+    "id": "sweater",
+    "en": "a knitted holiday sweater",
+    "fr": "un pull de fête tricoté",
+    "file": "torso/sweater.svg",
+    "noBelt": true
+   },
+   {
+    "id": "overalls",
+    "en": "workshop overalls",
+    "fr": "une salopette d'atelier",
+    "file": "torso/overalls.svg",
+    "noBelt": true,
+    "noEmblem": true
+   },
+   {
+    "id": "coat",
+    "en": "a buttoned winter coat with fur trim",
+    "fr": "un manteau d'hiver bordé de fourrure",
+    "file": "torso/coat.svg"
+   },
+   {
+    "id": "vest",
+    "en": "an embroidered vest over a shirt",
+    "fr": "un gilet brodé sur chemise",
+    "file": "torso/vest.svg"
+   }
+  ],
+  "belt": [
+   {
+    "id": "buckle",
+    "en": "a leather belt with a gold buckle",
+    "fr": "une ceinture à boucle dorée",
+    "file": "belt/buckle.svg"
+   },
+   {
+    "id": "star",
+    "en": "a star-buckle belt",
+    "fr": "une ceinture à étoile",
+    "file": "belt/star.svg"
+   },
+   {
+    "id": "sash",
+    "en": "a tied sash",
+    "fr": "une écharpe nouée à la taille",
+    "file": "belt/sash.svg"
+   },
+   {
+    "id": "rope",
+    "en": "a rope belt",
+    "fr": "une ceinture en corde",
+    "file": "belt/rope.svg"
+   },
+   {
+    "id": "none",
+    "en": "no belt",
+    "fr": "sans ceinture",
+    "file": null
+   }
+  ],
+  "emblem": [
+   {
+    "id": "none",
+    "en": "no chest emblem",
+    "fr": "sans motif",
+    "file": null
+   },
+   {
+    "id": "snowflake",
+    "en": "a snowflake emblem",
+    "fr": "un flocon brodé",
+    "file": "emblem/snowflake.svg"
+   },
+   {
+    "id": "tree",
+    "en": "a tree emblem",
+    "fr": "un sapin brodé",
+    "file": "emblem/tree.svg"
+   },
+   {
+    "id": "star",
+    "en": "a star emblem",
+    "fr": "une étoile brodée",
+    "file": "emblem/star.svg"
+   },
+   {
+    "id": "heart",
+    "en": "a heart emblem",
+    "fr": "un cœur brodé",
+    "file": "emblem/heart.svg"
+   },
+   {
+    "id": "bell",
+    "en": "a jingle-bell brooch",
+    "fr": "une broche grelot",
+    "file": "emblem/bell.svg"
+   }
+  ],
+  "collar": [
+   {
+    "id": "points",
+    "en": "a pointed jester collar",
+    "fr": "un col à pointes",
+    "file": "collar/points.svg"
+   },
+   {
+    "id": "ruffle",
+    "en": "a ruffled collar",
+    "fr": "un col à volants",
+    "file": "collar/ruffle.svg"
+   },
+   {
+    "id": "scarf",
+    "en": "a wrapped scarf",
+    "fr": "une écharpe",
+    "file": "collar/scarf.svg"
+   },
+   {
+    "id": "bowtie",
+    "en": "a big bow tie",
+    "fr": "un grand nœud papillon",
+    "file": "collar/bowtie.svg"
+   },
+   {
+    "id": "cape",
+    "en": "a short cape collar",
+    "fr": "une pèlerine",
+    "file": "collar/cape.svg"
+   },
+   {
+    "id": "hood",
+    "en": "a folded hood",
+    "fr": "une capuche",
+    "file": "collar/hood.svg",
+    "auto": true
+   },
+   {
+    "id": "none",
+    "en": "no collar",
+    "fr": "sans col",
+    "file": null
+   }
+  ],
+  "hat": [
+   {
+    "id": "droopy",
+    "en": "a curved droopy elf hat",
+    "fr": "un bonnet pointu retombant",
+    "file": "hat/droopy.svg"
+   },
+   {
+    "id": "cone",
+    "en": "a tall pointed hat",
+    "fr": "un grand chapeau pointu",
+    "file": "hat/cone.svg"
+   },
+   {
+    "id": "santa",
+    "en": "a floppy pompom hat",
+    "fr": "un bonnet à pompon",
+    "file": "hat/santa.svg"
+   },
+   {
+    "id": "beanie",
+    "en": "a knitted bobble beanie",
+    "fr": "un bonnet tricoté",
+    "file": "hat/beanie.svg"
+   },
+   {
+    "id": "jester",
+    "en": "a twin-tipped jester hat",
+    "fr": "un bonnet de bouffon",
+    "file": "hat/jester.svg"
+   },
+   {
+    "id": "tophat",
+    "en": "a festive top hat",
+    "fr": "un haut-de-forme festif",
+    "file": "hat/tophat.svg",
+    "noTrim": true
+   },
+   {
+    "id": "antlers",
+    "en": "reindeer antlers on a headband",
+    "fr": "des bois de renne",
+    "file": "hat/antlers.svg",
+    "noTrim": true
+   },
+   {
+    "id": "earflap",
+    "en": "an earflap trapper hat",
+    "fr": "une chapka",
+    "file": "hat/earflap.svg"
+   },
+   {
+    "id": "crown",
+    "en": "a winter crown",
+    "fr": "une couronne d'hiver",
+    "file": "hat/crown.svg",
+    "noTrim": true
+   }
+  ],
+  "trim": [
+   {
+    "id": "zigzag",
+    "en": "zig-zag trim",
+    "fr": "bordure zig-zag",
+    "file": "trim/zigzag.svg"
+   },
+   {
+    "id": "fur",
+    "en": "white fur trim",
+    "fr": "bordure fourrure",
+    "file": "trim/fur.svg"
+   },
+   {
+    "id": "scallop",
+    "en": "scalloped trim",
+    "fr": "bordure festonnée",
+    "file": "trim/scallop.svg"
+   },
+   {
+    "id": "candy",
+    "en": "candy-stripe trim",
+    "fr": "bordure sucre d'orge",
+    "file": "trim/candy.svg"
+   },
+   {
+    "id": "holly",
+    "en": "a sprig of holly",
+    "fr": "un brin de houx",
+    "file": "trim/holly.svg"
+   },
+   {
+    "id": "none",
+    "en": "no trim",
+    "fr": "sans bordure",
+    "file": null
+   }
+  ],
+  "accessory": [
+   {
+    "id": "none",
+    "en": "empty hands",
+    "fr": "mains libres",
+    "file": null
+   },
+   {
+    "id": "candy",
+    "en": "a candy cane",
+    "fr": "un sucre d'orge",
+    "file": "accessory/candy.svg"
+   },
+   {
+    "id": "gift",
+    "en": "a wrapped present",
+    "fr": "un paquet cadeau",
+    "file": "accessory/gift.svg"
+   },
+   {
+    "id": "bell",
+    "en": "a golden sleigh bell",
+    "fr": "un grelot doré",
+    "file": "accessory/bell.svg"
+   },
+   {
+    "id": "mug",
+    "en": "a mug of cocoa",
+    "fr": "un chocolat chaud",
+    "file": "accessory/mug.svg"
+   },
+   {
+    "id": "lantern",
+    "en": "a glowing lantern",
+    "fr": "une lanterne",
+    "file": "accessory/lantern.svg"
+   },
+   {
+    "id": "wand",
+    "en": "a star wand",
+    "fr": "une baguette étoile",
+    "file": "accessory/wand.svg"
+   },
+   {
+    "id": "tree",
+    "en": "a tiny potted tree",
+    "fr": "un mini sapin",
+    "file": "accessory/tree.svg"
+   },
+   {
+    "id": "cookie",
+    "en": "a gingerbread cookie",
+    "fr": "un bonhomme en pain d'épices",
+    "file": "accessory/cookie.svg"
+   },
+   {
+    "id": "snowball",
+    "en": "a snowball",
+    "fr": "une boule de neige",
+    "file": "accessory/snowball.svg"
+   },
+   {
+    "id": "balloon",
+    "en": "a festive balloon",
+    "fr": "un ballon",
+    "file": "accessory/balloon.svg"
+   }
+  ],
+  "buddy": [
+   {
+    "id": "none",
+    "en": "no companion",
+    "fr": "sans compagnon",
+    "file": null
+   },
+   {
+    "id": "snowman",
+    "en": "a tiny snowman friend",
+    "fr": "un petit bonhomme de neige",
+    "file": "buddy/snowman.svg"
+   },
+   {
+    "id": "robin",
+    "en": "a round robin bird",
+    "fr": "un rouge-gorge",
+    "file": "buddy/robin.svg"
+   },
+   {
+    "id": "gifts",
+    "en": "a stack of presents",
+    "fr": "une pile de cadeaux",
+    "file": "buddy/gifts.svg"
+   },
+   {
+    "id": "mouse",
+    "en": "a mouse in a tiny hat",
+    "fr": "une souris à bonnet",
+    "file": "buddy/mouse.svg"
+   }
+  ]
+ },
+ "colors": {
+  "primary": [
+   {
+    "id": "#d62828",
+    "en": "Holly red",
+    "fr": "Rouge houx"
+   },
+   {
+    "id": "#1b7f46",
+    "en": "Pine green",
+    "fr": "Vert sapin"
+   },
+   {
+    "id": "#1d4ed8",
+    "en": "Royal blue",
+    "fr": "Bleu roi"
+   },
+   {
+    "id": "#6d28d9",
+    "en": "Plum",
+    "fr": "Violet prune"
+   },
+   {
+    "id": "#7f1d1d",
+    "en": "Burgundy",
+    "fr": "Bordeaux"
+   },
+   {
+    "id": "#78350f",
+    "en": "Chocolate",
+    "fr": "Chocolat"
+   },
+   {
+    "id": "#0f766e",
+    "en": "Teal",
+    "fr": "Turquoise"
+   },
+   {
+    "id": "#be185d",
+    "en": "Raspberry",
+    "fr": "Framboise"
+   },
+   {
+    "id": "#c2410c",
+    "en": "Pumpkin",
+    "fr": "Citrouille"
+   },
+   {
+    "id": "#1e3a5f",
+    "en": "Midnight",
+    "fr": "Bleu nuit"
+   },
+   {
+    "id": "#4d7c0f",
+    "en": "Moss",
+    "fr": "Mousse"
+   },
+   {
+    "id": "#0369a1",
+    "en": "Glacier",
+    "fr": "Glacier"
+   }
+  ],
+  "secondary": [
+   {
+    "id": "#1b7f46",
+    "en": "Pine green",
+    "fr": "Vert sapin"
+   },
+   {
+    "id": "#c81e1e",
+    "en": "Holly red",
+    "fr": "Rouge houx"
+   },
+   {
+    "id": "#eab308",
+    "en": "Gold",
+    "fr": "Or"
+   },
+   {
+    "id": "#1d4ed8",
+    "en": "Royal blue",
+    "fr": "Bleu roi"
+   },
+   {
+    "id": "#6d28d9",
+    "en": "Violet",
+    "fr": "Violet"
+   },
+   {
+    "id": "#78350f",
+    "en": "Elf brown",
+    "fr": "Brun lutin"
+   },
+   {
+    "id": "#0891b2",
+    "en": "Icy cyan",
+    "fr": "Cyan givré"
+   },
+   {
+    "id": "#db2777",
+    "en": "Candy pink",
+    "fr": "Rose bonbon"
+   },
+   {
+    "id": "#ea580c",
+    "en": "Tangerine",
+    "fr": "Mandarine"
+   },
+   {
+    "id": "#475569",
+    "en": "Slate",
+    "fr": "Ardoise"
+   },
+   {
+    "id": "#65a30d",
+    "en": "Lime",
+    "fr": "Citron vert"
+   },
+   {
+    "id": "#e2e8f0",
+    "en": "Snow",
+    "fr": "Neige"
+   }
+  ],
+  "accent": [
+   {
+    "id": "#facc15",
+    "en": "Gold",
+    "fr": "Or"
+   },
+   {
+    "id": "#cbd5e1",
+    "en": "Silver",
+    "fr": "Argent"
+   },
+   {
+    "id": "#f59e0b",
+    "en": "Amber",
+    "fr": "Ambre"
+   },
+   {
+    "id": "#fda4af",
+    "en": "Rose gold",
+    "fr": "Or rose"
+   }
+  ],
+  "tights": [
+   {
+    "id": "#d62828|#ffffff",
+    "en": "Red & white",
+    "fr": "Rouge et blanc"
+   },
+   {
+    "id": "#d62828|#1b7f46",
+    "en": "Red & green",
+    "fr": "Rouge et vert"
+   },
+   {
+    "id": "#1b7f46|#ffffff",
+    "en": "Green & white",
+    "fr": "Vert et blanc"
+   },
+   {
+    "id": "#6d28d9|#f5f3ff",
+    "en": "Violet & white",
+    "fr": "Violet et blanc"
+   },
+   {
+    "id": "#1d4ed8|#e0f2fe",
+    "en": "Blue & ice",
+    "fr": "Bleu et givre"
+   },
+   {
+    "id": "#1f2937|#facc15",
+    "en": "Night & gold",
+    "fr": "Nuit et or"
+   },
+   {
+    "id": "#be185d|#fce7f3",
+    "en": "Pink & blush",
+    "fr": "Rose et poudre"
+   },
+   {
+    "id": "#c2410c|#fef3c7",
+    "en": "Orange & cream",
+    "fr": "Orange et crème"
+   },
+   {
+    "id": "#0f766e|#ccfbf1",
+    "en": "Teal & mint",
+    "fr": "Turquoise et menthe"
+   },
+   {
+    "id": "#1f2937|#374151",
+    "en": "Charcoal",
+    "fr": "Anthracite"
+   }
+  ],
+  "skin": [
+   {
+    "id": "#ffe0c2",
+    "en": "Tone 1",
+    "fr": "Teinte 1"
+   },
+   {
+    "id": "#f6c89f",
+    "en": "Tone 2",
+    "fr": "Teinte 2"
+   },
+   {
+    "id": "#e0a878",
+    "en": "Tone 3",
+    "fr": "Teinte 3"
+   },
+   {
+    "id": "#c0825a",
+    "en": "Tone 4",
+    "fr": "Teinte 4"
+   },
+   {
+    "id": "#8d5a3b",
+    "en": "Tone 5",
+    "fr": "Teinte 5"
+   },
+   {
+    "id": "#5c3a28",
+    "en": "Tone 6",
+    "fr": "Teinte 6"
+   }
+  ]
+ }
+}
