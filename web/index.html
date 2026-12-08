@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elf-Me Studio</title>
+    <link rel="icon" href="./assets/deco/logo.svg">
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip"></a>
+<div class="sky" id="sky" aria-hidden="true"></div>
+
+<header class="glass topbar">
+    <h1><img src="./assets/deco/logo.svg" alt="" width="30" height="30"> Elf-Me Studio</h1>
+    <div class="tabs" role="tablist">
+        <button type="button" role="tab" id="tab-studio" aria-controls="panel-studio" aria-selected="true" data-i18n="tabStudio"></button>
+        <button type="button" role="tab" id="tab-sheet" aria-controls="panel-sheet" aria-selected="false" tabindex="-1">
+            <span data-i18n="tabSheet"></span> <span class="count" id="sheetCount">0</span>
+        </button>
+    </div>
+    <div class="actions">
+        <button type="button" id="calmBtn" aria-pressed="false" data-i18n="calm"></button>
+        <button type="button" id="themeBtn"></button>
+        <button type="button" id="langBtn"></button>
+        <button type="button" id="helpBtn" data-i18n="help"></button>
+    </div>
+</header>
+<img class="garland" src="./assets/deco/garland.svg" alt="">
+
+<main id="main" tabindex="-1">
+    <p class="glass demo-note" id="demoNote" data-i18n="demoNote" hidden></p>
+    <section class="studio" id="panel-studio" role="tabpanel" aria-labelledby="tab-studio">
+        <section class="glass card photos" id="photoPanel" aria-labelledby="photosTitle">
+            <h2 id="photosTitle" data-i18n="photos"></h2>
+            <button type="button" class="primary" id="pasteBtn" data-i18n="paste"></button>
+            <button type="button" id="addFileBtn" data-i18n="addFile"></button>
+            <input type="file" id="photoFile" accept="image/png,image/jpeg,image/webp" multiple hidden>
+            <p class="muted" data-i18n="photosHint"></p>
+            <ul class="photo-list" id="photoList"></ul>
+        </section>
+
+        <section class="glass card stage" aria-labelledby="stageTitle">
+            <h2 id="stageTitle" data-i18n="preview"></h2>
+            <div class="seedbar">
+                <label class="field grow">
+                    <span data-i18n="seed"></span>
+                    <input type="text" id="seedInput" maxlength="48" autocomplete="off" spellcheck="false" aria-describedby="seedHint">
+                </label>
+                <button type="button" id="copySeedBtn" data-i18n="copySeed"></button>
+                <button type="button" id="prevBtn" data-i18n="previous" disabled></button>
+                <button type="button" class="primary" id="rerollBtn" data-i18n="reroll"></button>
+            </div>
+            <p class="muted"><span id="seedHint" data-i18n="seedHint"></span> <strong id="lookCount"></strong></p>
+            <canvas id="studioCanvas" width="1080" height="1300" tabindex="0" role="img" aria-describedby="canvasHelp"></canvas>
+            <p class="muted" id="canvasHelp" data-i18n="canvasHelp"></p>
+            <div class="toolbar">
+                <button type="button" id="bgBtn" aria-pressed="false" data-i18n="removeBg"></button>
+                <button type="button" id="copyImageBtn" data-i18n="copyImage"></button>
+                <button type="button" id="savePngBtn" data-i18n="savePng"></button>
+                <button type="button" class="success" id="addSheetBtn" data-i18n="addSheet"></button>
+            </div>
+        </section>
+
+        <section class="glass card controls" aria-labelledby="customTitle">
+            <h2 id="customTitle" data-i18n="customize"></h2>
+            <label class="field">
+                <span data-i18n="name"></span>
+                <input type="text" id="nameInput" maxlength="32" data-i18n-placeholder="namePlaceholder">
+            </label>
+            <p class="muted" data-i18n="lockHint"></p>
+            <details open>
+                <summary data-i18n="gOutfit"></summary>
+                <div class="choices" data-slots="torso arms collar belt emblem legs boots"></div>
+            </details>
+            <details>
+                <summary data-i18n="gHat"></summary>
+                <div class="choices" data-slots="hat trim"></div>
+                <div id="hatSliders"></div>
+            </details>
+            <details>
+                <summary data-i18n="gColors"></summary>
+                <div class="choices" data-slots="primary secondary accent tights skin"></div>
+            </details>
+            <details>
+                <summary data-i18n="gExtras"></summary>
+                <div class="choices" data-slots="accessory buddy"></div>
+            </details>
+            <details>
+                <summary data-i18n="gPhoto"></summary>
+                <div id="photoSliders"></div>
+                <label class="check"><input type="checkbox" id="softInput" checked> <span data-i18n="softEdges"></span></label>
+            </details>
+            <details>
+                <summary data-i18n="aiTitle"></summary>
+                <p class="muted" data-i18n="aiHint"></p>
+                <label class="field">
+                    <span data-i18n="promptLang"></span>
+                    <select id="promptLang">
+                        <option value="en" lang="en">English</option>
+                        <option value="fr" lang="fr">Français</option>
+                    </select>
+                </label>
+                <textarea id="promptBox" readonly rows="7" data-i18n-label="aiTitle"></textarea>
+                <button type="button" id="copyPromptBtn" data-i18n="copyPrompt"></button>
+            </details>
+        </section>
+    </section>
+
+    <section class="sheet-view" id="panel-sheet" role="tabpanel" aria-labelledby="tab-sheet" hidden>
+        <div class="glass card sheet-tools" id="dropzone">
+            <p data-i18n="sheetDrop"></p>
+            <div class="toolbar">
+                <button type="button" id="sheetFileBtn" data-i18n="chooseFiles"></button>
+                <input type="file" id="sheetFile" accept="image/png,image/jpeg,image/webp" multiple hidden>
+                <button type="button" id="fillBtn" data-i18n="fillSheet"></button>
+                <label class="inline"><span data-i18n="perPage"></span>
+                    <select id="perPage">
+                        <option value="4">4</option>
+                        <option value="6" selected>6</option>
+                        <option value="8">8</option>
+                        <option value="9">9</option>
+                    </select>
+                </label>
+                <button type="button" class="primary" id="printBtn" data-i18n="print"></button>
+            </div>
+        </div>
+        <p class="glass card" id="sheetEmpty" data-i18n="sheetEmpty"></p>
+        <div class="pages" id="pages"></div>
+    </section>
+</main>
+
+<dialog class="glass" id="helpDialog" aria-labelledby="helpTitle">
+    <div class="dialog-head">
+        <h2 id="helpTitle" data-i18n="helpTitle"></h2>
+        <form method="dialog">
+            <button data-i18n="close"></button>
+        </form>
+    </div>
+    <p id="progressText" aria-live="polite"></p>
+    <progress id="progress" max="4" value="0" aria-labelledby="progressText"></progress>
+    <ol class="steps">
+        <li><label class="check"><input type="checkbox" data-step="1"> <span data-i18n="step1"></span></label></li>
+        <li><label class="check"><input type="checkbox" data-step="2"> <span data-i18n="step2"></span></label></li>
+        <li><label class="check"><input type="checkbox" data-step="3"> <span data-i18n="step3"></span></label></li>
+        <li><label class="check"><input type="checkbox" data-step="4"> <span data-i18n="step4"></span></label></li>
+    </ol>
+    <h3 data-i18n="faqTitle"></h3>
+    <details><summary data-i18n="q1"></summary><p data-i18n="a1"></p></details>
+    <details><summary data-i18n="q2"></summary><p data-i18n="a2"></p></details>
+    <details><summary data-i18n="q3"></summary><p data-i18n="a3"></p></details>
+    <details><summary data-i18n="q4"></summary><p data-i18n="a4"></p></details>
+</dialog>
+
+<dialog class="glass confirm" id="confirmDialog" aria-labelledby="confirmText">
+    <p id="confirmText"></p>
+    <form method="dialog" class="toolbar">
+        <button value="cancel" data-i18n="cancel" autofocus></button>
+        <button value="ok" class="primary" data-i18n="delete"></button>
+    </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

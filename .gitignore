@@ -1,0 +1,13 @@
+/target
+/workspace/inbox/*
+/workspace/planche/*
+!/workspace/inbox/.gitkeep
+!/workspace/planche/.gitkeep
+.DS_Store
+/gen
+/docs/book/
+/workspace/exports/
+/.local/
+/.idea/
+/.vscode/
+/.rustrover/

@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 650" width="540" height="650" stroke-linejoin="round" stroke-linecap="round">
+<path d="M270 308L234 292V326Z" style="fill:var(--secondary,#1b7f46);stroke:#261c1a;stroke-width:2.4"/><path d="M270 308L306 292V326Z" style="fill:var(--secondary,#1b7f46);stroke:#261c1a;stroke-width:2.4"/><circle cx="270" cy="309" r="9" style="fill:var(--accent,#facc15);stroke:#261c1a;stroke-width:2"/>
+</svg>

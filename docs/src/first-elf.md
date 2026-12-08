@@ -1,0 +1,40 @@
+# Make your first elf
+
+![The studio in day theme: photos on the left, the elf in the middle, choices on the right](images/studio-day.png)
+
+## 1. Add a photo
+
+PNG, JPEG or WebP. A clearly visible face and hair works best.
+
+<img src="images/step-photos.png" alt="The Photos panel with buttons to paste or add a photo" width="280">
+
+- **Paste from clipboard** (desktop app): copy a picture, then click.
+- **Add a photo file**, or drop a file on the panel.
+
+## 2. Fit the head
+
+Drag the head onto the collar. If the wall behind is plain, click **Remove background**; click it again to undo.
+
+With the preview focused you can use the keyboard:
+
+| Keys | Action |
+| --- | --- |
+| Arrow keys (with Shift for bigger steps) | Move the head |
+| `+` / `−` | Resize the head |
+| `[` / `]` | Tilt the head |
+
+The **Photo fit** panel has sliders for the same things.
+
+## 3. Choose the elf
+
+Click **New random elf** until you like one, or pick parts yourself.
+
+<img src="images/step-customize.png" alt="The Customize panel with a menu and a lock button for each part" width="360">
+
+Press a **lock** to keep that part when you roll again. **Previous elf** goes back.
+
+## 4. Keep it
+
+- **Add to sheet** puts it on the [A4 sheet](printing.md).
+- **Save PNG** writes one elf to your Downloads folder.
+- **Copy image** puts it on the clipboard.
