@@ -1,0 +1,11 @@
+[book]
+title = "Elf-Me Guide"
+description = "Turn any photo into a printable Christmas elf cutout"
+language = "en"
+src = "src"
+
+[output.html]
+site-url = "/elf-me/"
+git-repository-url = "https://github.com/jonelleamio/elf-me"
+default-theme = "light"
+preferred-dark-theme = "navy"

@@ -6,11 +6,13 @@ Elf-Me is a Rust desktop app ([Tauri](https://tauri.app)) with a small command l
 
 > Ask before printing someone else's face.
 
-![The studio in night theme, showing a randomly generated elf with an empty space for a photo](docs/images/studio-night.png)
+![The studio in night theme, showing a randomly generated elf with an empty space for a photo](docs/src/images/studio-night.png)
 
 | Day theme | A4 sheet |
 | --- | --- |
-| ![The studio in day theme](docs/images/studio-day.png) | ![Six random elves laid out on an A4 page](docs/images/a4-sheet.png) |
+| ![The studio in day theme](docs/src/images/studio-day.png) | ![Six random elves laid out on an A4 page](docs/src/images/a4-sheet.png) |
+
+**[Try it in your browser](https://jonelleamio.github.io/elf-me/demo/)** · **[Read the guide](https://jonelleamio.github.io/elf-me/)**
 
 **Contents:** [Install](#install) · [Make an elf](#make-an-elf) · [Image AI](#using-an-image-ai-optional) · [Seeds](#seeds-procedural-elves) · [Command line](#command-line) · [AI agents](#for-ai-agents) · [Your files](#your-files-and-privacy) · [Troubleshooting](#troubleshooting) · [Development](#development)
 
@@ -127,6 +129,7 @@ The studio aims for WCAG 2.2 AA: contrast-checked glass themes (day and night), 
 | `web/` | The UI: HTML, CSS and plain JavaScript modules |
 | `web/assets/elf/` | Elf parts (SVG) and `manifest.json` |
 | `tests/` | UI logic and contrast tests |
+| `docs/` | The guide website (mdBook) |
 
 ```bash
 cargo test

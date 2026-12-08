@@ -1,6 +1,7 @@
 export const STRINGS = {
     en: {
         skip: "Skip to the studio",
+        demoNote: "Browser demo: nothing is uploaded, and photos and elves are forgotten when you close this tab. Install the app to keep them.",
         tabStudio: "Studio",
         tabSheet: "A4 sheet",
         calm: "Calm mode",
@@ -92,6 +93,7 @@ export const STRINGS = {
     },
     fr: {
         skip: "Aller à l'atelier",
+        demoNote: "Démo navigateur : rien n'est envoyé, et les photos et lutins sont oubliés à la fermeture de l'onglet. Installe l'application pour les garder.",
         tabStudio: "Atelier",
         tabSheet: "Planche A4",
         calm: "Mode calme",

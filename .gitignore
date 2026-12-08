@@ -5,4 +5,5 @@
 !/workspace/planche/.gitkeep
 .DS_Store
 /gen
+/docs/book/
 /workspace/exports/

@@ -294,7 +294,7 @@ async function deletePhoto(item) {
         render();
     }
     await refresh();
-    $("pasteBtn").focus();
+    $("addFileBtn").focus();
 }
 
 async function importFiles(files) {
@@ -625,6 +625,9 @@ async function start() {
     document.documentElement.dataset.theme = store.get("theme", prefers("(prefers-color-scheme: dark)") ? "dark" : "light");
     applyCalm(store.get("calm", String(prefers("(prefers-reduced-motion: reduce)"))) === "true");
     manifest = await loadManifest();
+    // The hosted demo has no Rust backend: say so and hide what needs it.
+    $("demoNote").hidden = backend.isDesktop;
+    $("pasteBtn").hidden = !backend.isDesktop;
     $("promptLang").value = state.lang;
     state.look = generateLook(manifest, state.seed);
     applyLanguage();
