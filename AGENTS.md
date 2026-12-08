@@ -1,13 +1,17 @@
 # Elf-Me (`$elf-me` / `/elf-me`) — Rust Edition
 
-This repository provides a **Python-free Rust CLI + Axum Web Studio** for creating desk elf cutouts of colleagues.
+A **Python-free Rust CLI + Tauri desktop studio** that turns any photo into a printable elf cutout. See `README.md` for the full guide.
 
 ## Workflow
-1. Copy a colleague's photo/screenshot to clipboard (or pass `--file <path>`).
+1. Copy a photo/screenshot to the clipboard (or pass `--file <path>`).
 2. Run `cargo run -- grab --label "<name>"` to save into `workspace/inbox/`.
-3. Run `cargo run -- serve --port 3333` to open the web studio (`http://127.0.0.1:3333`).
-4. In the browser:
-   - Drag the head/hair over the elf body so hair stays natural (no oval mask).
-   - Randomize or customize tunic, hat, tights, accessory, and hat tilt.
-   - Click **Copy Image + Prompt** to paste into Gemini/another image AI, or click **Ajouter à ma planche**.
-   - In **2. Planche A4**, drag-and-drop generated elves for automatic A4 page layout and printing.
+3. Run `cargo run` in the background to open the studio, unless it is already open. There is no server or port.
+4. In the studio the user drags the head so hair stays natural (no oval mask), rolls or customizes the elf, then adds it to the A4 sheet and prints.
+
+## Development
+- UI is plain HTML/CSS/ES modules in `web/` (no Node build step); it is embedded at compile time.
+- Elf art is SVG in `web/assets/elf/`, listed in `manifest.json`. Do not rename part ids: seeds depend on them.
+- Keep English and French strings in step (`web/js/i18n.js`).
+- The image-AI prompt is in `web/js/prompt.js`: it must ask for an edit of the attached image and name only parts that are present.
+- If the UI changes visibly, refresh the screenshots in `docs/images/`. Never put a real person's photo in them.
+- Before finishing: `cargo test`, `cargo clippy`, `node --test tests/*.test.mjs` (contrast checks for the glass theme).
