@@ -272,6 +272,10 @@ npm run e2e               # serves web/ on 127.0.0.1 and plays a full game
 E2E_BROWSERS=chromium npm run e2e   # one engine only
 ```
 
+The party die uses three.js, bundled locally into `web/vendor/three.min.js` (MIT, licence
+alongside) so the app works offline and inside the Tauri CSP. To update it, change the pinned
+`three` version in `package.json`, then run `npm ci && npm run vendor:three`.
+
 The test uses fresh browser contexts and fictional names. Pass a URL
 (`node tests/party.e2e.cjs http://127.0.0.1:8734/`) to test an already running server.
 
