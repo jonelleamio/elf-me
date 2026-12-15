@@ -264,7 +264,7 @@ async function dispatch(command) {
     try {
         game = await playGame(before.revision, command);
         if (command.type === "reset" || command.type === "start") draft = "";
-        if (!panel.hidden && ["draw", "roll"].includes(command.type)) await reveal(stage, before, game);
+        if (!panel.hidden && ["draw", "roll"].includes(command.type)) await reveal(stage, before, game, {shout: [t("Shake"), t("ShoutIt"), t("RollIt")]});
         const {result: next, animated, finished} = panel.hidden ? {result: render()} : await transition(render);
         if (!panel.hidden) {
             if (focus && (document.activeElement === document.body || panel.contains(document.activeElement))) {

@@ -339,7 +339,7 @@ async function animate(node, frames, duration, easing = "ease-out") {
     }
 }
 
-export async function reveal(stage, before, after) {
+export async function reveal(stage, before, after, labels = {}) {
     if (quiet()) return;
     if (before.phase === "draw") {
         const seats = wheelSeats(before);
@@ -382,30 +382,113 @@ export async function reveal(stage, before, after) {
         const [x, y] = diePose(after.face);
         const cube = stage.querySelector(".party-cube");
         cube.style.transform = turn(x, y);
-        // Anticipation, a high tumble with rattles, a squash on landing, then the impact.
-        await animate(cube, [
-            {transform: turn(-22, 32)},
-            {transform: `scale(.9) ${turn(-30, 24)}`, offset: 0.4},
-            {transform: `scale(.92) ${turn(-14, 40)}`, offset: 0.7},
-            {transform: `scale(.88) ${turn(-26, 30)}`},
-        ], 260, "ease-in-out");
-        [0.12, 0.3, 0.45, 0.58, 0.68, 0.76, 0.83].forEach(at => setTimeout(() => tick(0.7), at * 1500));
-        await animate(cube, [
-            {transform: `scale(.88) ${turn(-26, 30)}`},
-            {transform: `translateY(-48%) scale(1.08) ${turn(300, 400)}`, offset: 0.4},
-            {transform: `translateY(-6%) ${turn(x + 700, y + 1060)}`, offset: 0.74},
-            {transform: `translateY(0) scale(1.06, .86) ${turn(x + 720, y + 1080)}`, offset: 0.84},
-            {transform: `translateY(-7%) scale(.97, 1.04) ${turn(x + 722, y + 1078)}`, offset: 0.92},
-            {transform: turn(x + 720, y + 1080)},
-        ], 1500, "cubic-bezier(.3,.1,.3,1)");
-        // Hold on the landed die so the impact is seen before the turn moves on.
-        if (impact(stage.querySelector(".party-art"), cube)) await new Promise(resolve => setTimeout(resolve, 520));
+        await rollShow(stage, cube, x, y, after.face, labels);
+        // Hold on the landed die so the result is seen before the turn moves on.
+        if (impact(stage.querySelector(".party-art"), cube, after.face)) await wait(900);
     }
 }
 
-function impact(art, cube) {
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+// Comic speech bubble over the die: the room is meant to shout along.
+function shout(art, text, tilt) {
+    if (!text || typeof document === "undefined" || typeof document.createElement !== "function" || !art?.append) return;
+    const bubble = document.createElement("div");
+    bubble.className = "party-shout";
+    bubble.setAttribute("aria-hidden", "true");
+    bubble.style.setProperty("--tilt", `${tilt}deg`);
+    bubble.textContent = text;
+    art.append(bubble);
+    animate(bubble, [
+        {opacity: 0, transform: `translate(-50%, 20px) scale(.2) rotate(${tilt}deg)`},
+        {opacity: 1, transform: `translate(-50%, 0) scale(1.15) rotate(${-tilt / 2}deg)`, offset: .18},
+        {opacity: 1, transform: `translate(-50%, 0) scale(1) rotate(${tilt}deg)`, offset: .3},
+        {opacity: 1, transform: `translate(-50%, -4px) scale(1.04) rotate(${tilt}deg)`, offset: .8},
+        {opacity: 0, transform: `translate(-50%, -30px) scale(.9) rotate(${tilt}deg)`},
+    ], 1150, "ease-out").then(() => bubble.remove());
+}
+
+// The roll as a little show, so the table has time to shout:
+// 1. shake the die in a cup while three bubbles egg everyone on (about 2.7 s),
+// 2. wind up and throw it across the table, three bounces and a clack each time,
+// 3. it teeters on an edge, wobbling one way then the other,
+// 4. and flops onto the recorded face. The face never changes: only the drama.
+async function rollShow(stage, cube, x, y, face, labels) {
+    const art = stage.querySelector(".party-art");
+    const pose = (dx, dy, rx, ry, scale = "") => `translate(${dx}%, ${dy}%) ${scale} ${turn(rx, ry)}`;
+    const shouts = labels.shout ?? ["Shake it…", "Shout your number!", "Roll it good!"];
+    // Every cue is a timer; whatever hasn't fired when the show ends (or is cut short) is dropped.
+    const timers = [];
+    const later = (ms, cue) => timers.push(setTimeout(() => quiet() || cue(), ms));
+    try {
+        await show();
+    } finally {
+        timers.forEach(clearTimeout);
+    }
+    async function show() {
+        shouts.forEach((text, i) => later(120 + i * 880, () => shout(art, text, [-7, 6, -4][i % 3])));
+        // 1. Shaking: growing jitter and an accelerating rattle.
+        const jitter = [];
+        for (let i = 0; i <= 24; i++) {
+            const grow = 0.3 + 0.7 * i / 24;
+            const side = i % 2 ? 1 : -1;
+            jitter.push({transform: pose(side * 9 * grow, (i % 3 - 1) * 6 * grow, -22 + side * 28 * grow, 32 + side * 40 * grow, `scale(${0.92 + 0.06 * grow})`)});
+        }
+        jitter.push({transform: pose(0, 0, -22, 32)});
+        let at = 0;
+        for (let i = 0; i < 18; i++) {
+            at += 230 - i * 10;
+            later(at, () => tick(0.55 + (i % 4) * 0.05));
+        }
+        await animate(cube, jitter, 2700, "linear");
+        // 2. Wind up, then the throw with three bounces.
+        const clacks = [0.38, 0.66, 0.84];
+        clacks.forEach(offset => later(300 + offset * 1700, () => thud(0.5)));
+        await animate(cube, [
+            {transform: pose(0, 0, -22, 32)},
+            {transform: pose(-70, -20, -60, 0, "scale(.9)"), offset: .15, easing: "cubic-bezier(.3,0,.2,1)"},
+            {transform: pose(-30, -150, 260, 300, "scale(1.12)"), offset: .26, easing: "ease-in"},
+            {transform: pose(10, 0, 520, 560, "scale(1.15, .8)"), offset: .38, easing: "ease-out"},
+            {transform: pose(30, -70, 700, 760), offset: .52, easing: "ease-in"},
+            {transform: pose(42, 0, x + 360 + 60, y + 720 - 40, "scale(1.1, .86)"), offset: .66, easing: "ease-out"},
+            {transform: pose(30, -24, x + 360 + 50, y + 720 + 30), offset: .75, easing: "ease-in"},
+            {transform: pose(14, 0, x + 360 + 40, y + 720, "scale(1.05, .92)"), offset: .84, easing: "ease-out"},
+            {transform: pose(6, 0, x + 360 + 42, y + 720)},
+        ], 2000);
+        // 3. Teetering on an edge: which way will it fall?
+        await animate(cube, [
+            {transform: pose(6, 0, x + 360 + 42, y + 720)},
+            {transform: pose(5, -2, x + 360 + 38, y + 720), offset: .2},
+            {transform: pose(2, -1, x + 360 - 30, y + 720), offset: .45},
+            {transform: pose(4, -2, x + 360 + 32, y + 720), offset: .65},
+            {transform: pose(1, -1, x + 360 + 8, y + 720), offset: .85},
+            {transform: pose(0, 0, x + 360, y + 720, "scale(1.12, .84)")},
+        ], 1500, "ease-in-out");
+        // 4. Flop onto the face, with a squash and rebound.
+        await animate(cube, [
+            {transform: pose(0, 0, x + 360, y + 720, "scale(1.12, .84)")},
+            {transform: pose(0, -8, x + 360, y + 720, "scale(.94, 1.08)"), offset: .5},
+            {transform: turn(x, y)},
+        ], 260, "ease-out");
+    }
+}
+
+function impact(art, cube, face) {
     if (quiet() || !art?.animate || typeof document.createElement !== "function") return false;
     thud();
+    if (face) {
+        const burst = document.createElement("strong");
+        burst.className = "party-face-burst";
+        burst.setAttribute("aria-hidden", "true");
+        burst.textContent = `${face}!`;
+        art.append(burst);
+        animate(burst, [
+            {opacity: 0, transform: "translate(-50%, -50%) scale(.2) rotate(-25deg)"},
+            {opacity: 1, transform: "translate(-50%, -50%) scale(1.35) rotate(8deg)", offset: .25},
+            {opacity: 1, transform: "translate(-50%, -50%) scale(1) rotate(-4deg)", offset: .45},
+            {opacity: 0, transform: "translate(-50%, -120%) scale(1.1) rotate(-4deg)"},
+        ], 1100, "ease-out").then(() => burst.remove());
+    }
     cube.classList?.add("party-landed");
     animate(art, [
         {transform: "translate(0, 0)"}, {transform: "translate(-6px, 3px)"}, {transform: "translate(5px, -2px)"},
@@ -428,14 +511,14 @@ function impact(art, cube) {
     return true;
 }
 
-function thud() {
+function thud(level = 1) {
     sound(() => {
         const start = audio.currentTime;
         const oscillator = audio.createOscillator();
         const gain = audio.createGain();
-        oscillator.frequency.setValueAtTime(150, start);
+        oscillator.frequency.setValueAtTime(150 + (1 - level) * 120, start);
         oscillator.frequency.exponentialRampToValueAtTime(48, start + 0.22);
-        gain.gain.setValueAtTime(0.18, start);
+        gain.gain.setValueAtTime(0.18 * level, start);
         gain.gain.exponentialRampToValueAtTime(0.001, start + 0.3);
         oscillator.connect(gain).connect(audio.destination);
         oscillator.start(start);

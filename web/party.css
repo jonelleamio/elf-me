@@ -201,3 +201,19 @@
 .party-firework { position: absolute; width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 12px currentColor; }
 .party-falling-gift { position: absolute; top: 0; width: 46px; height: 46px; }
 .party-wave { display: inline-block; white-space: pre; }
+
+/* Dice roll show: shout bubbles and the face burst */
+.party-shout {
+    position: absolute; left: 50%; top: 4%; z-index: 1; white-space: nowrap;
+    padding: .45em .9em; border-radius: 1.2em; background: #fff8e6; color: #3a1238;
+    font-weight: 850; font-size: clamp(1.05rem, 2.2vw, 1.6rem); box-shadow: 0 6px 0 #c9a45c, 0 12px 24px #0006;
+}
+.party-shout::after {
+    content: ""; position: absolute; left: 50%; bottom: -10px; margin-left: -8px;
+    border: 10px solid transparent; border-bottom: 0; border-top-color: #fff8e6;
+}
+.party-face-burst {
+    position: absolute; left: 50%; top: 12%; z-index: 1; pointer-events: none;
+    font-size: clamp(3rem, 9vw, 6.5rem); font-weight: 900; color: #ffe39a;
+    text-shadow: 0 0 22px #ff6f8acc, 0 5px 0 #8c1c3c, 0 0 2px #3a1238;
+}
