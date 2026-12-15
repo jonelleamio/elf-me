@@ -1,7 +1,7 @@
 import {getGame, playGame} from "./bridge.js";
 import {seatLabels} from "./dice.js";
 import {translator} from "./i18n.js";
-import {celebrate, die, enableSound, gift, quiet, reveal, wheel, wheelSeats} from "./party-motion.js";
+import {celebrate, die, enableSound, gift, quiet, reveal, transition, wheel, wheelSeats} from "./party-motion.js";
 
 const panel = document.getElementById("panel-party");
 const t = (key, vars) => translator(document.documentElement.lang)("party" + key, vars);
@@ -262,12 +262,12 @@ async function dispatch(command) {
         game = await playGame(before.revision, command);
         if (command.type === "reset" || command.type === "start") draft = "";
         if (!panel.hidden && ["draw", "roll"].includes(command.type)) await reveal(stage, before, game);
-        const next = render();
+        const {result: next, animated, finished} = panel.hidden ? {result: render()} : await transition(render);
         if (!panel.hidden) {
             if (focus && (document.activeElement === document.body || panel.contains(document.activeElement))) {
                 next.querySelector(".party-action").focus();
             }
-            if (!["undo", "reset"].includes(command.type)) celebrate(next, before, game);
+            if (!["undo", "reset"].includes(command.type)) finished.then(() => celebrate(next, before, game, animated));
         }
     } catch {
         failed();

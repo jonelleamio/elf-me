@@ -152,3 +152,21 @@
 @media print {
     .party { display: none !important; }
 }
+
+/* Native View Transitions between turns; browsers without them just swap. */
+.party-art { view-transition-name: party-art; }
+.party-instruction { view-transition-name: party-copy; }
+::view-transition-old(party-copy) { animation: 160ms ease-in both party-copy-out; }
+::view-transition-new(party-copy) { animation: 340ms cubic-bezier(.2, .8, .2, 1) 60ms both party-copy-in; }
+::view-transition-old(party-art) { animation: 200ms ease-in both party-art-out; }
+::view-transition-new(party-art) { animation: 380ms cubic-bezier(.2, .9, .3, 1.2) both party-art-in; }
+@keyframes party-copy-out { to { opacity: 0; transform: translateY(-14px); } }
+@keyframes party-copy-in { from { opacity: 0; transform: translateY(18px); } }
+@keyframes party-art-out { to { opacity: 0; transform: scale(.86); } }
+@keyframes party-art-in { from { opacity: 0; transform: scale(.82) rotate(-4deg); } }
+:root[data-calm="true"]::view-transition-group(*),
+:root[data-calm="true"]::view-transition-old(*),
+:root[data-calm="true"]::view-transition-new(*) { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
+}

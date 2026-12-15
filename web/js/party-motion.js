@@ -84,6 +84,26 @@ export function die(face) {
     return cube;
 }
 
+// Runs a DOM update inside a native View Transition when the browser has one and
+// motion is allowed. Otherwise (no support, Calm mode, reduced motion, hidden
+// document) it updates directly. Always resolves with the update's result.
+export async function transition(update) {
+    const fallback = () => ({result: update(), animated: false, finished: Promise.resolve()});
+    if (quiet() || typeof document.startViewTransition !== "function" || document.hidden) return fallback();
+    let result, ran = false;
+    try {
+        const view = document.startViewTransition(() => {
+            ran = true;
+            result = update();
+        });
+        await view.updateCallbackDone;
+        return {result, animated: true, finished: view.finished.catch(() => {})};
+    } catch (error) {
+        if (ran) throw error;
+        return fallback();
+    }
+}
+
 export function quiet() {
     return document.documentElement.dataset.calm === "true" || globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 }
@@ -176,12 +196,12 @@ function spotlight(art) {
     ], 1800).then(() => rays.remove());
 }
 
-export function celebrate(stage, before, after) {
+export function celebrate(stage, before, after, transitioned = false) {
     if (quiet() || !stage.animate) return;
     const finale = !before.finalists.length && after.finalists.length || after.phase === "finished";
     const rule = stage.querySelector(".party-rule");
     if (rule) animate(rule, {transform: ruleMotions[after.face - 1]}, 620);
-    animate(stage.querySelector(".party-instruction"), [
+    if (!transitioned) animate(stage.querySelector(".party-instruction"), [
         {opacity: 0, transform: finale ? "scale(.68)" : "translateY(14px)"},
         {opacity: 1, transform: "none"},
     ], finale ? 840 : 340);

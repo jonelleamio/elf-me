@@ -42,3 +42,30 @@ test("missing Web Animations support still settles the resolved roll without rer
         delete globalThis.matchMedia;
     }
 });
+
+test("view transitions are used only when supported and motion is allowed", async () => {
+    const {transition} = await import("../web/js/party-motion.js");
+    const calls = [];
+    globalThis.matchMedia = () => ({matches: false});
+    try {
+        globalThis.document = {documentElement: {dataset: {calm: "false"}}, hidden: false};
+        let out = await transition(() => "plain");
+        assert.deepEqual([out.result, out.animated], ["plain", false]);
+        document.startViewTransition = update => {
+            calls.push("vt");
+            const done = Promise.resolve().then(update);
+            return {updateCallbackDone: done, finished: done};
+        };
+        out = await transition(() => "smooth");
+        assert.deepEqual([out.result, out.animated, calls], ["smooth", true, ["vt"]]);
+        document.documentElement.dataset.calm = "true";
+        out = await transition(() => "calm");
+        assert.deepEqual([out.result, out.animated, calls.length], ["calm", false, 1]);
+        document.documentElement.dataset.calm = "false";
+        document.startViewTransition = () => { throw new Error("InvalidStateError"); };
+        assert.equal((await transition(() => "fallback")).result, "fallback");
+    } finally {
+        delete globalThis.document;
+        delete globalThis.matchMedia;
+    }
+});
