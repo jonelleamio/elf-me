@@ -124,6 +124,11 @@ export function play(game = empty, command, choose = sample) {
     requireValid(Number.isSafeInteger(revision));
     if (type === "reset") return {...empty, revision};
     const view = project(game);
+    if (type === "replay") {
+        // Same seats, brand-new session: no draws, finalists, pending swap or undo.
+        requireValid(view.phase !== "setup");
+        return {revision, names: game.names, events: []};
+    }
     if (type === "start") {
         requireValid(view.phase === "setup");
         const names = command.names.map(trimName);

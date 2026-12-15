@@ -132,3 +132,19 @@ test("duplicate names play a full game and are told apart by seat number", () =>
     assert.equal(end.phase, "finished");
     assert.deepEqual([...end.order].sort(), [0, 1, 2]);
 });
+
+test("replaying with the same people keeps the seats and nothing else", () => {
+    assert.throws(() => play(undefined, {type: "replay"}));
+    let game = start("A", "B", "C");
+    for (const type of ["draw", "open", "draw", "open"]) game = step(game, type);
+    game = step(step(game, "roll", 4), "confirm");
+    assert.equal(project(game).pending, 1);
+    const fresh = play(game, {type: "replay"});
+    assert.equal(fresh.revision, game.revision + 1);
+    assert.deepEqual(fresh.names, ["A", "B", "C"]);
+    assert.deepEqual(fresh.events, []);
+    const view = project(fresh);
+    assert.equal(view.phase, "draw");
+    assert.deepEqual([view.order, view.finalists, view.pending, view.face, view.canUndo], [[], [], null, null, false]);
+    assert.throws(() => step(fresh, "undo"));
+});

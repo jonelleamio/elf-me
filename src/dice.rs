@@ -13,6 +13,7 @@ pub enum Command {
     Roll,
     Confirm,
     Undo,
+    Replay,
     Reset,
 }
 
@@ -288,6 +289,13 @@ impl Game {
                 let view = game.view()?;
                 *self = game;
                 return Ok(view);
+            }
+            Command::Replay => {
+                // Same seats, brand-new session: no draws, finalists, pending swap or undo.
+                ensure!(round.turn.phase != Phase::Setup, "Nothing to replay");
+                self.events.clear();
+                self.revision = revision;
+                return self.view();
             }
             Command::Reset => {
                 *self = Game {
@@ -599,6 +607,31 @@ mod tests {
         let view = game.view().unwrap();
         assert_eq!(view.phase, Phase::Finished);
         assert_eq!(view.order.iter().collect::<HashSet<_>>().len(), 3);
+    }
+
+    #[test]
+    fn replay_keeps_the_seats_and_starts_a_fresh_session() {
+        let mut game = party(3);
+        assert!(Game::default().execute(Replay).is_err());
+        game.execute(Draw).unwrap();
+        game.execute(Open).unwrap();
+        game.execute(Draw).unwrap();
+        game.execute(Open).unwrap();
+        game.play(Roll, || Ok(4)).unwrap();
+        game.execute(Confirm).unwrap();
+        assert!(game.view().unwrap().pending.is_some());
+        let before = game.revision();
+        let view = game.execute(Replay).unwrap();
+        assert_eq!(game.revision(), before + 1);
+        assert_eq!(game.names.len(), 3);
+        assert!(game.events.is_empty());
+        assert_eq!(view.phase, Phase::Draw);
+        assert!(view.order.is_empty() && view.finalists.is_empty());
+        assert_eq!(
+            (view.pending, view.face, view.can_undo),
+            (None, None, false)
+        );
+        assert!(game.execute(Undo).is_err());
     }
 
     #[test]

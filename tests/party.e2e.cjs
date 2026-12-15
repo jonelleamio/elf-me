@@ -81,7 +81,14 @@ async function scenario(browser, engine) {
     assert.equal(await page.locator("dialog[open] li").count(), game.events.length);
     await page.keyboard.press("Escape");
     await action.click();
-    await page.locator("dialog[open] button.primary").click();
+    await button("Same people").click();
+    await page.locator(".party-action").waitFor();
+    const replayed = await state();
+    assert.deepEqual(replayed.names, game.names);
+    assert.deepEqual([replayed.phase, replayed.events, replayed.order, replayed.finalists, replayed.pending, replayed.canUndo],
+        ["draw", [], [], [], null, false]);
+    await button("New game").click();
+    await button("New people").click();
     await names.waitFor();
     assert.equal(await names.inputValue(), "");
     await page.locator("#tab-sheet").click();

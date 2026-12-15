@@ -61,10 +61,17 @@ function showDialog(kind, content) {
     close.onclick = () => dialog.close();
     heading.append(node("h2", "", t(kind)), close);
     dialog.append(heading, ...content);
-    if (kind === "Reset") dialog.append(button("Reset", () => {
-        dialog.close();
-        dispatch({type: "reset"});
-    }, "primary"));
+    if (kind === "Reset") {
+        const choice = node("div", "toolbar");
+        choice.append(button("Replay", () => {
+            dialog.close();
+            dispatch({type: "replay"});
+        }, "primary"), button("NewPeople", () => {
+            dialog.close();
+            dispatch({type: "reset"});
+        }));
+        dialog.append(choice);
+    }
     dialog.onclose = () => dialog.remove();
     panel.append(dialog);
     dialog.showModal();
@@ -152,7 +159,7 @@ function turn(art, copy) {
     copy.append(node("div", "party-kicker", `${t(final ? "Finale" : "Round")} · ${step} / ${total}`));
     if (phase === "finished") {
         art.append(gift());
-        copy.append(node("h2", "", t("Finished")), node("p", "", t("Keep")), button("Reset", reset, "party-action"));
+        copy.append(node("h2", "", t("Finished")), node("p", "", t("Keep")), button("PlayAgain", reset, "party-action"));
         return;
     }
     copy.append(node("h2", "", phase === "draw" ? t(order.length ? "Who" : "First") : names[current]));
