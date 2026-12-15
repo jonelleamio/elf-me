@@ -20,7 +20,7 @@ function validate(names) {
 function ruleFor(face, opened, count) {
     if (face === null) return null;
     if (face === 5 && opened === count) return "neighbor";
-    if (face === 6 && opened < 3) return "skip";
+    if (face === 6 && opened < 3) return "free"; // sabotage fallback, the die still shows 6
     return faces[face];
 }
 

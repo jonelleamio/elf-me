@@ -50,7 +50,6 @@ enum Rule {
     Next,
     Neighbor,
     Sabotage,
-    Skip,
 }
 
 #[derive(Clone, Default, Debug, Serialize, Deserialize)]
@@ -161,7 +160,8 @@ impl Round {
             4 => Some(Rule::Previous),
             5 if self.order.len() == self.drawn.len() => Some(Rule::Neighbor),
             5 => Some(Rule::Next),
-            6 if self.order.len() < 3 => Some(Rule::Skip),
+            // Sabotage needs two other holders; otherwise fall back to face 2 without rerolling.
+            6 if self.order.len() < 3 => Some(Rule::Free),
             6 => Some(Rule::Sabotage),
             _ => None,
         }
@@ -461,7 +461,7 @@ mod tests {
                 assert_eq!(
                     roll.rule,
                     Some(if opened.order.len() == 2 {
-                        Rule::Skip
+                        Rule::Free
                     } else {
                         Rule::Sabotage
                     })
@@ -541,7 +541,7 @@ mod tests {
             Rule::Right,
             Rule::Previous,
             Rule::Next,
-            Rule::Skip,
+            Rule::Free,
         ];
         for (index, rule) in rules.into_iter().enumerate() {
             let view = game.clone().play(Roll, || Ok(index as u32)).unwrap();

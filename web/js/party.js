@@ -181,10 +181,12 @@ function turn(art, copy) {
             break;
         case "confirm": {
             art.append(die(face));
-            const title = rule === "skip" ? "Skip" : rule === "neighbor" ? "Neighbor" : faces[face - 1];
+            const fallback = face === 6 && rule === "free";
+            const title = rule === "neighbor" ? "Neighbor" : fallback ? "Free" : faces[face - 1];
             copy.append(node("h3", "party-rule", `${t("Face", {n: face})} · ${t(title)}`));
-            instruction = t(rule === "next" ? "NextHint" : title + "Hint", {name: names[right ?? previous]});
-            action = ["skip", "next"].includes(rule) ? "Next" : "Confirm";
+            const hint = rule === "next" ? "NextHint" : fallback ? "SabotageFallback" : title + "Hint";
+            instruction = t(hint, {name: names[right ?? previous]});
+            action = rule === "next" ? "Next" : "Confirm";
             break;
         }
     }

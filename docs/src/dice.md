@@ -25,7 +25,7 @@ Only people **already holding a gift** take part in an exchange or rotation. Ski
 | 3 · Right | All holders pass their gift one place right at the same time. |
 | 4 · Previous player's choice | The person drawn just before the roller decides whether to swap their gift with the roller or refuse. |
 | 5 · Next player | Wait for the next person to open a gift, then swap with them **before they roll**. On the last main turn and throughout the finale, swap immediately with the person on the right instead. |
-| 6 · Sabotage | The roller picks two other holders to swap with each other. With fewer than three holders, nobody swaps. |
+| 6 · Sabotage | The roller picks two other holders to swap with each other. With fewer than three holders, the six stays on the die and the roller makes a free exchange instead (roll 2), without rerolling. |
 
 For example, Jo rolls a five and Sam is drawn next. Sam opens a gift, hands it to Jo and takes Jo's gift. Sam now rolls, even if this is the last main turn.
 

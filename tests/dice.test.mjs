@@ -53,7 +53,7 @@ test("complete games survive replay at every step and draw without replacement",
             const view = project(JSON.parse(JSON.stringify(game)));
             if (view.phase === "finished") break;
             if (view.phase === "confirm") {
-                if (view.face === 6 && view.order.length < 3) assert.equal(view.rule, "skip");
+                if (view.face === 6 && view.order.length < 3) { assert.equal(view.rule, "free"); assert.equal(view.face, 6); }
                 if (view.face === 5 && view.order.length === n) {
                     assert.equal(view.rule, "neighbor");
                     assert.equal(view.right, (view.current + 1) % n);
@@ -112,4 +112,14 @@ test("face 4 asks the previous opener, and the finale uses the cyclic original d
     view = project(step(game, "roll", 3));
     assert.equal(view.current, 0);
     assert.equal(view.previous, 2);
+});
+
+test("face 6 with fewer than two other holders keeps the six and resolves to a free exchange", () => {
+    let game = start("A", "B", "C");
+    for (const type of ["draw", "open", "draw", "open"]) game = step(game, type);
+    const view = project(step(game, "roll", 5));
+    assert.equal(view.face, 6);
+    assert.equal(view.rule, "free");
+    game = step(step(step(game, "roll", 5), "confirm"), "draw");
+    assert.equal(project(step(step(game, "open"), "roll", 5)).rule, "sabotage");
 });
