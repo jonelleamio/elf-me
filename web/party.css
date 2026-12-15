@@ -171,3 +171,12 @@
 @media (prefers-reduced-motion: reduce) {
     ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
 }
+
+/* Dice landing impact */
+.party-impact, .party-impact-spark { position: absolute; left: 50%; top: 50%; pointer-events: none; }
+.party-impact {
+    width: 180px; height: 180px; margin: -90px 0 0 -90px; border-radius: 50%;
+    border: 6px solid #ffda8b; box-shadow: 0 0 24px #ffda8b, inset 0 0 24px #ffda8b;
+}
+.party-impact-spark { width: 12px; height: 12px; border-radius: 50%; background: #fff3c4; box-shadow: 0 0 10px #ffda8b; }
+.party-cube.party-landed > div { box-shadow: 0 0 0 3px #ffda8b, 0 0 34px #ffda8baa; transition: box-shadow .4s; }

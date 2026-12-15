@@ -204,14 +204,62 @@ export async function reveal(stage, before, after) {
         const [x, y] = diePose(after.face);
         const cube = stage.querySelector(".party-cube");
         cube.style.transform = turn(x, y);
+        // Anticipation, a high tumble with rattles, a squash on landing, then the impact.
         await animate(cube, [
             {transform: turn(-22, 32)},
-            {transform: `translateY(-32%) ${turn(235, 315)}`, offset: 0.43},
-            {transform: turn(x + 360, y + 720), offset: 0.86},
-            {transform: `translateY(-5%) ${turn(x + 366, y + 714)}`},
-            {transform: turn(x + 360, y + 720)},
-        ], 1150);
+            {transform: `scale(.9) ${turn(-30, 24)}`, offset: 0.4},
+            {transform: `scale(.92) ${turn(-14, 40)}`, offset: 0.7},
+            {transform: `scale(.88) ${turn(-26, 30)}`},
+        ], 260, "ease-in-out");
+        [0.12, 0.3, 0.45, 0.58, 0.68, 0.76, 0.83].forEach(at => setTimeout(() => tick(0.7), at * 1500));
+        await animate(cube, [
+            {transform: `scale(.88) ${turn(-26, 30)}`},
+            {transform: `translateY(-48%) scale(1.08) ${turn(300, 400)}`, offset: 0.4},
+            {transform: `translateY(-6%) ${turn(x + 700, y + 1060)}`, offset: 0.74},
+            {transform: `translateY(0) scale(1.06, .86) ${turn(x + 720, y + 1080)}`, offset: 0.84},
+            {transform: `translateY(-7%) scale(.97, 1.04) ${turn(x + 722, y + 1078)}`, offset: 0.92},
+            {transform: turn(x + 720, y + 1080)},
+        ], 1500, "cubic-bezier(.3,.1,.3,1)");
+        impact(stage.querySelector(".party-art"), cube);
     }
+}
+
+function impact(art, cube) {
+    if (quiet() || !art?.animate || typeof document.createElement !== "function") return;
+    thud();
+    cube.classList?.add("party-landed");
+    animate(art, [
+        {transform: "translate(0, 0)"}, {transform: "translate(-6px, 3px)"}, {transform: "translate(5px, -2px)"},
+        {transform: "translate(-3px, 1px)"}, {transform: "translate(0, 0)"},
+    ], 280, "linear");
+    const ring = document.createElement("i");
+    ring.className = "party-impact";
+    art.append(ring);
+    animate(ring, [{transform: "scale(.2)", opacity: .95}, {transform: "scale(2.6)", opacity: 0}], 700).then(() => ring.remove());
+    for (let i = 0; i < 12; i++) {
+        const spark = document.createElement("i");
+        spark.className = "party-impact-spark";
+        const angle = i * Math.PI / 6 + 0.3;
+        art.append(spark);
+        animate(spark, [
+            {transform: "translate(-50%, -50%) scale(1)", opacity: 1},
+            {transform: `translate(calc(-50% + ${Math.cos(angle) * 170}px), calc(-50% + ${Math.sin(angle) * 170}px)) scale(.2)`, opacity: 0},
+        ], 650 + (i % 4) * 70, "cubic-bezier(.1,.7,.3,1)").then(() => spark.remove());
+    }
+}
+
+function thud() {
+    if (!audio || quiet()) return;
+    const start = audio.currentTime;
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+    oscillator.frequency.setValueAtTime(150, start);
+    oscillator.frequency.exponentialRampToValueAtTime(48, start + 0.22);
+    gain.gain.setValueAtTime(0.18, start);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.3);
+    oscillator.connect(gain).connect(audio.destination);
+    oscillator.start(start);
+    oscillator.stop(start + 0.32);
 }
 
 const ruleMotions = [
