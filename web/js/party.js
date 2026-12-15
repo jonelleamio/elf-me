@@ -289,8 +289,8 @@ export async function showParty() {
     }
 }
 
-panel.addEventListener("keydown", event => {
-    if (event.key === "Escape" && !panel.querySelector("dialog[open]")) {
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && panel.classList.contains("expanded") && !panel.querySelector("dialog[open]")) {
         expand(false);
     }
 });

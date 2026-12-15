@@ -76,6 +76,7 @@
 .party-action:disabled { color: #343755; }
 .party-stage :focus-visible { outline-color: #fff; }
 .party-art {
+    pointer-events: none;
     display: grid;
     place-items: center;
     perspective: 900px;
