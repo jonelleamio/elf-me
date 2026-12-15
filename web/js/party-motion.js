@@ -307,8 +307,10 @@ export function finaleShow(stage, title) {
     return Promise.all(motions).then(() => show.remove());
 }
 
-export const SPIN_MS = 7200;
+export const SPIN_MS = 12000;
 export const PAST_EDGE = 0.25; // where the pointer rests, in segments past the edge
+// Total turn for a spin: two extra laps over the landing angle, resting just past the edge.
+export const spinAngle = (index, count) => landingAngle(index, count) + 720 - (0.5 - PAST_EDGE) * 360 / count;
 
 // The wheel's script: a small wind-up, a fast whirl, a long slow crawl through the
 // last segments and a tease right at the edge before it tips over onto the result.
@@ -319,16 +321,16 @@ export function spinFrames(angle, step) {
     return [
         at(0, 0, "ease-in-out"),
         at(0.05, -14, "cubic-bezier(.4,0,.2,1)"),
-        at(0.42, angle - 2.6 * step, "cubic-bezier(.25,.6,.35,1)"),
-        at(0.76, edge - 0.32 * step, "cubic-bezier(.3,.3,.4,1)"),
-        at(0.9, edge - 0.04 * step, "ease-in-out"),
+        at(0.3, angle * 0.6, "cubic-bezier(.2,.5,.4,1)"),
+        at(0.66, Math.max(angle * 0.85, edge - 2.5 * step), "cubic-bezier(.3,.4,.5,1)"),
+        at(0.86, edge - 0.3 * step, "cubic-bezier(.3,.3,.5,1)"),
         at(0.95, edge - 0.03 * step, "ease-in"),
         at(1, angle),
     ];
 }
 
 // A short wooden "tick" for each wheel segment that passes the pointer.
-function tick(pitch = 1) {
+function tick(pitch = 1, level = 1) {
     sound(() => {
         const start = audio.currentTime;
         const oscillator = audio.createOscillator();
@@ -336,8 +338,8 @@ function tick(pitch = 1) {
         oscillator.type = "triangle";
         oscillator.frequency.setValueAtTime(1500 * pitch, start);
         oscillator.frequency.exponentialRampToValueAtTime(420, start + 0.035);
-        gain.gain.setValueAtTime(0.07, start);
-        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.045);
+        gain.gain.setValueAtTime(0.07 * level, start);
+        gain.gain.exponentialRampToValueAtTime(0.0005, start + 0.045);
         oscillator.connect(gain).connect(audio.destination);
         oscillator.start(start);
         oscillator.stop(start + 0.05);
@@ -363,9 +365,9 @@ export async function reveal(stage, before, after, labels = {}) {
         const seats = wheelSeats(before);
         if (seats.length < 2) return; // the last person is simply called, no spin
         const step = 360 / seats.length;
-        // Stop just past the chosen segment's leading edge, so the pointer creeps over
+        // A 12 s spin. Stop just past the chosen segment's leading edge, so the pointer creeps over
         // the line at the very end.
-        const angle = landingAngle(seats.indexOf(after.current), seats.length) - (0.5 - PAST_EDGE) * step;
+        const angle = spinAngle(seats.indexOf(after.current), seats.length);
         const rotor = stage.querySelector(".party-rotor");
         const pointer = stage.querySelector(".party-pointer");
         const stop = `rotate(${angle}deg)`;
@@ -379,13 +381,18 @@ export async function reveal(stage, before, after, labels = {}) {
             const matrix = getComputedStyle(rotor).transform.match(/matrix\(([^,]+),\s*([^,]+)/);
             if (matrix) {
                 const now = Math.atan2(+matrix[2], +matrix[1]) * 180 / Math.PI;
+                const before = turned;
                 turned += ((now - heading + 540) % 360) - 180;
                 heading = now;
+                const speed = Math.abs(turned - before); // degrees this frame
                 const crossed = crossings(turned, seats.length);
                 if (crossed > passed) {
                     passed = crossed;
-                    tick(0.9 + (crossed % 3) * 0.08);
-                    pointer?.animate?.([{transform: "rotate(-16deg)"}, {transform: "rotate(0)"}], {duration: 150, easing: "ease-out"});
+                    // Loud and snappy at full speed, small soft ticks as it crawls.
+                    const level = Math.min(1, Math.max(0.2, speed / 12));
+                    tick(0.75 + 0.3 * level, level);
+                    pointer?.animate?.([{transform: `rotate(${-6 - 12 * level}deg)`}, {transform: "rotate(0)"}],
+                        {duration: 120 + 160 * (1 - level), easing: "ease-out"});
                 }
             }
             requestAnimationFrame(follow);

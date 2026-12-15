@@ -104,17 +104,17 @@ test("Calm mode and reduced motion skip the Santa intro and the end show entirel
 });
 
 test("the long spin crawls to the edge, teases, then lands inside the chosen segment", async () => {
-    const {spinFrames, landingAngle, crossings, PAST_EDGE} = await import("../web/js/party-motion.js");
+    const {spinFrames, spinAngle, landingAngle, crossings} = await import("../web/js/party-motion.js");
     for (let count = 2; count <= 24; count++) {
         const step = 360 / count;
         for (let position = 0; position < count; position++) {
-            const angle = landingAngle(position, count) - (0.5 - PAST_EDGE) * step;
+            const angle = spinAngle(position, count);
             const frames = spinFrames(angle, step);
             const turns = frames.map(frame => +frame.transform.match(/-?[\d.]+/)[0]);
             assert.ok(turns[1] < 0, "wind-up");
             for (let i = 2; i < turns.length; i++) assert.ok(turns[i] >= turns[i - 1], "never spins backwards after the wind-up");
             // Still one segment short at 95% of the spin, over the line only at the end.
-            const target = crossings(landingAngle(position, count), count);
+            const target = crossings(landingAngle(position, count) + 720, count);
             assert.equal(crossings(turns.at(-2), count), target - 1);
             assert.equal(crossings(turns.at(-1), count), target);
             assert.equal(turns.at(-1), angle);
