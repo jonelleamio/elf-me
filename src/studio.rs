@@ -16,12 +16,12 @@ fn text<T>(result: Result<T>) -> CommandResult<T> {
     result.map_err(|err| format!("{err:#}"))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn get_game(ws: State<Workspace>) -> CommandResult<View> {
     text(game_store::access(&ws.0, None))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn play_game(ws: State<Workspace>, revision: u64, command: Command) -> CommandResult<View> {
     text(game_store::access(&ws.0, Some((revision, command))))
 }
