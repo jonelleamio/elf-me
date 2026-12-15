@@ -137,7 +137,10 @@ mod tests {
     #[test]
     fn text_shows_the_whole_error_chain() {
         let err = anyhow!("disk full").context("Could not save");
-        assert_eq!(text::<()>(Err(err)), Err("Could not save: disk full".to_string()));
+        assert_eq!(
+            text::<()>(Err(err)),
+            Err("Could not save: disk full".to_string())
+        );
         assert_eq!(text(Ok(3)), Ok(3));
     }
 

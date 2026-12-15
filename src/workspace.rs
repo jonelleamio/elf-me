@@ -160,7 +160,10 @@ pub fn move_sheet_image(ws: &Path, name: &str, restore: bool) -> Result<()> {
     };
     let source = file_in(ws, from, name)?;
     let destination = file_in(ws, to, name)?;
-    if !fs::symlink_metadata(folder(ws, from)?)?.file_type().is_dir() {
+    if !fs::symlink_metadata(folder(ws, from)?)?
+        .file_type()
+        .is_dir()
+    {
         bail!("Source is not a directory");
     }
     if !fs::symlink_metadata(&source)?.file_type().is_file() {
