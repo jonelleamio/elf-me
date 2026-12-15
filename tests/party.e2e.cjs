@@ -116,7 +116,7 @@ async function scenario(browser, engine, url) {
     await party.click();
     await page.locator("#calmBtn").click();
     await button("Sound").click();
-    await names.fill("Comet\nStar");
+    await names.fill("Comet\nStar\nNova");
     await advance();
     await page.evaluate(() => {
         window.frameTimes = [];
@@ -149,7 +149,12 @@ async function scenario(browser, engine, url) {
     const rolled = await state();
     assert.equal(rolled.phase, "confirm");
     assert.deepEqual(await roll, rolled);
-    await advance();
+    let next = await advance();
+    assert.equal(next.phase, "draw");
+    // One person left: they are called without a spin.
+    assert.equal(await page.locator(".party-rotor").count(), 0);
+    assert.equal((await advance()).phase, "open");
+    for (let i = 0; i < 6 && !(next = await state()).finalists.length; i++) await advance();
     await page.locator(".party-finale").waitFor();
     console.log(engine, "spin mean requestAnimationFrame rate", fps);
     assert.deepEqual(errors, []);

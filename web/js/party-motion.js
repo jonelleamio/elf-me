@@ -320,6 +320,7 @@ export async function reveal(stage, before, after) {
     if (quiet()) return;
     if (before.phase === "draw") {
         const seats = wheelSeats(before);
+        if (seats.length < 2) return; // the last person is simply called, no spin
         const angle = landingAngle(seats.indexOf(after.current), seats.length);
         const rotor = stage.querySelector(".party-rotor");
         const pointer = stage.querySelector(".party-pointer");

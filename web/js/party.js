@@ -168,9 +168,12 @@ function turn(art, copy) {
     switch (phase) {
         case "draw": {
             const seats = wheelSeats(game);
-            art.append(wheel(names, seats));
-            instruction = pending === null ? t("Pool", {n: seats.length}) : t("Waiting", {name: names[pending]});
-            action = "Draw";
+            const last = seats.length === 1;
+            // With one person left there is nothing to spin: name them and move on.
+            art.append(last ? gift() : wheel(names, seats));
+            const pool = last ? t("LastOne", {name: names[seats[0]]}) : t("Pool", {n: seats.length});
+            instruction = pending === null ? pool : `${t("Waiting", {name: names[pending]})} ${pool}`;
+            action = last ? "LastDraw" : "Draw";
             break;
         }
         case "open":
