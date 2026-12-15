@@ -1,0 +1,183 @@
+export function wheelSeats({names, order, finalists}) {
+    const drawn = new Set(finalists.length ? finalists : order);
+    return names.map((_, seat) => seat).filter((seat) => !drawn.has(seat));
+}
+
+export const landingAngle = (index, count) => 1080 - index * 360 / count;
+export const diePose = (face) => [[0, 0], [0, 90], [90, 0], [-90, 0], [0, -90], [0, 180]][face - 1];
+const turn = (x, y) => `rotateX(${x}deg) rotateY(${y}deg)`;
+const palette = ["#9a2341", "#006356", "#392c66", "#b93445", "#064956", "#484284"];
+
+function svg(tag, attributes = {}) {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+    return node;
+}
+
+export function gift() {
+    const box = svg("svg", {viewBox: "-42 -42 84 84", class: "party-gift"});
+    box.append(
+        svg("path", {d: "M-28 -8H28V30Q28 34 24 34H-24Q-28 34 -28 30Z", fill: "#d63357"}),
+        svg("path", {d: "M-28 0H28V8L-28 4Z", fill: "#94193c"}),
+        svg("path", {d: "M-33 -12H33V1H-33Z", fill: "#ff6980"}),
+        svg("path", {d: "M-5 -12H5V34H-5Z", fill: "#ffe394"}),
+        svg("path", {d: "M0 -12C-38 -11 -17 -53 0 -12C38 -11 17 -53 0 -12Z", fill: "none", stroke: "#ffe394", "stroke-width": 6})
+    );
+    return box;
+}
+
+export function wheel(names, seats) {
+    const dial = svg("svg", {viewBox: "-205 -214 410 419", class: "party-wheel"});
+    const rotor = svg("g", {class: "party-rotor"});
+    const count = seats.length || 12;
+    const half = Math.PI / count;
+    const x = 172 * Math.sin(half);
+    const y = -172 * Math.cos(half);
+    dial.append(
+        svg("circle", {r: 192, fill: "#502d23", stroke: "#ffda8b", "stroke-width": 5}),
+        svg("circle", {r: 183, fill: "#0f253e", stroke: "#fff1bd", "stroke-dasharray": "1 17", "stroke-linecap": "round", "stroke-width": 5}),
+        rotor
+    );
+    for (let i = 0; i < count; i++) {
+        const segment = svg("g", {transform: `rotate(${i * 360 / count})`});
+        const fill = palette[i % palette.length];
+        segment.append(count === 1 ? svg("circle", {r: 172, fill}) :
+            svg("path", {d: `M0 0L${-x} ${y}A172 172 0 0 1 ${x} ${y}Z`, fill, stroke: "#ffda8b", "stroke-width": count > 100 ? 0 : 1}));
+        if (count <= 64) {
+            const size = Math.min(20, 380 / count);
+            const label = svg("text", {y: -119, fill: "#fff9e6", "font-size": size, "text-anchor": "middle", "font-weight": 750});
+            const name = names[seats[i]];
+            const limit = count <= 2 ? 9 : Math.min(9, 1.65 * x / size);
+            label.textContent = !name ? "✦" : Array.from(name).length > limit ? `#${seats[i] + 1}` : name;
+            segment.append(label);
+        }
+        rotor.append(segment);
+    }
+    const hub = gift();
+    for (const attr of ["x", "y"]) hub.setAttribute(attr, -41);
+    for (const attr of ["width", "height"]) hub.setAttribute(attr, 82);
+    dial.append(
+        svg("circle", {r: 172, fill: "none", stroke: "#ffe394", "stroke-width": 4}),
+        svg("circle", {r: 56, fill: "#112441", stroke: "#ffd272", "stroke-width": 6}),
+        svg("circle", {r: 47, fill: "none", stroke: "#ffe394"}),
+        hub,
+        svg("path", {d: "M-16 -205H16L0 -165Z", fill: "#ffcf65", stroke: "#fff4d7", "stroke-width": 4, "stroke-linejoin": "round"})
+    );
+    return dial;
+}
+
+export function die(face) {
+    const cube = document.createElement("div");
+    cube.className = "party-cube";
+    cube.style.transform = face ? turn(...diePose(face)) : turn(-22, 32);
+    ["5", "19", "159", "1379", "13579", "134679"].forEach((dots, i) => {
+        const side = document.createElement("div");
+        const [x, y] = diePose(i + 1);
+        side.style.transform = `${turn(-x, -y)} translateZ(var(--radius))`;
+        for (const position of dots) {
+            const pip = document.createElement("i");
+            pip.style.gridArea = `${Math.ceil(position / 3)} / ${1 + (position - 1) % 3}`;
+            side.append(pip);
+        }
+        cube.append(side);
+    });
+    return cube;
+}
+
+export function quiet() {
+    return document.documentElement.dataset.calm === "true" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+let audio;
+export function enableSound(enabled) {
+    try {
+        if (!enabled || quiet()) {
+            audio?.close().catch(() => {});
+            audio = null;
+            return false;
+        }
+        audio ??= new AudioContext();
+        audio.resume().catch(() => {});
+        chime([660]);
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+function chime(notes) {
+    if (!audio || quiet()) return;
+    notes.forEach((frequency, index) => {
+        const oscillator = audio.createOscillator();
+        const gain = audio.createGain();
+        const start = audio.currentTime + 0.095 * index;
+        oscillator.frequency.value = frequency;
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(0.055, start + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.38);
+        oscillator.connect(gain).connect(audio.destination);
+        oscillator.start(start);
+        oscillator.stop(start + 0.4);
+    });
+}
+
+function animate(node, frames, duration, easing = "ease-out") {
+    if (!node?.animate || quiet()) return;
+    return node.animate(frames, {duration, easing}).finished.catch(() => {});
+}
+
+export async function reveal(stage, before, after) {
+    if (quiet()) return;
+    if (before.phase === "draw") {
+        const seats = wheelSeats(before);
+        const angle = landingAngle(seats.indexOf(after.current), seats.length);
+        const rotor = stage.querySelector(".party-rotor");
+        const stop = `rotate(${angle}deg)`;
+        rotor.style.transform = stop;
+        await animate(rotor, [{transform: "rotate(0deg)"}, {transform: stop}], 2200, "cubic-bezier(.15,.55,.16,1)");
+    } else if (before.phase === "roll") {
+        const [x, y] = diePose(after.face);
+        const cube = stage.querySelector(".party-cube");
+        cube.style.transform = turn(x, y);
+        await animate(cube, [
+            {transform: turn(-22, 32)},
+            {transform: `translateY(-32%) ${turn(235, 315)}`, offset: 0.43},
+            {transform: turn(x + 360, y + 720), offset: 0.86},
+            {transform: `translateY(-5%) ${turn(x + 366, y + 714)}`},
+            {transform: turn(x + 360, y + 720)},
+        ], 1150);
+    }
+}
+
+const ruleMotions = [
+    ["translateX(140%)", "translateX(0)"],
+    ["rotateY(180deg)", "rotateY(0)"],
+    ["translateX(-140%)", "translateX(0)"],
+    ["scale(.4)", "scale(1.25)", "scale(1)"],
+    ["translateY(-95%)", "translateY(12%)", "translateY(0)"],
+    ["rotate(-18deg)", "rotate(18deg)", "rotate(-12deg)", "rotate(12deg)", "rotate(0)"],
+];
+
+export function celebrate(stage, before, after) {
+    if (quiet() || !stage.animate) return;
+    const finale = !before.finalists.length && after.finalists.length || after.phase === "finished";
+    const rule = stage.querySelector(".party-rule");
+    if (rule) animate(rule, {transform: ruleMotions[after.face - 1]}, 620);
+    animate(stage.querySelector(".party-instruction"), [
+        {opacity: 0, transform: finale ? "scale(.68)" : "translateY(14px)"},
+        {opacity: 1, transform: "none"},
+    ], finale ? 840 : 340);
+    if (!finale && !rule && before.phase !== "draw") return;
+    chime(finale ? [523, 659, 784, 988, 1047, 1319] : [659, 880]);
+    for (let i = 0; i < (finale ? 60 : 16); i++) {
+        const spark = document.createElement("i");
+        spark.className = "party-particle";
+        spark.style.left = `${(i * 37) % 100}%`;
+        spark.style.background = ["#ffda78", "#ff6788", "#72f6c1"][i % 3];
+        stage.append(spark);
+        animate(spark, [
+            {transform: "translateY(0)", opacity: 1},
+            {transform: `translate(${i % 2 ? 48 : -48}px, 64vh) rotate(540deg)`, opacity: 0}
+        ], (finale ? 1900 : 900) + i % 7 * 90, "ease-in")?.then(() => spark.remove());
+    }
+}
