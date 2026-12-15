@@ -28,7 +28,10 @@ export function gift() {
 
 export function wheel(names, seats) {
     const dial = svg("svg", {viewBox: "-205 -214 410 419", class: "party-wheel"});
+    // An invisible full circle keeps the rotor's bounding box centred on the hub,
+    // so it turns around the hub whatever the label lengths.
     const rotor = svg("g", {class: "party-rotor"});
+    rotor.append(svg("circle", {r: 192, fill: "none"}));
     const count = seats.length || 12;
     const half = Math.PI / count;
     const x = 172 * Math.sin(half);
