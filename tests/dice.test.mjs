@@ -64,3 +64,18 @@ test("complete games survive replay at every step and draw without replacement",
         assert.equal(step(game, "reset").revision, game.revision + 1);
     }
 });
+
+test("corrupt histories fail closed and first finale undo stays in the finale", () => {
+    const game = start("A", "B");
+    assert.equal(project(game).rule, null);
+    for (const invalid of [{names: "AB"}, {events: {}}, {revision: 0},
+        {revision: 2, events: [{type: "draw", player: 3}]}]) {
+        assert.throws(() => project({...game, ...invalid}));
+    }
+    const turns = ["draw", "open", "draw", "open", "roll", "confirm", "roll", "confirm", "undo"];
+    const view = project(turns.reduce((current, type) => step(current, type), game));
+    assert.deepEqual(view.finalists, [0]);
+    assert.equal(view.current, 0);
+    assert.equal(view.previous, 1);
+    assert.equal(view.phase, "confirm");
+});

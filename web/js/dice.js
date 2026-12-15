@@ -6,16 +6,19 @@ function requireValid(condition) {
     if (!condition) throw new Error("Invalid game transition");
 }
 
+const trimName = name => name.replace(/^\p{White_Space}+|\p{White_Space}+$/gu, "");
+
 function validate(names) {
     const seats = new Set();
     for (const name of names) {
-        requireValid(name && name === name.trim() && !/[\x00-\x1f\x7f]/.test(name));
+        requireValid(name && name === trimName(name) && !/[\x00-\x1f\x7f]/.test(name));
         seats.add(name.toLowerCase());
     }
     requireValid(names.length >= 2 && seats.size === names.length);
 }
 
 function ruleFor(face, opened, count) {
+    if (face === null) return null;
     if (face === 5 && opened === count) return "neighbor";
     if (face === 6 && opened < 3) return "skip";
     return faces[face];
@@ -23,8 +26,9 @@ function ruleFor(face, opened, count) {
 
 export function project(game = empty) {
     const {names, events, revision} = game;
+    requireValid(Array.isArray(names) && Array.isArray(events));
     const count = names.length;
-    requireValid(Number.isSafeInteger(revision) && revision >= events.length);
+    requireValid(Number.isSafeInteger(revision) && revision >= events.length + (count ? 1 : 0));
     if (count) validate(names);
     const order = [], finalists = [], history = [];
     const mainSeats = new Set(), finalSeats = new Set();
@@ -40,7 +44,8 @@ export function project(game = empty) {
             continue;
         }
         requireValid(event.type === phase);
-        history.push({phase, pending, face, finalCount: finalists.length});
+        if (reversible.has(phase)) history.push({phase, pending, face, finalCount: finalists.length});
+        else history.length = 0;
         switch (phase) {
             case "draw": {
                 const seats = finalists.length ? finalSeats : mainSeats;
@@ -108,7 +113,7 @@ export function play(game = empty, command, choose = sample) {
     const view = project(game);
     if (type === "start") {
         requireValid(view.phase === "setup");
-        const names = command.names.map(name => name.trim());
+        const names = command.names.map(trimName);
         validate(names);
         return {revision, names, events: []};
     }
