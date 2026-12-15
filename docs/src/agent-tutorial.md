@@ -111,13 +111,24 @@ changes. Batch derivation uses a hash so long phrases do not erase file identity
 ## 4. Keep chatting while workers run
 
 Each elf gets a fresh context containing only its photo and resolved design.
-The main chat coordinates up to three workers at a time and stays available.
+Raw-photo creation defaults to a playful, softly shaded and textured illustration
+with exaggerated elf proportions, not a realistic costume or flat clip art.
+You can request another style. For multiple photos, the main chat starts one
+pilot and asks you to review it before continuing with up to three workers at a
+time. It pauses new dispatches if a worker reports a style or print-layout
+problem or cannot inspect them, and stays available while workers run.
 You can add a photo, change queued instructions or stop a job. A generation
 already running may be too late to change; replacements need approval.
 
 The coordinator shares real files and their effective seeds as they finish,
 then notifies you when all jobs are completed, failed, cancelled or blocked.
-Failures are not counted as ready elves.
+Imported batch filenames contain the job ID, seed and name; revisions have
+distinct filenames and recorded provenance. Once a result is saved and verified
+locally, its unchanged source photo is moved from
+`workspace/inbox/` to `workspace/inbox/elfed/`. Failed jobs, changed photos and
+remote-only results stay in the inbox, as does the pilot source until your
+decision; other source folders require permission before modification. Archiving
+does not mean the result is approved for print.
 
 ## 5. Print when ready
 

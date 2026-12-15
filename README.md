@@ -103,9 +103,17 @@ mapping and asks about ambiguity instead of guessing. This structure is optional
 chat input, not a CLI configuration file. See the [AI tutorial](docs/src/agent-tutorial.md)
 for filename-only seeds, arbitrary structured batch seeds and mapping precedence.
 
+Raw-photo creation defaults to a playful, softly shaded and textured illustration
+with exaggerated elf proportions, rather than a realistic costume or flat clip
+art. You can request a different style. Polishing a studio composite preserves
+its existing design instead.
+
 The coordinator sends only the selected input and instructions to each fresh
-worker, runs up to three at a time by default, and returns control to you after
-dispatch. Keep using the main chat to steer: “make the queued elves blue,”
+worker. For a batch of multiple photos it starts one pilot and asks you to review
+it before continuing; it then runs up to three workers at a time by default. It
+pauses new dispatches if a worker reports a style or print-layout problem or
+cannot inspect them.
+The main chat stays available: “make the queued elves blue,”
 “stop Sam's elf,” or “include this new photo too.” Changes cannot
 necessarily stop an image request already running; replacement generations
 need your approval.
@@ -113,7 +121,13 @@ need your approval.
 Workers report back automatically. The coordinator shares the real output files
 and reports the final ready/failed/cancelled/blocked counts. Downloaded images can
 be dropped on the **A4 sheet**; automatic import is only used when the host can
-access the saved results. Printing remains your choice.
+access the saved results. Imported batch files include the job ID, outfit seed
+and name; replacements and composite edits have distinct filenames and recorded
+provenance. After a verified result is saved locally, its unchanged source photo
+is moved from `workspace/inbox/` to `workspace/inbox/elfed/`; failed jobs and
+changed photos stay in the inbox. The pilot source stays until your decision.
+Other source folders are not modified without permission. Review each result
+before printing: archiving is not approval.
 
 This requires a host with image generation and asynchronous workers/notifications.
 Copilot App can use nested child chats; other hosts may offer background subagents
@@ -198,6 +212,7 @@ The studio aims for WCAG 2.2 AA: contrast-checked glass themes (day and night), 
 | --- | --- |
 | Photos you add | `workspace/inbox/` |
 | Elves on the A4 sheet | `workspace/planche/` |
+| Archived sheet elves | `workspace/planche-archive/` |
 | *Save PNG* | Your Downloads folder |
 
 `workspace/` is ignored by Git. The desktop app sends nothing anywhere. If you

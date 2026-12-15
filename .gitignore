@@ -1,6 +1,8 @@
 /target
 /workspace/inbox/*
 /workspace/planche/*
+/workspace/elfed/
+/workspace/planche-archive/
 !/workspace/inbox/.gitkeep
 !/workspace/planche/.gitkeep
 .DS_Store

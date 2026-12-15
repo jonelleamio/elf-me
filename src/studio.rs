@@ -58,6 +58,11 @@ fn delete_media(ws: State<Workspace>, kind: String, name: String) -> CommandResu
     text(workspace::delete(&ws.0, &kind, &name))
 }
 
+#[tauri::command]
+fn move_sheet_image(ws: State<Workspace>, name: String, restore: bool) -> CommandResult<()> {
+    text(workspace::move_sheet_image(&ws.0, &name, restore))
+}
+
 /// Saves into the user's Downloads folder and returns the full path.
 #[tauri::command]
 fn export_png(ws: State<Workspace>, label: String, data_url: String) -> CommandResult<String> {
@@ -94,6 +99,7 @@ pub fn run(ws: PathBuf) -> Result<()> {
             import_image,
             save_planche,
             delete_media,
+            move_sheet_image,
             export_png,
             copy_image,
             print_page

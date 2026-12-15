@@ -3,7 +3,7 @@
 const invoke = window.__TAURI__?.core?.invoke;
 export const isDesktop = Boolean(invoke);
 
-const memory = {inbox: [], planche: []};
+const memory = {inbox: [], planche: [], archive: []};
 let counter = 0;
 
 function remember(kind, label, dataUrl) {
@@ -22,6 +22,14 @@ const preview = {
     save_planche: async ({label, dataUrl}) => remember("planche", label, dataUrl),
     delete_media: async ({kind, name}) => {
         memory[kind] = memory[kind].filter((i) => i.name !== name);
+    },
+    move_sheet_image: async ({name, restore}) => {
+        const from = restore ? "archive" : "planche";
+        const to = restore ? "planche" : "archive";
+        const index = memory[from].findIndex((item) => item.name === name);
+        if (index < 0) throw new Error("Sheet image not found");
+        if (memory[to].some((item) => item.name === name)) throw new Error("Sheet image already exists");
+        memory[to].unshift(...memory[from].splice(index, 1));
     },
     export_png: async ({label, dataUrl}) => {
         const link = document.createElement("a");
@@ -45,6 +53,7 @@ export const grabClipboard = (label) => call("grab_clipboard", {label});
 export const importImage = (label, dataUrl) => call("import_image", {label, dataUrl});
 export const savePlanche = (label, dataUrl) => call("save_planche", {label, dataUrl});
 export const deleteMedia = (kind, name) => call("delete_media", {kind, name});
+export const moveSheetImage = (name, restore) => call("move_sheet_image", {name, restore});
 export const exportPng = (label, dataUrl) => call("export_png", {label, dataUrl});
 export const copyImage = (dataUrl) => call("copy_image", {dataUrl});
 export const printPage = () => call("print_page");

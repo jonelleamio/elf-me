@@ -11,7 +11,14 @@ single-elf worker per picture. Ask once about seeds or randomness unless already
 stated; accept flexible name/seed mappings and recommend the shared structured
 format for precision. Resolve each full outfit from its effective seed before dispatch.
 Include only that picture and its resolved instructions in each worker.
-Use bounded asynchronous dispatch and automatic completion notifications; return
-control to the user after dispatch. Track steering, failures and real outputs,
-then notify the user when all jobs are terminal. Do not invoke the `/elf-me`
-dispatcher recursively inside workers or assume unavailable host tools.
+For multiple photos, start one asynchronous pilot and wait for the user's
+decision before dispatching the rest. Use bounded dispatch and automatic
+completion notifications; pause new dispatch on style or print-layout
+deviations or unverified inspection. Track each revision's prompt, provenance,
+warnings and real output, then notify the user when all jobs are terminal. Name
+imported results with the
+job ID, effective seed and person name, keeping revisions distinct. For verified
+completed inbox results, archive the unchanged source photo in
+`workspace/inbox/elfed/` using the safety rules in `AGENTS.md`; leave failed
+inputs in place. Do not invoke the `/elf-me` dispatcher recursively inside
+workers or assume unavailable host tools.

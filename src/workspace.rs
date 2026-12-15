@@ -24,6 +24,7 @@ pub struct MediaItem {
 pub struct Status {
     pub inbox: Vec<MediaItem>,
     pub planche: Vec<MediaItem>,
+    pub archive: Vec<MediaItem>,
 }
 
 /// `--workspace`, else `./workspace`, else the checkout's `workspace/`, else the user data dir.
@@ -47,12 +48,14 @@ pub fn resolve(explicit: Option<PathBuf>) -> PathBuf {
 pub fn ensure_dirs(ws: &Path) -> Result<()> {
     fs::create_dir_all(ws.join("inbox"))?;
     fs::create_dir_all(ws.join("planche"))?;
+    fs::create_dir_all(ws.join("planche-archive"))?;
     Ok(())
 }
 
 fn folder(ws: &Path, kind: &str) -> Result<PathBuf> {
     match kind {
         "inbox" | "planche" => Ok(ws.join(kind)),
+        "archive" => Ok(ws.join("planche-archive")),
         _ => bail!("Unknown folder '{kind}'"),
     }
 }
@@ -145,7 +148,38 @@ pub fn status(ws: &Path) -> Result<Status> {
     Ok(Status {
         inbox: list(ws, "inbox")?,
         planche: list(ws, "planche")?,
+        archive: list(ws, "archive")?,
     })
+}
+
+pub fn move_sheet_image(ws: &Path, name: &str, restore: bool) -> Result<()> {
+    let (from, to) = if restore {
+        ("archive", "planche")
+    } else {
+        ("planche", "archive")
+    };
+    let source = file_in(ws, from, name)?;
+    let destination = file_in(ws, to, name)?;
+    if !fs::symlink_metadata(folder(ws, from)?)?.file_type().is_dir() {
+        bail!("Source is not a directory");
+    }
+    if !fs::symlink_metadata(&source)?.file_type().is_file() {
+        bail!("Sheet image is not a regular file");
+    }
+    let dir = folder(ws, to)?;
+    fs::create_dir_all(&dir)?;
+    if !fs::symlink_metadata(&dir)?.file_type().is_dir() {
+        bail!("Destination is not a directory");
+    }
+    fs::hard_link(&source, &destination)
+        .context("Could not move sheet image without overwriting")?;
+    if let Err(err) = fs::remove_file(&source) {
+        if let Err(rollback) = fs::remove_file(&destination) {
+            bail!("Could not remove source: {err}; could not remove destination: {rollback}");
+        }
+        return Err(err).context("Could not remove source");
+    }
+    Ok(())
 }
 
 pub fn read_data_url(ws: &Path, kind: &str, name: &str) -> Result<String> {
@@ -335,7 +369,31 @@ mod tests {
         let ws = temp_workspace("status");
         ensure_dirs(&ws)?;
         let status = status(&ws)?;
-        assert!(status.inbox.is_empty() && status.planche.is_empty());
+        assert!(status.inbox.is_empty() && status.planche.is_empty() && status.archive.is_empty());
+        fs::remove_dir_all(ws)?;
+        Ok(())
+    }
+
+    #[test]
+    fn archives_and_restores_sheet_images_without_overwriting() -> Result<()> {
+        let ws = temp_workspace("archive");
+        ensure_dirs(&ws)?;
+        let sheet = ws.join("planche").join("sam.png");
+        let archived = ws.join("planche-archive").join("sam.png");
+        DynamicImage::new_rgba8(4, 3).save(&sheet)?;
+
+        move_sheet_image(&ws, "sam.png", false)?;
+        assert!(!sheet.exists());
+        assert_eq!(list(&ws, "archive")?.len(), 1);
+        DynamicImage::new_rgba8(2, 2).save(&sheet)?;
+        assert!(move_sheet_image(&ws, "sam.png", true).is_err());
+        assert_eq!(image::open(&sheet)?.dimensions(), (2, 2));
+        assert_eq!(image::open(&archived)?.dimensions(), (4, 3));
+        fs::remove_file(&sheet)?;
+        move_sheet_image(&ws, "sam.png", true)?;
+        assert_eq!(image::open(&sheet)?.dimensions(), (4, 3));
+        assert!(!archived.exists());
+        assert!(move_sheet_image(&ws, "../sam.png", false).is_err());
         fs::remove_dir_all(ws)?;
         Ok(())
     }

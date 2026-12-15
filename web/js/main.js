@@ -25,6 +25,7 @@ const state = {
     selected: null,
     inbox: [],
     planche: [],
+    archive: [],
     urls: new Map(), // "kind/name/modified" -> data URL
 };
 let t = translator(state.lang);
@@ -187,6 +188,7 @@ function applyLanguage() {
     buildControls();
     renderPhotos();
     renderSheet();
+    renderArchive();
 }
 
 function applyTheme(theme) {
@@ -228,18 +230,21 @@ let signature = "";
 
 async function refresh() {
     const media = await backend.listMedia();
-    const next = JSON.stringify([media.inbox, media.planche].map((list) => list.map((i) => [i.name, i.modified_ms])));
+    const next = JSON.stringify([media.inbox, media.planche, media.archive].map((list) => list.map((i) => [i.name, i.modified_ms])));
     if (next === signature) return;
     state.inbox = media.inbox;
     // Oldest first, so new elves are appended to the end of the sheet.
     state.planche = [...media.planche].sort((a, b) => a.modified_ms - b.modified_ms);
+    state.archive = media.archive;
     await Promise.all([
         ...state.inbox.map((i) => urlOf("inbox", i)),
         ...state.planche.map((i) => urlOf("planche", i)),
+        ...state.archive.map((i) => urlOf("archive", i)),
     ]);
     signature = next;
     renderPhotos();
     renderSheet();
+    renderArchive();
     if (!state.selected && state.inbox.length) await selectPhoto(state.inbox[0]);
 }
 
@@ -393,10 +398,35 @@ function renderSheet() {
                 await refresh();
                 $("sheetFileBtn").focus();
             });
-            return element("div", {className: "slot"}, element("img", {src: state.urls.get(keyOf("planche", item)) ?? "", alt: name}), remove);
+            const archive = element("button", {type: "button", className: "archive", textContent: t("archiveAction")});
+            archive.setAttribute("aria-label", t("archiveElf", {name}));
+            archive.addEventListener("click", () => moveSheetImage(item, false).catch(fail));
+            return element("div", {className: "slot"}, element("img", {src: state.urls.get(keyOf("planche", item)) ?? "", alt: name}), archive, remove);
         }));
         return sheet;
     }));
+}
+
+function renderArchive() {
+    $("archiveCount").textContent = state.archive.length;
+    const list = $("archiveList");
+    list.replaceChildren(...state.archive.map((item) => {
+        const name = prettyName(item.name);
+        const restore = element("button", {type: "button", className: "pick"},
+            element("img", {src: state.urls.get(keyOf("archive", item)) ?? "", alt: ""}),
+            element("span", {textContent: name}));
+        restore.setAttribute("aria-label", t("restoreElf", {name}));
+        restore.addEventListener("click", () => moveSheetImage(item, true).catch(fail));
+        return element("li", {}, restore);
+    }));
+    if (!state.archive.length) list.append(element("li", {className: "muted", textContent: t("archiveEmpty")}));
+}
+
+async function moveSheetImage(item, restore) {
+    await backend.moveSheetImage(item.name, restore);
+    await refresh();
+    toast(t(restore ? "sheetRestored" : "archived"));
+    (restore ? $("sheetArchive").querySelector("summary") : $("sheetFileBtn")).focus();
 }
 
 async function addFilesToSheet(files) {

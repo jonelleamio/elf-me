@@ -44,7 +44,8 @@ photos, lists files and opens the studio. It does not render elves or launch age
   of its directly contained PNG, JPEG and WebP files (case-insensitive extensions).
   Do not recurse into subfolders, follow symlinks or include hidden files.
   Do not scan outside the selected folder. Exclude known generated outputs and
-  reject `workspace/planche` as an input folder to avoid reprocessing elves.
+  reject `workspace/planche`, `workspace/planche-archive`, `workspace/elfed`
+  and `workspace/inbox/elfed` as input folders to avoid reprocessing elves.
   If the folder is missing, unreadable or empty, report it without launching jobs.
 - One input picture means exactly one job and one output, not several variants.
   Newly added files are not included in an already-dispatched snapshot; the user
@@ -56,12 +57,24 @@ photos, lists files and opens the studio. It does not render elves or launch age
   desired elf or accepts the defaults, and **polish a studio composite**, where
   the existing design must stay unchanged. Do not describe a raw photo as a
   finished composite.
+- For raw-photo creation, default to a playful, softly shaded and textured
+  illustration with exaggerated elf proportions. Avoid both photorealistic
+  costumes and flat vector clip art. Keep the face and hair photographic.
+  Explicit user style requests override this default. A user-selected example
+  can inform a verbal style description; do not send another person's image or
+  an earlier output to a worker.
 - Explain that image AI sends the selected images to the image provider, may use
   credits and may change facial details. Confirm permission before dispatch if
   the user has not already explicitly requested image-AI processing.
 - Give each elf a stable job ID. Record its input, preferences/revision, worker ID,
   state and eventual output in the coordinator's session task/state storage.
-  Keep photos and generated outputs out of Git.
+  For each revision also record the mode, effective seed or `unseeded`, resolved
+  design, actual image-tool prompt, output reference and hash when accessible,
+  and quality/fidelity warnings. Keep prompts free of names and unnecessary
+  person-specific descriptions. Do not infer provenance from the filename.
+  Keep photos, generated outputs and these job records local and out of Git.
+- For local inbox photos, record a SHA-256 fingerprint at dispatch so the
+  coordinator can detect a changed source before archiving it.
 
 ### Names, seeds and mapping
 
@@ -141,11 +154,13 @@ photos, lists files and opens the studio. It does not render elves or launch age
   for read-only access if its image tool supports local files. Otherwise use a
   supported staging/attachment mechanism or report the input-transfer blocker.
   Grant access only to that selected image, not the surrounding checkout.
-  Never write to the source folder or bypass host access restrictions.
+  Workers must not write to the source folder or bypass host access restrictions.
 - Use a small bounded fan-out (at most three active workers by default), queuing
-  the remaining jobs in the coordinator. Report the batch size and active jobs,
-  then **end the turn** so the user can keep giving instructions. Do not wait on
-  workers, sleep, poll or run a blocking orchestration loop.
+  the remaining jobs in the coordinator. For a batch with multiple photos, first
+  dispatch one unambiguous pilot and leave all other jobs queued. Report the
+  batch size and pilot, then **end the turn** so the user can keep giving
+  instructions. Do not wait on workers, sleep, poll or run a blocking
+  orchestration loop.
 - If nested sessions are unavailable, use fresh background subagents only when
   they support the required images, image tool and automatic completion
   notifications. State that they will not appear as nested chats. If neither
@@ -166,7 +181,10 @@ No earlier conversation context is needed:
    the subject's photographic face and hair: same features, expression, skin
    tone, age, glasses, facial hair and hair shape. Use one full character in
    portrait framing on plain white, with a white sticker border and cutting
-   guide. Follow the coordinator's resolved outfit and any explicit overrides.
+   guide. Unless explicitly overridden, make the body a playful, softly shaded
+   and textured illustration with exaggerated elf proportions, not a
+   photorealistic costume or flat vector clip art. Follow the coordinator's
+   resolved outfit and any explicit overrides.
    Do not reroll or reinterpret the seed. Names are labels, not lettering unless
    explicitly requested. Invent no extra text, objects or watermark.
 3. For a studio composite, use its copied **Prompt for an image AI** when
@@ -176,13 +194,17 @@ No earlier conversation context is needed:
    sticker border and cutting guide. Do not redesign it.
 4. Use only this job's input image(s). Save/retain the real generated output,
    inspect it against the input when image inspection is available, and flag
-   visible identity drift or unverified fidelity. Never promise pixel-perfect
-   identity from image AI. Do not automatically retry a failed, cancelled or
-   timed-out image-tool call. A requested new attempt gets a fresh worker.
+   visible identity drift or unverified fidelity. Also check the requested style,
+   complete framing, plain white background, sticker border and cutting guide;
+   report deviations or an inability to inspect instead of assuming they passed.
+   Never promise pixel-perfect identity from image AI. Do not automatically
+   retry a failed, cancelled or timed-out image-tool call. A requested new
+   attempt gets a fresh worker.
 5. Report to the coordinator once with job ID, input revision, terminal state
    (`completed`, `failed`, `cancelled` or `blocked`), actual output attachment or
-   accessible artifact reference, and any fidelity warning or error. Do not
-   treat an attempted tool call as a saved result.
+   accessible artifact reference, the exact prompt sent to the image tool, and
+   any quality or fidelity warning or error. Do not treat an attempted tool call
+   as a saved result.
 
 ### Steering and completion
 
@@ -196,14 +218,50 @@ No earlier conversation context is needed:
   for another elf or automatically regenerate a completed job.
 - Process automatic reports/notifications as they arrive. An idle notification
   means a turn ended, not that an elf exists: inspect the worker's result before
-  marking the job complete. Ignore duplicate reports and fill freed slots from
-  the queue. Surface blockers to the user rather than waiting silently.
+  marking the job complete. Ignore duplicate reports. Show the pilot and its
+  warnings to the user and ask whether to continue, change the instructions or
+  stop; do not dispatch the rest until the user chooses to continue. A failed or
+  blocked pilot also pauses the queue and requires a user decision. After
+  approval, fill freed slots from the queue up to the concurrency limit. If a
+  later worker reports a style or print-layout deviation, or cannot inspect those
+  qualities, pause new dispatches and ask the user how to proceed;
+  already-running jobs may finish. Record the paused state and do not resume
+  because another worker finishes; resume only on the user's decision. If the
+  user stops the batch, mark undispatched jobs cancelled. Never automatically
+  regenerate a result. Surface blockers rather than waiting silently.
 - Publish real output attachments through the host's supported artifact-sharing
   tools. Import verified, locally accessible results into the coordinator's
-  `workspace/planche/` with unique job-based filenames only when supported;
-  otherwise provide the downloads for the user to drop on the A4 sheet. Do not
+  `workspace/planche/` only when supported. For `/elf-all`, use
+  `<job-id>-<effective-seed>-<name>.png`, for example
+  `elf-all-20261208-01-mistle-lantern-0159-Ahmed.png`. Use `unnamed` when no
+  name is known and `unseeded` for a preserved composite without a seed. Sanitize
+  seed and name as safe filename components, preserve the complete job ID, and
+  record the resulting filename alongside the original name and seed. Give each
+  replacement or polish its own revision-specific filename; never save an
+  unseeded composite under a seeded creation's name. Truncate components if
+  needed for filesystem limits. If the destination exists, use a distinct
+  job-based filename; never overwrite it. If import is unsupported,
+  provide the downloads for the user to drop on the A4 sheet. Do not
   assume a child's filesystem path is accessible or a downloaded result is
   already on the sheet. Do not overwrite another job's output.
+- After a current-revision result for a direct `workspace/inbox/` photo has been
+  saved locally and verified as a readable image, archive its source into
+  `workspace/inbox/elfed/` using its exact original filename. Do not archive
+  failed, blocked, cancelled or superseded jobs, or results available only as
+  remote downloads. Wait for the user to accept the pilot before archiving its
+  source. Also retain a later source while a style or print-layout warning is
+  awaiting a decision; if the user requests a replacement, keep the source for
+  that revision.
+  A saved result can still have fidelity warnings; surface those to the user
+  rather than treating archiving as print approval.
+- Before archiving, verify the original is still a regular non-symlink file and
+  its SHA-256 matches the dispatch fingerprint; reject changed or missing inputs.
+  Do not overwrite an existing archive, follow a symlinked archive directory, or
+  delete the source until the destination is safely created and verified. Use a
+  no-overwrite move with rollback on failure; if this cannot be done safely,
+  leave the source in place and report the error. Record the archive path or
+  failure with the job. Do not automatically archive photos outside
+  `workspace/inbox/`; ask before modifying another selected folder.
 - Notify the user when every job is terminal, with completed/failed/cancelled/
   blocked counts and links or attachments for successful outputs. Say **all
   elves are ready** only when every requested current-revision output exists.

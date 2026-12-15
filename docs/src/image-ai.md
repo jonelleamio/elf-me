@@ -25,7 +25,9 @@ photo and the job instructions. No previous faces or conversation are copied.
 It first asks whether you have a seed or want a random outfit, unless you
 already said so. Without a seed, the full outfit is randomized; no customization
 is needed. No lettering is added unless requested. The background stays white.
-No manual studio work is needed.
+Raw-photo creation defaults to a playful, softly shaded and textured illustration
+with exaggerated elf proportions, not a realistic costume or flat clip art.
+You can request a different style. No manual studio work is needed.
 
 ## A folder with `/elf-all`
 
@@ -46,8 +48,11 @@ The seed question is asked once for the batch. Give names or seeds in filenames,
 ordinary language or a mapping; see the [tutorial examples](agent-tutorial.md#3-optionally-add-names-or-a-precise-mapping).
 
 The main chat coordinates fresh workers with only their selected images and job
-instructions, up to three active workers by default. It returns control after
-dispatch, so you can keep adding preferences, stopping jobs or adding photos.
+instructions. For multiple photos it first starts one pilot and asks you to review
+it before continuing with up to three active workers by default. It pauses new
+dispatches when a worker reports a style or print-layout problem or cannot
+inspect them. The chat remains available for adding preferences, stopping jobs
+or adding photos.
 Updates apply to queued jobs and are forwarded to active workers; an image
 request already running may be too late to change. Replacements need approval
 and a fresh context.
@@ -56,7 +61,12 @@ Workers notify the coordinator automatically. It shares saved outputs, surfaces
 failures, and reports final completed/failed/cancelled/blocked counts when all
 jobs finish. An idle worker alone does not mean an elf is ready. Download the
 results and drop them on the A4 sheet unless the agent confirms it imported them.
-Printing is never automatic.
+Imported batch filenames contain the job ID, seed and name; revisions have
+distinct filenames and recorded provenance. After a local result is verified,
+its unchanged inbox photo moves to `workspace/inbox/elfed/`; the pilot source
+stays until your decision. Failed jobs and changed photos remain in the inbox.
+Other source folders require
+permission before modification. Review results before printing.
 
 This needs image-generation tools and asynchronous worker notifications.
 Copilot App supports nested child chats; other hosts may provide background
