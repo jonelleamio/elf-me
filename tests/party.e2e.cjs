@@ -6,7 +6,7 @@ async function scenario(browser, engine, url) {
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
-    page.setDefaultTimeout(15000);
+    page.setDefaultTimeout(30000);
     await page.goto(url);
     const action = page.locator(".party-action");
     const names = page.locator("#panel-party textarea");
@@ -145,7 +145,7 @@ async function scenario(browser, engine, url) {
     await page.locator("#calmBtn").click();
     await button("Sound").waitFor();
     const roll = advance();
-    await page.waitForFunction(() => document.querySelector(".party-cube")?.getAnimations().length);
+    await page.waitForFunction(() => document.querySelector(".party-dice[data-rolling]"));
     const rolled = await state();
     assert.equal(rolled.phase, "confirm");
     assert.deepEqual(await roll, rolled);

@@ -17,7 +17,7 @@ const BUILD = "__BUILD__";
 const stamped = !BUILD.startsWith("__");
 const shell = [
     "index.html", "styles.css", "party.css",
-    ...["main", "bridge", "dice", "game-store", "effects", "elf", "i18n", "look", "party", "party-motion", "prompt", "sticker"]
+    ...["main", "bridge", "dice", "dice3d", "game-store", "effects", "elf", "i18n", "look", "party", "party-motion", "prompt", "sticker"]
         .map(name => `js/${name}.js`),
     ...["logo", "garland", "sparkle", "santa"].map(name => `assets/deco/${name}.svg`),
     "vendor/three.min.js",

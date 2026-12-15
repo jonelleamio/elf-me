@@ -84,7 +84,25 @@ export function die(face) {
         }
         cube.append(side);
     });
-    return cube;
+    // The CSS cube is the fallback; when WebGL and the 3D module are available the
+    // same spot shows the three.js die instead.
+    const holder = document.createElement("div");
+    holder.className = "party-dice";
+    holder.append(cube);
+    requestAnimationFrame(() => upgrade(holder, face));
+    return holder;
+}
+
+let dice3d;
+function upgrade(holder, face) {
+    if (!holder.isConnected) return;
+    dice3d ??= import("./dice3d.js").catch(() => null);
+    dice3d.then(module => {
+        if (module && holder.isConnected && module.mount(holder, face)) {
+            holder.dice3d = module;
+            holder.classList.add("is-3d");
+        }
+    });
 }
 
 // Runs a DOM update inside a native View Transition when the browser has one and
@@ -382,7 +400,10 @@ export async function reveal(stage, before, after, labels = {}) {
         const [x, y] = diePose(after.face);
         const cube = stage.querySelector(".party-cube");
         cube.style.transform = turn(x, y);
-        await rollShow(stage, cube, x, y, after.face, labels);
+        const holder = stage.querySelector(".party-dice");
+        if (holder?.dataset) holder.dataset.rolling = "true";
+        if (holder?.dice3d) await roll3d(stage, holder, after.face, labels);
+        else await rollShow(stage, cube, x, y, after.face, labels);
         // Hold on the landed die so the result is seen before the turn moves on.
         if (impact(stage.querySelector(".party-art"), cube, after.face)) await wait(900);
     }
@@ -406,6 +427,30 @@ function shout(art, text, tilt) {
         {opacity: 1, transform: `translate(-50%, -4px) scale(1.04) rotate(${tilt}deg)`, offset: .8},
         {opacity: 0, transform: `translate(-50%, -30px) scale(.9) rotate(${tilt}deg)`},
     ], 1150, "ease-out").then(() => bubble.remove());
+}
+
+// The three.js roll (about 11 s): shaken in a cup while the bubbles egg the table
+// on, thrown, five bounces, a slowing tumble with a clack per face, a teeter on
+// an edge, then it falls onto the recorded face.
+async function roll3d(stage, holder, face, labels) {
+    const art = stage.querySelector(".party-art");
+    const shouts = labels.shout ?? ["Shake it…", "Shout your number!", "Roll it good!"];
+    const timers = [];
+    const later = (ms, cue) => timers.push(setTimeout(() => quiet() || cue(), ms));
+    shouts.forEach((text, i) => later(200 + i * 1050, () => shout(art, text, [-7, 6, -4][i % 3])));
+    let at = 0;
+    for (let i = 0; i < 20; i++) {
+        at += 250 - i * 9;
+        later(at, () => tick(0.55 + (i % 4) * 0.05));
+    }
+    try {
+        await holder.dice3d.play(holder, face, {
+            cancelled: quiet,
+            cue: (kind, level) => kind === "bounce" ? thud(level * 0.7) : kind === "clack" ? tick(0.5) : null,
+        });
+    } finally {
+        timers.forEach(clearTimeout);
+    }
 }
 
 // The roll as a little show, so the table has time to shout:

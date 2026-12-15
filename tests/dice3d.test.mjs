@@ -1,0 +1,36 @@
+import assert from "node:assert/strict";
+import {test} from "node:test";
+import {Vector3} from "../web/vendor/three.min.js";
+import {T, cues, frame, roll} from "../web/js/dice3d.js";
+
+// Local face normals in BoxGeometry order and the values printed on them.
+const normals = [[1, 0, 0, 3], [-1, 0, 0, 4], [0, 1, 0, 1], [0, -1, 0, 6], [0, 0, 1, 2], [0, 0, -1, 5]];
+const top = q => normals.map(([x, y, z, value]) => [new Vector3(x, y, z).applyQuaternion(q).y, value]).sort((a, b) => b[0] - a[0])[0];
+
+test("the 3D roll always lands flat with the recorded face on top", () => {
+    for (let face = 1; face <= 6; face++) {
+        const [up, value] = top(frame(T.end, face).q);
+        assert.equal(value, face);
+        assert.ok(up > 0.9999, "flat on the table");
+        // Mid-roll it is genuinely tumbling, not already showing the result.
+        const tilted = [0.3, 0.7, 1.1, 1.5].filter(dt => top(frame(T.throw + dt, face).q)[0] < 0.99);
+        assert.ok(tilted.length >= 3);
+    }
+});
+
+test("the 3D roll slows down, balances on an edge, then falls flat", () => {
+    let previous = Infinity;
+    for (let t = T.throw; t <= T.rolled; t += 0.05) {
+        const angle = roll(t);
+        assert.ok(angle <= previous + 1e-9, "never rolls backwards before the teeter");
+        previous = angle;
+    }
+    assert.equal(roll(T.rolled), 45);
+    assert.equal(roll(T.end), 0);
+    // The last face changes come further and further apart: the "tick, tick… tick" ending.
+    const clacks = cues().filter(cue => cue.kind === "clack").map(cue => cue.at);
+    assert.ok(clacks.length >= 4);
+    const gaps = clacks.slice(1).map((at, i) => at - clacks[i]);
+    gaps.slice(1).forEach((gap, i) => assert.ok(gap > gaps[i], "each clack comes later than the last"));
+    assert.ok(T.end >= 10, "long enough for the table to shout");
+});
