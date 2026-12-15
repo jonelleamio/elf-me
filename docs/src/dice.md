@@ -47,4 +47,4 @@ Reopen the game on the same device in the same workspace or browser profile to r
 
 Use **Reset game** to clear the names and history before handing the device to another group. If the screen gets out of sync, see [Recover a game](troubleshooting.md#recover-a-game).
 
-The desktop game works offline from the first launch. For offline browser play, open the demo online first so the browser can cache the app. Offline reload needs a service worker, available on HTTPS or localhost, and enough free site storage.
+The desktop game works offline from the first launch. For offline browser play, open the demo online first so the browser can cache the app. Offline reload needs a service worker, available on HTTPS or localhost, and enough free site storage. Each published version is cached as one complete set of files. A new version downloads in the background and takes over once every demo tab is closed, so open tabs never mix two versions.
