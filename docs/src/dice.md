@@ -37,7 +37,7 @@ After the final instruction, the gifts are yours to keep.
 
 ## Run the game at your pace
 
-Use **Party mode** for a shared display. Turn **Sound** on for wheel ticks, dice rattles, sleigh bells and fanfares. The wheel crawls and teases before it stops, and each roll leaves a few seconds to shout your number before the die lands. When only one person is left to draw, they're called without a spin. Santa's Last Chance opens with a short sleigh flight, and the end of the game gets fireworks. None of it blocks the game: the next button is usable throughout. **Calm mode**, or your system's reduced-motion setting, skips all motion and sound. Check **History** if someone missed an announcement.
+Use **Party mode** for a shared display. Turn **Sound** on for wheel ticks, dice rattles, sleigh bells and fanfares. The wheel spins for about twelve seconds, ticking softer and slower as it crawls to a stop, and teases at the edge before it settles. The 3D die is shaken for a few seconds so everyone can shout their number, then bounces, tumbles, teeters on an edge and lands. When only one person is left to draw, they're called without a spin. Santa's Last Chance opens with a short sleigh flight, and the end of the game gets fireworks. None of it blocks the game: the next button is usable throughout. **Calm mode**, or your system's reduced-motion setting, skips all motion and sound. Check **History** if someone missed an announcement.
 
 **Undo** can back up a confirmation of a gift opening, pending exchange or roll instruction. A draw or roll locks in its result. If you already passed gifts, keep track of the physical swap yourself so you don't repeat it by accident.
 
