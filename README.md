@@ -261,10 +261,23 @@ node --test tests/*.test.mjs   # optional, needs Node
 
 Opening `web/` through any static file server gives a browser preview for UI work. It keeps photos in memory only, and some desktop features are unavailable.
 
-For the optional browser end-to-end check, serve `web/` locally with
-`python3 -m http.server 8734 --bind 127.0.0.1 --directory web`. In another terminal
-with Playwright, Chromium and WebKit already available, run
-`node tests/party.e2e.cjs`. The test uses fresh browser contexts and fictional names.
+The browser end-to-end check uses the Playwright version pinned in `package-lock.json`
+(npm is test tooling only; the app has no runtime npm dependencies). CI runs it in
+Chromium and WebKit:
+
+```bash
+npm ci                    # pinned Playwright
+npm run e2e:install       # the Chromium and WebKit builds for that version
+npm run e2e               # serves web/ on 127.0.0.1 and plays a full game
+E2E_BROWSERS=chromium npm run e2e   # one engine only
+```
+
+The test uses fresh browser contexts and fictional names. Pass a URL
+(`node tests/party.e2e.cjs http://127.0.0.1:8734/`) to test an already running server.
+
+`node --test tests/*.test.mjs` also replays `tests/fixtures/dice-parity.json`, which
+`cargo test` replays against the Rust engine. After changing game rules, regenerate it with
+`node scripts/dice-parity.mjs > tests/fixtures/dice-parity.json`.
 
 ## License
 

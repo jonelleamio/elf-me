@@ -1,13 +1,12 @@
 const assert = require("node:assert/strict");
 const playwright = require("playwright");
 
-async function scenario(browser, engine) {
+async function scenario(browser, engine, url) {
     const context = await browser.newContext({locale: "en-US", reducedMotion: "reduce", viewport: {width: 1320, height: 900}});
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     page.setDefaultTimeout(15000);
-    const url = process.argv[2] || "http://127.0.0.1:8734/";
     await page.goto(url);
     const action = page.locator(".party-action");
     const names = page.locator("#panel-party textarea");
@@ -36,9 +35,11 @@ async function scenario(browser, engine) {
     }
     const first = await advance();
     assert.equal(first.phase, "open");
-    await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+    // The worker never claims an open page (no build mixing); once active, the reload is served from its cache.
+    await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
     if (engine === "chromium") await context.setOffline(true);
     await page.reload();
+    assert.equal(await page.evaluate(() => navigator.serviceWorker.controller !== null), true);
     await party.click();
     await action.waitFor();
     assert.deepEqual(await state(), first);
@@ -91,6 +92,21 @@ async function scenario(browser, engine) {
     await button("New people").click();
     await names.waitFor();
     assert.equal(await names.inputValue(), "");
+    // Duplicate first names are separate seats, told apart by seat number.
+    await names.fill("Thomas\nLéa\nthomas");
+    await action.click();
+    await page.locator(".party-roster").getByText("1 · Thomas (#1)").waitFor();
+    await page.locator(".party-roster").getByText("3 · thomas (#3)").waitFor();
+    assert.deepEqual((await state()).names, ["Thomas", "Léa", "thomas"]);
+    const drawn = await advance();
+    const label = ["Thomas (#1)", "Léa", "thomas (#3)"][drawn.current];
+    assert.equal(await page.locator(".party-instruction h2").innerText(), label);
+    // Highlighted by seat ID: exactly the current seat in the Seats and Round lists, never a namesake.
+    const highlighted = await page.locator(".party-roster li[aria-current]").allInnerTexts();
+    assert.deepEqual(highlighted, [`${drawn.current + 1} · ${label}`, `1 · ${label}`]);
+    await button("New game").click();
+    await button("New people").click();
+    await names.waitFor();
     await page.locator("#tab-sheet").click();
     await page.locator("#tab-studio").click();
     await page.locator("#studioCanvas").waitFor();
@@ -140,14 +156,42 @@ async function scenario(browser, engine) {
     console.log(engine, browser.version(), "passed", game.events.length, "events");
 }
 
+// Serves web/ on 127.0.0.1 (a secure context, so the service worker runs) unless a URL is given.
+function serve() {
+    const http = require("node:http");
+    const fs = require("node:fs");
+    const path = require("node:path");
+    const root = path.join(__dirname, "..", "web");
+    const types = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json",
+        ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".woff2": "font/woff2"};
+    const server = http.createServer((request, response) => {
+        const file = path.join(root, decodeURIComponent(new URL(request.url, "http://x").pathname).replace(/\/$/, "/index.html"));
+        if (!file.startsWith(root + path.sep)) return response.writeHead(403).end();
+        fs.readFile(file, (error, data) => {
+            if (error) return response.writeHead(404).end();
+            response.writeHead(200, {"content-type": types[path.extname(file)] ?? "application/octet-stream", "cache-control": "no-cache"});
+            response.end(data);
+        });
+    });
+    return new Promise(resolve => server.listen(0, "127.0.0.1", () => resolve(server)));
+}
+
 (async () => {
-    for (const engine of ["chromium", "webkit"]) {
-        const browser = await playwright[engine].launch({executablePath: process.env[engine.toUpperCase()]});
-        try {
-            await scenario(browser, engine);
-        } finally {
-            await browser.close();
+    const server = process.argv[2] ? null : await serve();
+    const url = process.argv[2] || `http://127.0.0.1:${server.address().port}/`;
+    // E2E_BROWSERS=chromium limits the run, e.g. where WebKit isn't installed.
+    const engines = (process.env.E2E_BROWSERS || "chromium,webkit").split(",");
+    try {
+        for (const engine of engines) {
+            const browser = await playwright[engine].launch({executablePath: process.env[engine.toUpperCase()]});
+            try {
+                await scenario(browser, engine, url);
+            } finally {
+                await browser.close();
+            }
         }
+    } finally {
+        server?.close();
     }
 })().catch(error => {
     console.error(error);

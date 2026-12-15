@@ -1,0 +1,26 @@
+# Browser end-to-end check of the party game in Chromium and WebKit.
+# Playwright and its browser builds are pinned by package-lock.json.
+name: E2E
+
+on:
+  push:
+    branches: [main]
+    paths: [web/**, tests/**, package.json, package-lock.json, .github/workflows/e2e.yml]
+  pull_request:
+    paths: [web/**, tests/**, package.json, package-lock.json, .github/workflows/e2e.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browsers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install pinned Playwright
+        run: npm ci
+      - name: Install Chromium and WebKit for that Playwright version
+        run: npm run e2e:install
+      - name: Run the party E2E scenario
+        run: npm run e2e
