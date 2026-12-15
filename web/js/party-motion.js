@@ -85,7 +85,7 @@ export function die(face) {
 }
 
 export function quiet() {
-    return document.documentElement.dataset.calm === "true" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    return document.documentElement.dataset.calm === "true" || globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 }
 
 let audio;
@@ -121,9 +121,13 @@ function chime(notes) {
     });
 }
 
-function animate(node, frames, duration, easing = "ease-out") {
+async function animate(node, frames, duration, easing = "ease-out") {
     if (!node?.animate || quiet()) return;
-    return node.animate(frames, {duration, easing}).finished.catch(() => {});
+    try {
+        await node.animate(frames, {duration, easing}).finished;
+    } catch {
+        return;
+    }
 }
 
 export async function reveal(stage, before, after) {
@@ -158,6 +162,20 @@ const ruleMotions = [
     ["rotate(-18deg)", "rotate(18deg)", "rotate(-12deg)", "rotate(12deg)", "rotate(0)"],
 ];
 
+function spotlight(art) {
+    const rays = svg("svg", {viewBox: "-100 -100 200 200"});
+    Object.assign(rays.style, {position: "absolute", width: "120%", pointerEvents: "none"});
+    for (let i = 0; i < 16; i++) {
+        rays.append(svg("path", {d: "M0 0L-8 -95L8 -95Z", transform: `rotate(${i * 22.5})`, fill: "#ffda8b"}));
+    }
+    art.prepend(rays);
+    animate(rays, [
+        {opacity: 0, transform: "scale(.4) rotate(-30deg)"},
+        {opacity: .3, transform: "scale(.88) rotate(-15deg)", offset: .35},
+        {opacity: 0, transform: "scale(1.35) rotate(5deg)"}
+    ], 1800).then(() => rays.remove());
+}
+
 export function celebrate(stage, before, after) {
     if (quiet() || !stage.animate) return;
     const finale = !before.finalists.length && after.finalists.length || after.phase === "finished";
@@ -168,7 +186,12 @@ export function celebrate(stage, before, after) {
         {opacity: 1, transform: "none"},
     ], finale ? 840 : 340);
     if (!finale && !rule && before.phase !== "draw") return;
-    chime(finale ? [523, 659, 784, 988, 1047, 1319] : [659, 880]);
+    if (finale) spotlight(stage.querySelector(".party-art"));
+    try {
+        chime(finale ? [523, 659, 784, 988, 1047, 1319] : [659, 880]);
+    } catch {
+        enableSound(false);
+    }
     for (let i = 0; i < (finale ? 60 : 16); i++) {
         const spark = document.createElement("i");
         spark.className = "party-particle";
@@ -178,6 +201,6 @@ export function celebrate(stage, before, after) {
         animate(spark, [
             {transform: "translateY(0)", opacity: 1},
             {transform: `translate(${i % 2 ? 48 : -48}px, 64vh) rotate(540deg)`, opacity: 0}
-        ], (finale ? 1900 : 900) + i % 7 * 90, "ease-in")?.then(() => spark.remove());
+        ], (finale ? 1900 : 900) + i % 7 * 90, "ease-in").then(() => spark.remove());
     }
 }

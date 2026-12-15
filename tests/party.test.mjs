@@ -27,3 +27,18 @@ test("opposite die faces sum to seven and all six orientations are distinct", ()
         assert.equal(Math.abs(x - u) + Math.abs(y - v), 180);
     }
 });
+
+test("missing Web Animations support still settles the resolved roll without rerolling", async () => {
+    const {reveal} = await import("../web/js/party-motion.js");
+    const cube = {style: {}, animate: () => ({})};
+    const stage = {querySelector: () => cube};
+    globalThis.document = {documentElement: {dataset: {calm: "false"}}};
+    globalThis.matchMedia = () => ({matches: false});
+    try {
+        await reveal(stage, {phase: "roll"}, {face: 6});
+        assert.equal(cube.style.transform, "rotateX(0deg) rotateY(180deg)");
+    } finally {
+        delete globalThis.document;
+        delete globalThis.matchMedia;
+    }
+});
