@@ -1,0 +1,44 @@
+# Dice of Destiny
+
+Gather **two or more people** in a circle with one wrapped gift per person in the middle. One host runs the game on a shared screen. Take as long as you like. Everyone keeps the gift they're holding at the end.
+
+![Dice of Destiny in the Elf-Me studio](images/party.png)
+
+## Set the seats
+
+Open **Dice of Destiny**. Start with any person, then add the person on their right. Keep going to the right until everyone's listed. Use distinct nicknames so nobody has to guess who should act. Check the order before starting the game.
+
+**Seats** decide left and right. The last name connects back to the first. **Draws** decide who opens next. Each person gets drawn once in the main round.
+
+## Open gifts
+
+1. Draw the first person. They open a gift and **skip the roll**.
+2. Draw the next person. They open a gift. If the screen calls for a pending exchange, swap gifts now.
+3. That person rolls. Follow the instruction with the real gifts, then confirm. Keep drawing until everyone has opened a gift.
+
+Only people **already holding a gift** take part in an exchange or rotation. Skip unopened seats when passing gifts. With just two holders, both directions produce the same swap.
+
+| Roll | What to do |
+| --- | --- |
+| 1 · Left | All holders pass their gift one place left at the same time. |
+| 2 · Free exchange | The roller chooses another holder and swaps with them. |
+| 3 · Right | All holders pass their gift one place right at the same time. |
+| 4 · Previous player's choice | The person who took the previous turn picks the roller's swap partner. They may pick themselves. |
+| 5 · Next player | Wait for the next person to open a gift, then swap with them **before they roll**. On the last main turn and throughout the finale, swap immediately with the person on the right instead. |
+| 6 · Sabotage | The roller picks two other holders to swap with each other. With fewer than three holders, nobody swaps. |
+
+For example, Jo rolls a five and Sam is drawn next. Sam opens a gift, hands it to Jo and takes Jo's gift. Sam now rolls, even if this is the last main turn.
+
+## Santa's Last Chance
+
+The first opener rolls first. For a four on that roll, the last person to open a gift decides the swap. Then draw two different people from the rest of the group, one at a time, for one roll each. In a two-person game only the other player rolls after the first opener. Nobody opens another gift.
+
+After the final instruction, the gifts are yours to keep.
+
+## Run the game at your pace
+
+Use **Calm mode** to skip motion. The instructions also work with the sound off. Check the history if someone missed an announcement.
+
+**Undo** can back up a confirmation of a gift opening, pending exchange or roll instruction. A draw or roll locks in its result. If you already passed gifts, keep track of the physical swap yourself so you don't repeat it by accident.
+
+Reopen the game on the same device in the same workspace or browser profile to resume. The desktop app saves names and history in `workspace/.dice/game.json`. The browser demo uses local site storage (IndexedDB). Clearing site data removes the browser game. Reset the game to clear the names and history before handing the device to another group.

@@ -8,6 +8,7 @@ Turn a photo of anyone, yourself, a friend or your dog, into a Christmas elf you
 
 - **Over a trillion elves** from short seeds you can share.
 - **Runs on your computer**, with no account and no server.
+- **[Dice of Destiny](dice.md)** for a Christmas gift exchange with two or more people.
 - **Keyboard friendly**, with day, night and calm modes.
 - **Print ready**: 4, 6, 8 or 9 elves on an A4 page.
 

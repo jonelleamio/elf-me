@@ -18,6 +18,7 @@ It has not had a screen-reader audit yet. [Reports are welcome](https://github.c
 | --- | --- | --- |
 | Photos you add | `workspace/inbox/` | Memory, gone when the tab closes |
 | Elves on the sheet | `workspace/planche/` | Memory, gone when the tab closes |
+| Game names and history | `workspace/.dice/game.json` | Site storage (IndexedDB) |
 | Save PNG | Downloads folder | Browser download |
 
 Neither uploads your images. They leave your computer only if you paste them into another tool yourself.

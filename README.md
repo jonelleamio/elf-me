@@ -14,7 +14,7 @@ Elf-Me is a Rust desktop app ([Tauri](https://tauri.app)) with a small command l
 
 **[Try it in your browser](https://jonelleamio.github.io/elf-me/demo/)** · **[Read the guide](https://jonelleamio.github.io/elf-me/)**
 
-**Contents:** [Install](#install) · [Make an elf](#make-an-elf) · [Agent commands](#agent-commands-elf-me-and-elf-all) · [Image AI](#using-an-image-ai-optional) · [Seeds](#seeds-procedural-elves) · [Command line](#command-line) · [AI agents](#for-ai-agents) · [Your files](#your-files-and-privacy) · [Troubleshooting](#troubleshooting) · [Development](#development)
+**Contents:** [Install](#install) · [Make an elf](#make-an-elf) · [Dice of Destiny](#dice-of-destiny) · [Agent commands](#agent-commands-elf-me-and-elf-all) · [Image AI](#using-an-image-ai-optional) · [Seeds](#seeds-procedural-elves) · [Command line](#command-line) · [AI agents](#for-ai-agents) · [Your files](#your-files-and-privacy) · [Troubleshooting](#troubleshooting) · [Development](#development)
 
 ## Install
 
@@ -52,7 +52,18 @@ per picture).
 | `+` / `−` | Resize the head |
 | `[` / `]` | Tilt the head |
 
-`Tab` moves between controls, arrow keys switch between the *Studio* and *A4 sheet* tabs, and `Esc` closes dialogs.
+`Tab` moves between controls, arrow keys switch between *Studio*, *A4 sheet* and *Dice of Destiny*, and `Esc` closes dialogs.
+
+## Dice of Destiny
+
+Play a Christmas gift exchange with two or more people and one wrapped gift each.
+Open **Dice of Destiny** and enter names in seating order, moving to the right.
+The wheel draws who opens next. The first opener skips the die and gets the
+first roll in Santa's Last Chance. Pass the real gifts as directed on screen.
+
+See the [host guide](docs/src/dice.md) for all six faces, two-player rules,
+undo and how to resume a game. The browser demo saves the game in local site
+storage. Reset the game to clear names and history.
 
 ## Agent commands: `/elf-me` and `/elf-all`
 
@@ -212,6 +223,7 @@ The studio aims for WCAG 2.2 AA: contrast-checked glass themes (day and night), 
 | --- | --- |
 | Photos you add | `workspace/inbox/` |
 | Elves on the A4 sheet | `workspace/planche/` |
+| Dice of Destiny names and history | `workspace/.dice/game.json` |
 | Archived sheet elves | `workspace/planche-archive/` |
 | *Save PNG* | Your Downloads folder |
 
