@@ -23,7 +23,7 @@ async function scenario(browser, engine) {
     };
     await party.waitFor();
     await page.locator("#tab-studio").press("End");
-    await names.fill("Alex\nalex");
+    await names.fill("Alex");
     await action.click();
     assert.equal((await state()).phase, "setup");
     await names.fill("Sky\nRobin\nNoël\nRiver\nKit\nSage");

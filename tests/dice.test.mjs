@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import {play, project, sample} from "../web/js/dice.js";
+import {play, project, sample, seatLabels} from "../web/js/dice.js";
 
 const start = (...names) => play(undefined, {type: "start", names});
 const step = (game, type, value = 0) => play(game, {type}, () => value);
@@ -11,8 +11,8 @@ const drawSeat = (game, seat) => {
     return play(game, {type: "draw"}, () => pool.indexOf(seat));
 };
 
-test("only distinct non-empty seats can start a game", () => {
-    for (const names of [[], ["A"], ["A", " a "], ["A", ""], ["A", "B\nC"]]) {
+test("only non-empty seats can start a game, and duplicate names are allowed", () => {
+    for (const names of [[], ["A"], ["A", ""], ["A", "B\nC"]]) {
         assert.throws(() => start(...names));
     }
     assert.deepEqual(start(" A ", "B").names, ["A", "B"]);
@@ -122,4 +122,13 @@ test("face 6 with fewer than two other holders keeps the six and resolves to a f
     assert.equal(view.rule, "free");
     game = step(step(step(game, "roll", 5), "confirm"), "draw");
     assert.equal(project(step(step(game, "open"), "roll", 5)).rule, "sabotage");
+});
+
+test("duplicate names play a full game and are told apart by seat number", () => {
+    let game = start("Thomas", "Léa", "thomas");
+    assert.deepEqual(seatLabels(game.names), ["Thomas (#1)", "Léa", "thomas (#3)"]);
+    for (let i = 0; i < 40 && project(game).phase !== "finished"; i++) game = play(game, {type: project(game).phase});
+    const end = project(game);
+    assert.equal(end.phase, "finished");
+    assert.deepEqual([...end.order].sort(), [0, 1, 2]);
 });

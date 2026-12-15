@@ -1,6 +1,5 @@
 use anyhow::{bail, ensure, Context, Result};
 use serde::{Deserialize, Serialize};
-use std::collections::HashSet;
 
 const MAX_SAFE_REVISION: u64 = 9_007_199_254_740_991;
 
@@ -101,7 +100,7 @@ impl Round {
             "Invalid game revision"
         );
         if size > 0 {
-            let mut distinct = HashSet::new();
+            // Seats are the identity: duplicate display names are allowed.
             ensure!(
                 size >= 2 && u32::try_from(size).is_ok(),
                 "Invalid party size"
@@ -110,8 +109,7 @@ impl Round {
                 ensure!(
                     !name.is_empty()
                         && name.trim() == name
-                        && !name.chars().any(|c| c.is_ascii_control())
-                        && distinct.insert(name.to_lowercase()),
+                        && !name.chars().any(|c| c.is_ascii_control()),
                     "Invalid participant"
                 );
             }
@@ -373,6 +371,7 @@ fn secure_word() -> Result<u32> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::collections::HashSet;
     use Command::*;
 
     fn party(size: usize) -> Game {
@@ -385,13 +384,7 @@ mod tests {
     #[test]
     fn rejects_invalid_rosters_and_commands_without_mutation() {
         let mut game = Game::default();
-        for names in [
-            vec![],
-            vec!["A"],
-            vec!["A", " "],
-            vec![" É ", "é"],
-            vec!["A", "B\nC"],
-        ] {
+        for names in [vec![], vec!["A"], vec!["A", " "], vec!["A", "B\nC"]] {
             assert!(game
                 .execute(Start {
                     names: names.into_iter().map(String::from).collect()
@@ -584,6 +577,28 @@ mod tests {
         game.execute(Confirm).unwrap();
         draw(&mut game, 0);
         assert_eq!(game.play(Roll, || Ok(3)).unwrap().previous, Some(2));
+    }
+
+    #[test]
+    fn duplicate_names_are_distinct_seats() {
+        let mut game = Game::default();
+        let names = vec!["Thomas".into(), "thomas".into(), " Thomas ".into()];
+        assert_eq!(game.execute(Start { names }).unwrap().phase, Phase::Draw);
+        for _ in 0..40 {
+            let phase = game.view().unwrap().phase;
+            let command = match phase {
+                Phase::Draw => Draw,
+                Phase::Open => Open,
+                Phase::Settle => Settle,
+                Phase::Roll => Roll,
+                Phase::Confirm => Confirm,
+                _ => break,
+            };
+            game.execute(command).unwrap();
+        }
+        let view = game.view().unwrap();
+        assert_eq!(view.phase, Phase::Finished);
+        assert_eq!(view.order.iter().collect::<HashSet<_>>().len(), 3);
     }
 
     #[test]

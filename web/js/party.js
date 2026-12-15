@@ -1,4 +1,5 @@
 import {getGame, playGame} from "./bridge.js";
+import {seatLabels} from "./dice.js";
 import {translator} from "./i18n.js";
 import {celebrate, die, enableSound, gift, quiet, reveal, wheel, wheelSeats} from "./party-motion.js";
 
@@ -38,13 +39,14 @@ function rules() {
 function history() {
     const list = node("ol");
     const keys = {draw: "Drawn", open: "Open", settle: "Settle", roll: "Rolled", confirm: "Confirm", undo: "Undone"};
+    const names = seatLabels(game.names);
     const rollers = game.order.slice(1).concat(game.finalists);
     let roll = 0;
     for (const event of game.events) {
-        let label = t(keys[event.type], {name: game.names[event.player], n: event.face});
+        let label = t(keys[event.type], {name: names[event.player], n: event.face});
         if (event.type === "roll") {
             const finale = roll >= game.order.length - 1 ? t("Finale") + " · " : "";
-            label = `${finale}${game.names[rollers[roll++]]} · ${label}`;
+            label = `${finale}${names[rollers[roll++]]} · ${label}`;
         }
         list.append(node("li", "", label));
     }
@@ -119,8 +121,7 @@ function setup(art, copy) {
     const count = node("strong");
     const start = button("Start", () => {
         const seats = parse();
-        if (seats.length < 2 || new Set(seats.map(name => name.toLowerCase())).size !== seats.length ||
-            seats.some(name => /[\x00-\x1f\x7f]/.test(name))) {
+        if (seats.length < 2 || seats.some(name => /[\x00-\x1f\x7f]/.test(name))) {
             error.textContent = t("Invalid");
             names.focus();
             return;
@@ -132,7 +133,7 @@ function setup(art, copy) {
         error.textContent = "";
         const seats = parse();
         count.textContent = t("Seats", {n: seats.length});
-        art.replaceChildren(wheel(seats, seats.map((_, seat) => seat)));
+        art.replaceChildren(wheel(seatLabels(seats), seats.map((_, seat) => seat)));
     };
     names.oninput();
     const row = node("div", "toolbar");
@@ -142,7 +143,8 @@ function setup(art, copy) {
 }
 
 function turn(art, copy) {
-    const {phase, order, finalists, names, current, previous, pending, face, rule, right} = game;
+    const {phase, order, finalists, current, previous, pending, face, rule, right} = game;
+    const names = seatLabels(game.names);
     const final = finalists.length > 0;
     const round = final ? finalists : order;
     const total = final ? Math.min(names.length, 3) : names.length;
@@ -195,15 +197,16 @@ function turn(art, copy) {
 
 function roster() {
     const section = node("div", "glass card party-roster");
-    const rows = [["Seats", game.names], ["Round", game.order.map(i => game.names[i])], ["Finale", game.finalists.map(i => game.names[i])]];
-    for (const [label, names] of rows) {
-        if (!names.length) continue;
+    const names = seatLabels(game.names);
+    const rows = [["Seats", game.names.map((_, i) => i)], ["Round", game.order], ["Finale", game.finalists]];
+    for (const [label, ids] of rows) {
+        if (!ids.length) continue;
         const row = node("div");
-        row.append(node("h3", "", t(label, {n: names.length})));
+        row.append(node("h3", "", t(label, {n: ids.length})));
         const seats = node("ol");
-        names.forEach((name, seat) => {
-            const person = node("li", "", `${seat + 1} · ${name}`);
-            if (name === game.names[game.current]) person.setAttribute("aria-current", "true");
+        ids.forEach((id, position) => {
+            const person = node("li", "", `${position + 1} · ${names[id]}`);
+            if (id === game.current) person.setAttribute("aria-current", "true");
             seats.append(person);
         });
         row.append(seats);

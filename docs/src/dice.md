@@ -6,7 +6,7 @@ Gather **two or more people** in a circle with one wrapped gift per person in th
 
 ## Set the seats
 
-Open **Dice of Destiny** and enter **one name per line**. Start with any person, then add the person on their right. Keep going to the right until everyone's listed. Use distinct nicknames so nobody has to guess who should act. To change seats, move the lines before you select **Start game**.
+Open **Dice of Destiny** and enter **one name per line**. Start with any person, then add the person on their right. Keep going to the right until everyone's listed. People can share a first name: the game tells them apart by seat number, for example "Thomas (#2)" and "Thomas (#5)". To change seats, move the lines before you select **Start game**.
 
 **Seats** decide left and right. The last name connects back to the first. **Draws** decide who opens next. Each person gets drawn once in the main round.
 

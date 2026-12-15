@@ -9,12 +9,18 @@ function requireValid(condition) {
 const trimName = name => name.replace(/^\p{White_Space}+|\p{White_Space}+$/gu, "");
 
 function validate(names) {
-    const seats = new Set();
     for (const name of names) {
-        requireValid(name && name === trimName(name) && !/[\x00-\x1f\x7f]/.test(name));
-        seats.add(name.toLowerCase());
+        requireValid(typeof name === "string" && name && name === trimName(name) && !/[\x00-\x1f\x7f]/.test(name));
     }
-    requireValid(names.length >= 2 && seats.size === names.length);
+    requireValid(names.length >= 2);
+}
+
+// Seats are the identity; names are display text. People who share a name
+// (ignoring case) are told apart by their seat number everywhere on screen.
+export function seatLabels(names) {
+    const counts = new Map();
+    for (const name of names) counts.set(name.toLowerCase(), (counts.get(name.toLowerCase()) ?? 0) + 1);
+    return names.map((name, seat) => counts.get(name.toLowerCase()) > 1 ? `${name} (#${seat + 1})` : name);
 }
 
 function ruleFor(face, opened, count) {
