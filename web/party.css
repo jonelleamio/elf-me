@@ -95,6 +95,7 @@
 .party-art::after { right: 4%; bottom: 1%; }
 .party-wheel { display: block; width: min(100%, 56vh, 550px); }
 .party-rotor { transform-box: fill-box; transform-origin: center; }
+.party-pointer { transform-box: fill-box; transform-origin: 50% 0; }
 .party-art > .party-gift { width: min(64%, 280px); transform: rotate(-8deg); }
 .party-cube {
     --radius: clamp(52px, 8vw, 100px);

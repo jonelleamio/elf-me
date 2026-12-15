@@ -61,7 +61,7 @@ export function wheel(names, seats) {
         svg("circle", {r: 56, fill: "#112441", stroke: "#ffd272", "stroke-width": 6}),
         svg("circle", {r: 47, fill: "none", stroke: "#ffe394"}),
         hub,
-        svg("path", {d: "M-16 -205H16L0 -165Z", fill: "#ffcf65", stroke: "#fff4d7", "stroke-width": 4, "stroke-linejoin": "round"})
+        svg("path", {d: "M-16 -205H16L0 -165Z", class: "party-pointer", fill: "#ffcf65", stroke: "#fff4d7", "stroke-width": 4, "stroke-linejoin": "round"})
     );
     return dial;
 }
@@ -141,6 +141,26 @@ function chime(notes) {
     });
 }
 
+// A short wooden "tick" for each wheel segment that passes the pointer.
+function tick(pitch = 1) {
+    if (!audio || quiet()) return;
+    const start = audio.currentTime;
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+    oscillator.type = "triangle";
+    oscillator.frequency.setValueAtTime(1500 * pitch, start);
+    oscillator.frequency.exponentialRampToValueAtTime(420, start + 0.035);
+    gain.gain.setValueAtTime(0.07, start);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.045);
+    oscillator.connect(gain).connect(audio.destination);
+    oscillator.start(start);
+    oscillator.stop(start + 0.05);
+}
+
+// Segment boundaries sit half a segment either side of each label, so the
+// number of boundaries that have passed the pointer after turning `degrees` is:
+export const crossings = (degrees, count) => Math.floor(degrees / (360 / Math.max(count, 1)) + 0.5);
+
 async function animate(node, frames, duration, easing = "ease-out") {
     if (!node?.animate || quiet()) return;
     try {
@@ -156,9 +176,30 @@ export async function reveal(stage, before, after) {
         const seats = wheelSeats(before);
         const angle = landingAngle(seats.indexOf(after.current), seats.length);
         const rotor = stage.querySelector(".party-rotor");
+        const pointer = stage.querySelector(".party-pointer");
         const stop = `rotate(${angle}deg)`;
         rotor.style.transform = stop;
-        await animate(rotor, [{transform: "rotate(0deg)"}, {transform: stop}], 2200, "cubic-bezier(.15,.55,.16,1)");
+        if (!rotor?.animate) return;
+        const spin = rotor.animate([{transform: "rotate(0deg)"}, {transform: stop}], {duration: 2600, easing: "cubic-bezier(.12,.6,.12,1)"});
+        // Follow the eased rotation frame by frame: one tick (and pointer flick) per segment crossing.
+        let passed = 0;
+        const follow = () => {
+            const progress = spin.effect?.getComputedTiming?.().progress;
+            if (progress == null || spin.playState === "finished" || spin.playState === "idle") return;
+            const now = crossings(progress * angle, seats.length);
+            if (now > passed) {
+                passed = now;
+                tick(0.9 + (now % 3) * 0.08);
+                pointer?.animate?.([{transform: "rotate(-16deg)"}, {transform: "rotate(0)"}], {duration: 150, easing: "ease-out"});
+            }
+            requestAnimationFrame(follow);
+        };
+        if (spin.effect?.getComputedTiming) requestAnimationFrame(follow);
+        try {
+            await spin.finished;
+        } catch {
+            return;
+        }
     } else if (before.phase === "roll") {
         const [x, y] = diePose(after.face);
         const cube = stage.querySelector(".party-cube");

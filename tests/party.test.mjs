@@ -69,3 +69,19 @@ test("view transitions are used only when supported and motion is allowed", asyn
         delete globalThis.matchMedia;
     }
 });
+
+test("wheel ticks count each segment boundary that passes the pointer exactly once", async () => {
+    const {crossings, landingAngle} = await import("../web/js/party-motion.js");
+    assert.equal(crossings(0, 6), 0);
+    assert.equal(crossings(29.9, 6), 0);
+    assert.equal(crossings(30, 6), 1);
+    assert.equal(crossings(360, 6), 6);
+    for (let count = 1; count <= 24; count++) {
+        for (let position = 0; position < count; position++) {
+            // Landing in the middle of a segment: never on a boundary, and a whole
+            // number of segments, so the final tick count is exact.
+            const turned = landingAngle(position, count);
+            assert.equal(crossings(turned, count), Math.round(turned / (360 / count)));
+        }
+    }
+});
