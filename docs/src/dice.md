@@ -6,7 +6,7 @@ Gather **two or more people** in a circle with one wrapped gift per person in th
 
 ## Set the seats
 
-Open **Dice of Destiny**. Start with any person, then add the person on their right. Keep going to the right until everyone's listed. Use distinct nicknames so nobody has to guess who should act. Check the order before starting the game.
+Open **Dice of Destiny** and enter **one name per line**. Start with any person, then add the person on their right. Keep going to the right until everyone's listed. Use distinct nicknames so nobody has to guess who should act. To change seats, move the lines before you select **Start game**.
 
 **Seats** decide left and right. The last name connects back to the first. **Draws** decide who opens next. Each person gets drawn once in the main round.
 
@@ -37,8 +37,12 @@ After the final instruction, the gifts are yours to keep.
 
 ## Run the game at your pace
 
-Use **Calm mode** to skip motion. The instructions also work with the sound off. Check the history if someone missed an announcement.
+Use **Party mode** for a shared display. Turn **Sound** on for chimes, or use **Calm mode** to skip motion and sound. Check **History** if someone missed an announcement.
 
 **Undo** can back up a confirmation of a gift opening, pending exchange or roll instruction. A draw or roll locks in its result. If you already passed gifts, keep track of the physical swap yourself so you don't repeat it by accident.
 
-Reopen the game on the same device in the same workspace or browser profile to resume. The desktop app saves names and history in `workspace/.dice/game.json`. The browser demo uses local site storage (IndexedDB). Clearing site data removes the browser game. Reset the game to clear the names and history before handing the device to another group.
+## Resume or reset
+
+Reopen the game on the same device in the same workspace or browser profile to resume. The desktop app saves names and history in `workspace/.dice/game.json`. The browser demo uses local site storage (IndexedDB). Clearing site data removes the browser game.
+
+Use **Reset game** to clear the names and history before handing the device to another group. If the screen gets out of sync, see [Recover a game](troubleshooting.md#recover-a-game).
