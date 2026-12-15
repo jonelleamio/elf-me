@@ -1,0 +1,66 @@
+import assert from "node:assert/strict";
+import {test} from "node:test";
+import {play, project, sample} from "../web/js/dice.js";
+
+const start = (...names) => play(undefined, {type: "start", names});
+const step = (game, type, value = 0) => play(game, {type}, () => value);
+
+test("only distinct non-empty seats can start a game", () => {
+    for (const names of [[], ["A"], ["A", " a "], ["A", ""], ["A", "B\nC"]]) {
+        assert.throws(() => start(...names));
+    }
+    assert.deepEqual(start(" A ", "B").names, ["A", "B"]);
+});
+
+test("sampling discards the incomplete final bucket and fails closed", () => {
+    const words = [4294967295, 4294967292, 11];
+    assert.equal(sample(6, () => words.shift()), 5);
+    assert.deepEqual(words, []);
+    assert.throws(() => sample(0));
+    assert.throws(() => sample(6, () => { throw Error("offline"); }));
+});
+
+test("next exchange follows opening, undo never unlocks a random event", () => {
+    let game = start("A", "B", "C");
+    for (const type of ["draw","open","draw","open"]) game = step(game, type);
+    game = step(game, "roll", 4);
+    assert.throws(() => step(game, "undo"));
+    assert.equal(project(game).rule, "next");
+    game = step(step(game, "confirm"), "draw");
+    assert.throws(() => step(game, "undo"));
+    game = step(game, "open");
+    assert.equal(project(game).pending, 1);
+    assert.throws(() => step(game, "roll"));
+    game = step(step(game, "settle"), "undo");
+    assert.equal(project(game).phase, "settle");
+    game = step(step(game, "settle"), "roll", 4);
+    assert.equal(project(game).right, 0);
+    game = step(step(game, "confirm"), "undo");
+    assert.equal(project(game).face, 5);
+    assert.throws(() => step(game, "roll"));
+});
+
+test("complete games survive replay at every step and draw without replacement", () => {
+    for (let n = 2; n <= 24; n++) {
+        let game = start(...Array.from({length:n}, (_, i) => String(i)));
+        for (let i = 0; i < 6*n + 12; i++) {
+            const view = project(JSON.parse(JSON.stringify(game)));
+            if (view.phase === "finished") break;
+            if (view.phase === "confirm") {
+                if (view.face === 6 && view.order.length < 3) assert.equal(view.rule, "skip");
+                if (view.face === 5 && view.order.length === n) {
+                    assert.equal(view.rule, "neighbor");
+                    assert.equal(view.right, (view.current + 1) % n);
+                }
+            }
+            game = play(game, {type: view.phase});
+        }
+        const end = project(game);
+        assert.equal(end.phase, "finished");
+        assert.equal(new Set(end.order).size, n);
+        assert.equal(end.finalists[0], end.order[0]);
+        assert.equal(new Set(end.finalists).size, Math.min(3,n));
+        assert.equal(end.events.filter(e => e.type === "roll").length, n - 1 + Math.min(n,3));
+        assert.equal(step(game, "reset").revision, game.revision + 1);
+    }
+});
