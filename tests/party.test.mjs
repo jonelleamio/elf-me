@@ -85,3 +85,20 @@ test("wheel ticks count each segment boundary that passes the pointer exactly on
         }
     }
 });
+
+test("Calm mode and reduced motion skip the Santa intro and the end show entirely", async () => {
+    const {santaIntro, finaleShow, celebrate} = await import("../web/js/party-motion.js");
+    const untouchable = new Proxy({}, {get: (_, key) => key === "animate" ? () => ({}) : () => { throw new Error(`touched ${String(key)}`); }});
+    for (const [calm, reduced] of [["true", false], ["false", true]]) {
+        globalThis.document = {documentElement: {dataset: {calm}}};
+        globalThis.matchMedia = () => ({matches: reduced});
+        try {
+            await santaIntro(untouchable, "Santa");
+            await finaleShow(untouchable, "Merry");
+            celebrate(untouchable, {phase: "confirm", finalists: []}, {phase: "roll", finalists: [0]});
+        } finally {
+            delete globalThis.document;
+            delete globalThis.matchMedia;
+        }
+    }
+});

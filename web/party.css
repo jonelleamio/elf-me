@@ -180,3 +180,24 @@
 }
 .party-impact-spark { width: 12px; height: 12px; border-radius: 50%; background: #fff3c4; box-shadow: 0 0 10px #ffda8b; }
 .party-cube.party-landed > div { box-shadow: 0 0 0 3px #ffda8b, 0 0 34px #ffda8baa; transition: box-shadow .4s; }
+
+/* Santa's Last Chance introduction */
+.party-santa, .party-fireworks { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; border-radius: inherit; }
+.party-santa { background: radial-gradient(ellipse at 50% 110%, #3a1238ee, #0b1026f2 62%); display: grid; place-items: center; }
+.party-santa-moon {
+    position: absolute; right: 12%; top: 10%; width: 74px; height: 74px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fffbe8, #ffe7a6 60%, #f5c86e); box-shadow: 0 0 60px #ffe7a6aa;
+}
+.party-santa-star { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #fff8de; box-shadow: 0 0 8px #fff3c4; }
+.party-santa-sleigh { position: absolute; width: clamp(70px, 12vw, 130px); filter: drop-shadow(0 0 14px #ffda8b); }
+.party-santa-spark { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: #ffe9a8; box-shadow: 0 0 10px #ffda8b; }
+.party-santa-title {
+    position: relative; padding: 0 5%; text-align: center; color: #ffe39a;
+    font-size: clamp(2rem, 6vw, 4.6rem); font-weight: 800; line-height: 1.05;
+    text-shadow: 0 0 22px #ff6f8acc, 0 4px 0 #8c1c3c;
+}
+.party-santa-title span { display: inline-block; white-space: pre; }
+/* End-of-game fireworks */
+.party-firework { position: absolute; width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 12px currentColor; }
+.party-falling-gift { position: absolute; top: 0; width: 46px; height: 46px; }
+.party-wave { display: inline-block; white-space: pre; }

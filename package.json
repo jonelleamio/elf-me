@@ -2,6 +2,7 @@
   "name": "elf-me-web-tests",
   "private": true,
   "description": "Test tooling for the Elf-Me web UI. The app itself has no npm runtime dependencies.",
+  "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "e2e:install": "playwright install --with-deps chromium webkit",

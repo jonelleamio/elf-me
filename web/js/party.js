@@ -267,7 +267,7 @@ async function dispatch(command) {
             if (focus && (document.activeElement === document.body || panel.contains(document.activeElement))) {
                 next.querySelector(".party-action").focus();
             }
-            if (!["undo", "reset"].includes(command.type)) finished.then(() => celebrate(next, before, game, animated));
+            if (!["undo", "reset"].includes(command.type)) finished.then(() => celebrate(next, before, game, animated, {finale: t("Finale"), finished: t("Finished")}));
         }
     } catch {
         failed();
