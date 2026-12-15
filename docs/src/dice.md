@@ -46,3 +46,5 @@ Use **Party mode** for a shared display. Turn **Sound** on for chimes, or use **
 Reopen the game on the same device in the same workspace or browser profile to resume. The desktop app saves names and history in `workspace/.dice/game.json`. The browser demo uses local site storage (IndexedDB). Clearing site data removes the browser game.
 
 Use **Reset game** to clear the names and history before handing the device to another group. If the screen gets out of sync, see [Recover a game](troubleshooting.md#recover-a-game).
+
+The desktop game works offline from the first launch. For offline browser play, open the demo online first so the browser can cache the app. Offline reload needs a service worker, available on HTTPS or localhost, and enough free site storage.

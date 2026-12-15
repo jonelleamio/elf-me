@@ -261,6 +261,11 @@ node --test tests/*.test.mjs   # optional, needs Node
 
 Opening `web/` through any static file server gives a browser preview for UI work. It keeps photos in memory only, and some desktop features are unavailable.
 
+For the optional browser end-to-end check, serve `web/` locally with
+`python3 -m http.server 8734 --bind 127.0.0.1 --directory web`. In another terminal
+with Playwright, Chromium and WebKit already available, run
+`node tests/party.e2e.cjs`. The test uses fresh browser contexts and fictional names.
+
 ## License
 
 GPL-3.0. See [LICENSE](LICENSE).
