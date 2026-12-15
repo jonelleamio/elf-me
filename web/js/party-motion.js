@@ -286,6 +286,26 @@ export function finaleShow(stage, title) {
     return Promise.all(motions).then(() => show.remove());
 }
 
+export const SPIN_MS = 7200;
+export const PAST_EDGE = 0.25; // where the pointer rests, in segments past the edge
+
+// The wheel's script: a small wind-up, a fast whirl, a long slow crawl through the
+// last segments and a tease right at the edge before it tips over onto the result.
+// Each keyframe's easing shapes the move to the next one.
+export function spinFrames(angle, step) {
+    const at = (offset, rotation, easing) => ({offset, transform: `rotate(${rotation}deg)`, easing});
+    const edge = angle - PAST_EDGE * step; // boundary into the chosen segment
+    return [
+        at(0, 0, "ease-in-out"),
+        at(0.05, -14, "cubic-bezier(.4,0,.2,1)"),
+        at(0.42, angle - 2.6 * step, "cubic-bezier(.25,.6,.35,1)"),
+        at(0.76, edge - 0.32 * step, "cubic-bezier(.3,.3,.4,1)"),
+        at(0.9, edge - 0.04 * step, "ease-in-out"),
+        at(0.95, edge - 0.03 * step, "ease-in"),
+        at(1, angle),
+    ];
+}
+
 // A short wooden "tick" for each wheel segment that passes the pointer.
 function tick(pitch = 1) {
     sound(() => {
@@ -321,27 +341,35 @@ export async function reveal(stage, before, after) {
     if (before.phase === "draw") {
         const seats = wheelSeats(before);
         if (seats.length < 2) return; // the last person is simply called, no spin
-        const angle = landingAngle(seats.indexOf(after.current), seats.length);
+        const step = 360 / seats.length;
+        // Stop just past the chosen segment's leading edge, so the pointer creeps over
+        // the line at the very end.
+        const angle = landingAngle(seats.indexOf(after.current), seats.length) - (0.5 - PAST_EDGE) * step;
         const rotor = stage.querySelector(".party-rotor");
         const pointer = stage.querySelector(".party-pointer");
         const stop = `rotate(${angle}deg)`;
         rotor.style.transform = stop;
         if (!rotor?.animate) return;
-        const spin = rotor.animate([{transform: "rotate(0deg)"}, {transform: stop}], {duration: 2600, easing: "cubic-bezier(.12,.6,.12,1)"});
-        // Follow the eased rotation frame by frame: one tick (and pointer flick) per segment crossing.
-        let passed = 0;
+        const spin = rotor.animate(spinFrames(angle, step), {duration: SPIN_MS});
+        // Follow the real rotation frame by frame: one tick (and pointer flick) per segment crossing.
+        let turned = 0, heading = 0, passed = 0;
         const follow = () => {
-            const progress = spin.effect?.getComputedTiming?.().progress;
-            if (progress == null || spin.playState === "finished" || spin.playState === "idle") return;
-            const now = crossings(progress * angle, seats.length);
-            if (now > passed) {
-                passed = now;
-                tick(0.9 + (now % 3) * 0.08);
-                pointer?.animate?.([{transform: "rotate(-16deg)"}, {transform: "rotate(0)"}], {duration: 150, easing: "ease-out"});
+            if (spin.playState === "finished" || spin.playState === "idle") return;
+            const matrix = getComputedStyle(rotor).transform.match(/matrix\(([^,]+),\s*([^,]+)/);
+            if (matrix) {
+                const now = Math.atan2(+matrix[2], +matrix[1]) * 180 / Math.PI;
+                turned += ((now - heading + 540) % 360) - 180;
+                heading = now;
+                const crossed = crossings(turned, seats.length);
+                if (crossed > passed) {
+                    passed = crossed;
+                    tick(0.9 + (crossed % 3) * 0.08);
+                    pointer?.animate?.([{transform: "rotate(-16deg)"}, {transform: "rotate(0)"}], {duration: 150, easing: "ease-out"});
+                }
             }
             requestAnimationFrame(follow);
         };
-        if (spin.effect?.getComputedTiming) requestAnimationFrame(follow);
+        if (typeof getComputedStyle === "function") requestAnimationFrame(follow);
         try {
             await spin.finished;
         } catch {
