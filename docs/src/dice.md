@@ -23,7 +23,7 @@ Only people **already holding a gift** take part in an exchange or rotation. Ski
 | 1 · Left | All holders pass their gift one place left at the same time. |
 | 2 · Free exchange | The roller chooses another holder and swaps with them. |
 | 3 · Right | All holders pass their gift one place right at the same time. |
-| 4 · Previous player's choice | The person who took the previous turn picks the roller's swap partner. They may pick themselves. |
+| 4 · Previous player's choice | The person drawn just before the roller decides whether to swap their gift with the roller or refuse. |
 | 5 · Next player | Wait for the next person to open a gift, then swap with them **before they roll**. On the last main turn and throughout the finale, swap immediately with the person on the right instead. |
 | 6 · Sabotage | The roller picks two other holders to swap with each other. With fewer than three holders, nobody swaps. |
 
@@ -31,7 +31,7 @@ For example, Jo rolls a five and Sam is drawn next. Sam opens a gift, hands it t
 
 ## Santa's Last Chance
 
-The first opener rolls first. For a four on that roll, the last person to open a gift decides the swap. Then draw two different people from the rest of the group, one at a time, for one roll each. In a two-person game only the other player rolls after the first opener. Nobody opens another gift.
+The first opener rolls first. For a four in the finale, the previous player is the roller's predecessor in the original draw order: the last opener for the first opener, otherwise whoever opened just before the roller. Then draw two different people from the rest of the group, one at a time, for one roll each. In a two-person game only the other player rolls after the first opener. Nobody opens another gift.
 
 After the final instruction, the gifts are yours to keep.
 

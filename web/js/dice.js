@@ -24,6 +24,14 @@ function ruleFor(face, opened, count) {
     return faces[face];
 }
 
+// Face 4's decider: the person drawn just before the roller in the main round,
+// or the roller's cyclic predecessor in the original draw order during the finale.
+function predecessor(order, finalists, seat) {
+    const index = order.indexOf(seat);
+    if (!finalists.length) return index > 0 ? order[index - 1] : null;
+    return order.length > 1 ? order[(index + order.length - 1) % order.length] : null;
+}
+
 export function project(game = empty) {
     const {names, events, revision} = game;
     requireValid(Array.isArray(names) && Array.isArray(events));
@@ -84,9 +92,8 @@ export function project(game = empty) {
         }
     }
     const active = !["setup", "draw", "finished"].includes(phase);
-    const players = order.concat(finalists);
-    const current = active ? players.at(-1) : null;
-    const previous = active ? players.at(-2) ?? null : null;
+    const current = active ? (finalists.at(-1) ?? order.at(-1)) : null;
+    const previous = active ? predecessor(order, finalists, current) : null;
     const rule = ruleFor(face, order.length, count);
     const right = rule === "neighbor" ? (current + 1) % count : null;
     return {revision, names, events, phase, order, finalists, current, previous, pending, face, rule, right,

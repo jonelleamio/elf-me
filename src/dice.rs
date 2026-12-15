@@ -141,6 +141,18 @@ impl Round {
         }
     }
 
+    /// Face 4's decider: the person drawn just before the roller in the main round,
+    /// or the roller's cyclic predecessor in the original draw order during the finale.
+    fn predecessor(&self, seat: usize) -> Option<usize> {
+        let index = self.order.iter().position(|&drawn| drawn == seat)?;
+        if self.finalists.is_empty() {
+            index.checked_sub(1).map(|i| self.order[i])
+        } else {
+            let count = self.order.len();
+            (count > 1).then(|| self.order[(index + count - 1) % count])
+        }
+    }
+
     fn rule(&self) -> Option<Rule> {
         match self.turn.face? {
             1 => Some(Rule::Left),
@@ -223,14 +235,7 @@ impl Round {
 
     fn view(self, game: &Game) -> View {
         let current = self.current();
-        let previous = current.and_then(|_| {
-            self.order
-                .iter()
-                .chain(&self.finalists)
-                .rev()
-                .nth(1)
-                .copied()
-        });
+        let previous = current.and_then(|seat| self.predecessor(seat));
         let rule = self.rule();
         let right = current
             .filter(|_| rule == Some(Rule::Neighbor))
@@ -544,6 +549,41 @@ mod tests {
             assert_eq!(view.current, Some(1));
             assert_eq!(view.rule, Some(rule));
         }
+    }
+
+    #[test]
+    fn face_four_uses_the_previous_opener_then_the_cyclic_draw_order_in_the_finale() {
+        let mut game = party(4);
+        let draw = |game: &mut Game, seat: usize| {
+            let round = Round::replay(game).unwrap();
+            let used: Vec<usize> = if round.finalists.is_empty() {
+                round.order.clone()
+            } else {
+                round.finalists.clone()
+            };
+            let pool: Vec<usize> = (0..4).filter(|s| !used.contains(s)).collect();
+            let index = pool.iter().position(|&s| s == seat).unwrap() as u32;
+            game.play(Draw, || Ok(index)).unwrap();
+        };
+        let draws = [2, 0, 3, 1];
+        for (turn, &seat) in draws.iter().enumerate() {
+            draw(&mut game, seat);
+            game.execute(Open).unwrap();
+            if turn == 0 {
+                continue;
+            }
+            let view = game.play(Roll, || Ok(3)).unwrap();
+            assert_eq!(view.rule, Some(Rule::Previous));
+            assert_eq!(view.previous, Some(draws[turn - 1]));
+            game.execute(Confirm).unwrap();
+        }
+        assert_eq!(game.play(Roll, || Ok(3)).unwrap().previous, Some(1));
+        game.execute(Confirm).unwrap();
+        draw(&mut game, 1);
+        assert_eq!(game.play(Roll, || Ok(3)).unwrap().previous, Some(3));
+        game.execute(Confirm).unwrap();
+        draw(&mut game, 0);
+        assert_eq!(game.play(Roll, || Ok(3)).unwrap().previous, Some(2));
     }
 
     #[test]

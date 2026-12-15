@@ -4,6 +4,12 @@ import {play, project, sample} from "../web/js/dice.js";
 
 const start = (...names) => play(undefined, {type: "start", names});
 const step = (game, type, value = 0) => play(game, {type}, () => value);
+const drawSeat = (game, seat) => {
+    const view = project(game);
+    const used = new Set(view.finalists.length ? view.finalists : view.order);
+    const pool = game.names.map((_, i) => i).filter(i => !used.has(i));
+    return play(game, {type: "draw"}, () => pool.indexOf(seat));
+};
 
 test("only distinct non-empty seats can start a game", () => {
     for (const names of [[], ["A"], ["A", " a "], ["A", ""], ["A", "B\nC"]]) {
@@ -78,4 +84,32 @@ test("corrupt histories fail closed and first finale undo stays in the finale", 
     assert.equal(view.current, 0);
     assert.equal(view.previous, 1);
     assert.equal(view.phase, "confirm");
+});
+
+test("face 4 asks the previous opener, and the finale uses the cyclic original draw order", () => {
+    let game = start("A", "B", "C", "D");
+    const draws = [2, 0, 3, 1];
+    for (const [i, seat] of draws.entries()) {
+        game = drawSeat(game, seat);
+        game = step(game, "open");
+        if (i === 0) continue;
+        game = step(game, "roll", 3);
+        const view = project(game);
+        assert.equal(view.rule, "previous");
+        assert.equal(view.previous, draws[i - 1]);
+        game = step(game, "confirm");
+    }
+    // Finale: first finalist is the first opener (2), whose predecessor is the last opener (1).
+    game = step(game, "roll", 3);
+    assert.equal(project(game).previous, 1);
+    game = step(game, "confirm");
+    game = drawSeat(game, 1);
+    game = step(game, "roll", 3);
+    let view = project(game);
+    assert.equal(view.current, 1);
+    assert.equal(view.previous, 3, "predecessor of 1 in the draw order 2,0,3,1");
+    game = drawSeat(step(game, "confirm"), 0);
+    view = project(step(game, "roll", 3));
+    assert.equal(view.current, 0);
+    assert.equal(view.previous, 2);
 });
