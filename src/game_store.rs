@@ -4,18 +4,30 @@ use std::fs::{self, File};
 use std::io::{ErrorKind, Write};
 use std::path::Path;
 
+fn validate_file(path: &Path) -> Result<()> {
+    match path.symlink_metadata() {
+        Ok(metadata) => ensure!(metadata.is_file(), "Invalid game storage file"),
+        Err(error) if error.kind() == ErrorKind::NotFound => (),
+        Err(error) => return Err(error).context("Cannot inspect game storage"),
+    }
+    Ok(())
+}
+
 pub fn access(workspace: &Path, change: Option<(u64, Command)>) -> Result<View> {
     let dir = workspace.join(".dice");
     fs::create_dir_all(&dir).context("Cannot create game folder")?;
     ensure!(dir.symlink_metadata()?.is_dir(), "Invalid game folder");
+    let lock_path = dir.join("lock");
+    validate_file(&lock_path)?;
     let lock = File::options()
         .read(true)
         .write(true)
         .create(true)
         .truncate(false)
-        .open(dir.join("lock"))?;
+        .open(lock_path)?;
     lock.lock().context("Cannot lock game")?;
     let path = dir.join("game.json");
+    validate_file(&path)?;
     let mut game: Game = match fs::read(&path) {
         Ok(bytes) => serde_json::from_slice(&bytes).context("Invalid game file")?,
         Err(error) if error.kind() == ErrorKind::NotFound => Game::default(),
@@ -46,6 +58,22 @@ pub fn access(workspace: &Path, change: Option<(u64, Command)>) -> Result<View> 
 mod tests {
     use super::*;
     use std::thread;
+
+    #[cfg(unix)]
+    #[test]
+    fn refuses_redirected_game_files() {
+        let root = std::env::temp_dir().join(format!("dice-links-{}", std::process::id()));
+        let dir = root.join(".dice");
+        fs::create_dir_all(&dir).unwrap();
+        for filename in ["lock", "game.json"] {
+            let path = dir.join(filename);
+            std::os::unix::fs::symlink(root.join("absent"), &path).unwrap();
+            assert!(access(&root, None).is_err());
+            assert!(!root.join("absent").exists());
+            fs::remove_file(path).unwrap();
+        }
+        fs::remove_dir_all(root).unwrap();
+    }
 
     #[test]
     fn only_one_writer_advances_and_restart_replays_the_same_draw() {
