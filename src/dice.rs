@@ -634,6 +634,48 @@ mod tests {
         assert!(game.execute(Undo).is_err());
     }
 
+    /// Replays tests/fixtures/dice-parity.json, generated from the JS engine by
+    /// scripts/dice-parity.mjs, and requires identical projections, errors and
+    /// entropy consumption at every step.
+    #[test]
+    fn matches_the_javascript_engine_on_the_shared_parity_fixture() {
+        let fixture: serde_json::Value =
+            serde_json::from_str(include_str!("../tests/fixtures/dice-parity.json")).unwrap();
+        let scenarios = fixture["scenarios"].as_array().unwrap();
+        assert!(!scenarios.is_empty());
+        for scenario in scenarios {
+            let mut game = Game::default();
+            for step in scenario["steps"].as_array().unwrap() {
+                let command: Command = serde_json::from_value(step["command"].clone()).unwrap();
+                let mut words = step["words"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|w| w.as_u64().unwrap() as u32)
+                    .collect::<Vec<_>>()
+                    .into_iter();
+                let before = serde_json::to_value(&game).unwrap();
+                let result = game.play(command, || words.next().context("entropy exhausted"));
+                if step["error"] == true {
+                    assert!(result.is_err(), "{step}");
+                    assert_eq!(serde_json::to_value(&game).unwrap(), before);
+                    continue;
+                }
+                let mut view = serde_json::to_value(result.unwrap()).unwrap();
+                assert_eq!(words.next(), None, "unused entropy at {step}");
+                let object = view.as_object_mut().unwrap();
+                object.remove("names");
+                let events = object.remove("events").unwrap();
+                object.insert("events".into(), events.as_array().unwrap().len().into());
+                assert_eq!(view, step["view"]);
+            }
+            assert_eq!(
+                serde_json::to_value(game.view().unwrap()).unwrap(),
+                scenario["final"]
+            );
+        }
+    }
+
     #[test]
     fn entropy_rejects_the_incomplete_interval_and_propagates_errors() {
         let mut words = [u32::MAX, u32::MAX - 3, 5].into_iter();
