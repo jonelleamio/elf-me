@@ -272,16 +272,17 @@ npm run e2e               # serves web/ on 127.0.0.1 and plays a full game
 E2E_BROWSERS=chromium npm run e2e   # one engine only
 ```
 
-The party die and the elf who pushes the wheel use three.js, bundled locally into
+The party die and the elf who spins the wheel use three.js, bundled locally into
 `web/vendor/three.min.js` (MIT, licence alongside) so the app works offline and inside the
 Tauri CSP. To update it, change the pinned `three` version in `package.json`, then run
 `npm ci && npm run vendor:three`.
 
-The elf is `web/assets/party/elf.glb` (330 KB), built from two CC0 packs: the KayKit
-Adventurers hooded character by Kay Lousberg, and the push animation from the Quaternius
-Universal Animation Library, retargeted onto the KayKit rig. Sources and licences are in
-`web/assets/party/ELF-LICENSE.txt`. To rebuild it, clone both packs and run
-`npm run build:elf -- <KayKit Characters/gltf folder> <UAL glTF folder>`.
+The elf is `web/assets/party/elf.glb` (300 KB), the CC0 KayKit Adventurers hooded
+character by Kay Lousberg with its idle and cheer animations. The spin is posed in
+`web/js/elf3d.js`: the elf grips the rim low on the wheel's left and heaves it upward, its
+arm placed with inverse kinematics. The source and licence are in
+`web/assets/party/ELF-LICENSE.txt`. To rebuild it, clone the KayKit pack and run
+`npm run build:elf -- <KayKit Characters/gltf folder>`.
 
 The test uses fresh browser contexts and fictional names. Pass a URL
 (`node tests/party.e2e.cjs http://127.0.0.1:8734/`) to test an already running server.

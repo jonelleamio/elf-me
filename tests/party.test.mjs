@@ -103,8 +103,8 @@ test("Calm mode and reduced motion skip the Santa intro and the end show entirel
     }
 });
 
-test("the wheel coasts on physics: one smooth slowdown that ends inside the chosen segment", async () => {
-    const {wheelMotion, landingAngle, crossings} = await import("../web/js/party-motion.js");
+test("the elf heaves the wheel up to speed, then it coasts to a stop inside the chosen segment", async () => {
+    const {wheelMotion, landingAngle, crossings, PULL} = await import("../web/js/party-motion.js");
     for (let count = 2; count <= 24; count++) {
         for (let position = 0; position < count; position++) {
             for (const force of [0, 0.3, 0.7, 1]) {
@@ -116,11 +116,19 @@ test("the wheel coasts on physics: one smooth slowdown that ends inside the chos
                 const into = (((motion.total - landingAngle(position, count)) % step) + step) % step;
                 assert.ok(Math.min(into, step - into) <= 0.31 * step);
                 assert.ok(Math.abs(motion.angle(motion.duration) - motion.total) < 1e-6);
-                // Speed only ever drops: no stall and restart.
-                let speed = Infinity;
-                for (let t = 0; t <= motion.duration; t += motion.duration / 300) {
+                // The pull starts from rest and lets go at full speed after PULL degrees.
+                assert.equal(motion.angle(0), 0);
+                assert.equal(motion.speed(0), 0);
+                assert.ok(Math.abs(motion.angle(motion.pull) - PULL) < 1e-9);
+                assert.ok(Math.abs(motion.speed(motion.pull) - motion.w0) < 1e-9);
+                // Speed rises during the pull and only drops after it: no stall and restart.
+                const times = Array.from({length: 601}, (_, k) => motion.duration * k / 600);
+                let speed = 0;
+                for (const t of [...times, motion.pull].sort((a, b) => a - b)) {
                     const now = motion.speed(t);
-                    assert.ok(now <= speed + 1e-9 && now >= 0);
+                    assert.ok(now >= 0);
+                    if (t <= motion.pull) assert.ok(now >= speed - 1e-9);
+                    else assert.ok(now <= speed + 1e-9);
                     speed = now;
                 }
                 assert.ok(motion.duration >= 10 && motion.duration <= 21, `duration ${motion.duration}`);
@@ -132,7 +140,6 @@ test("the wheel coasts on physics: one smooth slowdown that ends inside the chos
     assert.ok(hard.total > soft.total + 720);
     assert.ok(hard.duration > soft.duration);
 });
-
 
 test("names on the lower half of the wheel are flipped so they read upright at rest", () => {
     assert.deepEqual([0, 1].map(i => upsideDown(i, 2)), [false, true]);

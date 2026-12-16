@@ -78,8 +78,8 @@ export function wheel(names, seats) {
     return dial;
 }
 
-// The 3D elf who pushes the wheel (web/js/elf3d.js) stands in this invisible
-// spot on the wheel's lower left, hands on the rim. Without WebGL the spot stays
+// The 3D elf who spins the wheel (web/js/elf3d.js) stands in this invisible
+// spot left of the wheel, clear of the rim. Without WebGL the spot stays
 // empty and the wheel works on its own.
 let elf3d;
 function elfSpot() {
@@ -95,12 +95,12 @@ function upgradeElf(dial) {
     });
 }
 
-function elf(action, value) {
-    elf3d?.then(module => module?.[action](value));
+function elf(action, ...values) {
+    elf3d?.then(module => module?.[action](...values));
 }
 
 // Power meter for the push: a bar that rises and falls until the player presses
-// Push!. The elf leans into the rim with it. stop() returns the force in [0, 1].
+// Push!. The elf crouches lower with it, gripping the rim. stop() returns the force in [0, 1].
 export function charge(stage) {
     if (quiet()) return null;
     const art = stage.querySelector(".party-art");
@@ -369,19 +369,29 @@ export function finaleShow(stage, title) {
     return Promise.all(motions).then(() => show.remove());
 }
 
-// Wheel physics. The push leaves the wheel turning at w0 degrees per second;
-// bearing friction (mu, constant) and air drag (DRAG, proportional to speed)
-// slow it down:   dw/dt = -mu - DRAG * w
+// Wheel physics. The elf grabs the rim and heaves it through PULL degrees with
+// an even push, so the wheel speeds up from rest to w0 degrees per second. Then
+// it lets go and bearing friction (mu, constant) and air drag (DRAG,
+// proportional to speed) slow it down:   dw/dt = -mu - DRAG * w
 // so it decelerates smoothly and monotonically: no stall, no restart. The
 // result is already drawn, so the motion is fitted to it: a stronger push
 // spins longer and for more laps, and w0 is tuned so the coast ends exactly
 // inside the chosen segment.
 export const DRAG = 0.25;
+export const PULL = 25;
 const coast = (w0, mu) => {
     const duration = Math.log(1 + DRAG * w0 / mu) / DRAG;
     const angle = t => ((w0 + mu / DRAG) * (1 - Math.exp(-DRAG * Math.min(t, duration))) - mu * Math.min(t, duration)) / DRAG;
     const speed = t => t >= duration ? 0 : (w0 + mu / DRAG) * Math.exp(-DRAG * t) - mu / DRAG;
     return {w0, mu, duration, angle, speed, total: angle(duration)};
+};
+
+const heave = (w0, mu) => {
+    const pull = 2 * PULL / w0;
+    const free = coast(w0, mu);
+    const angle = t => t <= pull ? PULL * (Math.max(0, t) / pull) ** 2 : PULL + free.angle(t - pull);
+    const speed = t => t <= pull ? w0 * Math.max(0, t) / pull : free.speed(t - pull);
+    return {w0, mu, pull, duration: pull + free.duration, angle, speed, total: PULL + free.total};
 };
 
 // `index`/`count`: the chosen segment; `force` in [0, 1] from the power meter.
@@ -394,15 +404,15 @@ export function wheelMotion(index, count, force) {
     // Where in the segment it stops varies with the push, never on a boundary.
     const inside = ((strength * 7919) % 1 - 0.5) * 0.6 * step;
     const base = (((-index * step + inside) % 360) + 360) % 360;
-    const laps = Math.max(2, Math.round((coast(nominal, mu).total - base) / 360));
+    const laps = Math.max(2, Math.round((heave(nominal, mu).total - base) / 360));
     const total = base + 360 * laps;
     let lo = 1, hi = 1e5;
     for (let i = 0; i < 100; i++) {
         const mid = (lo + hi) / 2;
-        if (coast(mid, mu).total < total) lo = mid;
+        if (heave(mid, mu).total < total) lo = mid;
         else hi = mid;
     }
-    return {...coast(lo, mu), total};
+    return {...heave(lo, mu), total};
 }
 
 // A short wooden "tick" for each wheel segment that passes the pointer.
@@ -447,12 +457,13 @@ export async function reveal(stage, before, after, labels = {}) {
         const stop = `rotate(${motion.total}deg)`;
         rotor.style.transform = stop;
         if (!rotor?.animate) return;
-        elf("push", force);
-        // Sample the physics densely; linear steps between samples read as one smooth curve.
-        const samples = 240;
-        const frames = Array.from({length: samples + 1}, (_, k) =>
-            ({transform: `rotate(${motion.angle(motion.duration * k / samples)}deg)`}));
+        // Sample the physics densely, the short heave as finely as the long coast;
+        // linear steps between samples read as one smooth curve.
+        const times = [...Array.from({length: 24}, (_, k) => motion.pull * k / 24),
+            ...Array.from({length: 241}, (_, k) => motion.pull + (motion.duration - motion.pull) * k / 240)];
+        const frames = times.map(t => ({offset: t / motion.duration, transform: `rotate(${motion.angle(t)}deg)`}));
         const spin = rotor.animate(frames, {duration: motion.duration * 1000, easing: "linear"});
+        elf("spin", motion, () => spin.playState === "idle" ? Infinity : (spin.currentTime ?? 0) / 1000);
         // Follow the real rotation frame by frame: one tick (and pointer flick) per segment crossing.
         let turned = 0, heading = 0, passed = 0;
         const follow = () => {
