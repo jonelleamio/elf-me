@@ -6,6 +6,7 @@
     <title>Elf-Me Studio</title>
     <link rel="icon" href="./assets/deco/logo.svg">
     <link rel="stylesheet" href="./styles.css">
+    <link rel="stylesheet" href="./party.css">
 </head>
 <body>
 <a class="skip" href="#main" data-i18n="skip"></a>
@@ -18,6 +19,7 @@
         <button type="button" role="tab" id="tab-sheet" aria-controls="panel-sheet" aria-selected="false" tabindex="-1">
             <span data-i18n="tabSheet"></span> <span class="count" id="sheetCount">0</span>
         </button>
+        <button type="button" role="tab" id="tab-party" aria-controls="panel-party" aria-selected="false" tabindex="-1" data-i18n="tabParty"></button>
     </div>
     <div class="actions">
         <button type="button" id="calmBtn" aria-pressed="false" data-i18n="calm"></button>
@@ -133,6 +135,7 @@
             <ul class="photo-list" id="archiveList"></ul>
         </details>
     </section>
+    <section class="party" id="panel-party" role="tabpanel" aria-labelledby="tab-party" hidden></section>
 </main>
 
 <dialog class="glass" id="helpDialog" aria-labelledby="helpTitle">

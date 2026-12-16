@@ -14,7 +14,7 @@ Elf-Me is a Rust desktop app ([Tauri](https://tauri.app)) with a small command l
 
 **[Try it in your browser](https://jonelleamio.github.io/elf-me/demo/)** · **[Read the guide](https://jonelleamio.github.io/elf-me/)**
 
-**Contents:** [Install](#install) · [Make an elf](#make-an-elf) · [Agent commands](#agent-commands-elf-me-and-elf-all) · [Image AI](#using-an-image-ai-optional) · [Seeds](#seeds-procedural-elves) · [Command line](#command-line) · [AI agents](#for-ai-agents) · [Your files](#your-files-and-privacy) · [Troubleshooting](#troubleshooting) · [Development](#development)
+**Contents:** [Install](#install) · [Make an elf](#make-an-elf) · [Dice of Destiny](#dice-of-destiny) · [Agent commands](#agent-commands-elf-me-and-elf-all) · [Image AI](#using-an-image-ai-optional) · [Seeds](#seeds-procedural-elves) · [Command line](#command-line) · [AI agents](#for-ai-agents) · [Your files](#your-files-and-privacy) · [Troubleshooting](#troubleshooting) · [Development](#development)
 
 ## Install
 
@@ -52,7 +52,18 @@ per picture).
 | `+` / `−` | Resize the head |
 | `[` / `]` | Tilt the head |
 
-`Tab` moves between controls, arrow keys switch between the *Studio* and *A4 sheet* tabs, and `Esc` closes dialogs.
+`Tab` moves between controls, arrow keys switch between *Studio*, *A4 sheet* and *Dice of Destiny*, and `Esc` closes dialogs.
+
+## Dice of Destiny
+
+Play a Christmas gift exchange with two or more people and one wrapped gift each.
+Open **Dice of Destiny** and enter names in seating order, moving to the right.
+The wheel draws who opens next. The first opener skips the die and gets the
+first roll in Santa's Last Chance. Pass the real gifts as directed on screen.
+
+See the [host guide](docs/src/dice.md) for all six faces, two-player rules,
+undo and how to resume a game. The browser demo saves the game in local site
+storage. Reset the game to clear names and history.
 
 ## Agent commands: `/elf-me` and `/elf-all`
 
@@ -212,6 +223,7 @@ The studio aims for WCAG 2.2 AA: contrast-checked glass themes (day and night), 
 | --- | --- |
 | Photos you add | `workspace/inbox/` |
 | Elves on the A4 sheet | `workspace/planche/` |
+| Dice of Destiny names and history | `workspace/.dice/game.json` |
 | Archived sheet elves | `workspace/planche-archive/` |
 | *Save PNG* | Your Downloads folder |
 
@@ -248,6 +260,36 @@ node --test tests/*.test.mjs   # optional, needs Node
 ```
 
 Opening `web/` through any static file server gives a browser preview for UI work. It keeps photos in memory only, and some desktop features are unavailable.
+
+The browser end-to-end check uses the Playwright version pinned in `package-lock.json`
+(npm is test tooling only; the app has no runtime npm dependencies). CI runs it in
+Chromium and WebKit:
+
+```bash
+npm ci                    # pinned Playwright
+npm run e2e:install       # the Chromium and WebKit builds for that version
+npm run e2e               # serves web/ on 127.0.0.1 and plays a full game
+E2E_BROWSERS=chromium npm run e2e   # one engine only
+```
+
+The party die and the elf who spins the wheel use three.js, bundled locally into
+`web/vendor/three.min.js` (MIT, licence alongside) so the app works offline and inside the
+Tauri CSP. To update it, change the pinned `three` version in `package.json`, then run
+`npm ci && npm run vendor:three`.
+
+The elf is `web/assets/party/elf.glb` (300 KB), the CC0 KayKit Adventurers hooded
+character by Kay Lousberg with its idle and cheer animations. The spin is posed in
+`web/js/elf3d.js`: the elf grips the rim high on the wheel's right and pulls it down, its
+arm placed with inverse kinematics. The source and licence are in
+`web/assets/party/ELF-LICENSE.txt`. To rebuild it, clone the KayKit pack and run
+`npm run build:elf -- <KayKit Characters/gltf folder>`.
+
+The test uses fresh browser contexts and fictional names. Pass a URL
+(`node tests/party.e2e.cjs http://127.0.0.1:8734/`) to test an already running server.
+
+`node --test tests/*.test.mjs` also replays `tests/fixtures/dice-parity.json`, which
+`cargo test` replays against the Rust engine. After changing game rules, regenerate it with
+`node scripts/dice-parity.mjs > tests/fixtures/dice-parity.json`.
 
 ## License
 

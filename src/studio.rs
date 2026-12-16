@@ -1,5 +1,7 @@
 //! The Tauri desktop window and the commands the UI can call.
 
+use crate::dice::{Command, View};
+use crate::game_store;
 use crate::workspace::{self, Status};
 use anyhow::Result;
 use arboard::{Clipboard, ImageData};
@@ -12,6 +14,16 @@ type CommandResult<T> = std::result::Result<T, String>;
 
 fn text<T>(result: Result<T>) -> CommandResult<T> {
     result.map_err(|err| format!("{err:#}"))
+}
+
+#[tauri::command(async)]
+fn get_game(ws: State<Workspace>) -> CommandResult<View> {
+    text(game_store::access(&ws.0, None))
+}
+
+#[tauri::command(async)]
+fn play_game(ws: State<Workspace>, revision: u64, command: Command) -> CommandResult<View> {
+    text(game_store::access(&ws.0, Some((revision, command))))
 }
 
 #[tauri::command]
@@ -93,6 +105,8 @@ pub fn run(ws: PathBuf) -> Result<()> {
     tauri::Builder::default()
         .manage(Workspace(ws))
         .invoke_handler(tauri::generate_handler![
+            get_game,
+            play_game,
             list_media,
             read_media,
             grab_clipboard,
@@ -123,7 +137,10 @@ mod tests {
     #[test]
     fn text_shows_the_whole_error_chain() {
         let err = anyhow!("disk full").context("Could not save");
-        assert_eq!(text::<()>(Err(err)), Err("Could not save: disk full".to_string()));
+        assert_eq!(
+            text::<()>(Err(err)),
+            Err("Could not save: disk full".to_string())
+        );
         assert_eq!(text(Ok(3)), Ok(3));
     }
 

@@ -1,3 +1,4 @@
+import {showParty, hideParty} from "./party.js";
 import * as backend from "./bridge.js";
 import {startEffects} from "./effects.js";
 import {drawElf, HEIGHT, loadManifest, SCALE, WIDTH} from "./elf.js";
@@ -467,8 +468,11 @@ async function fillSheet() {
 }
 
 /* ---------- events ---------- */
+const tabs = ["studio", "sheet", "party"];
+
 function selectTab(name, focus = false) {
-    for (const tab of ["studio", "sheet"]) {
+    if (!$("panel-party").hidden && name !== "party") hideParty();
+    for (const tab of tabs) {
         const on = tab === name;
         const button = $(`tab-${tab}`);
         button.setAttribute("aria-selected", String(on));
@@ -476,6 +480,8 @@ function selectTab(name, focus = false) {
         $(`panel-${tab}`).hidden = !on;
         if (on && focus) button.focus();
     }
+    $("demoNote").hidden = backend.isDesktop || name === "party";
+    if (name === "party") showParty();
 }
 
 function dropTarget(el, handle) {
@@ -561,13 +567,14 @@ async function copyText(text) {
 function bindEvents() {
     const on = (id, type, handler) => $(id).addEventListener(type, (e) => Promise.resolve(handler(e)).catch(fail));
 
-    on("tab-studio", "click", () => selectTab("studio"));
-    on("tab-sheet", "click", () => selectTab("sheet"));
+    for (const tab of tabs) on(`tab-${tab}`, "click", () => selectTab(tab));
     document.querySelector("[role=tablist]").addEventListener("keydown", (e) => {
         if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
         e.preventDefault();
-        const studio = e.key === "Home" || (e.key !== "End" && $("tab-sheet").getAttribute("aria-selected") === "true");
-        selectTab(studio ? "studio" : "sheet", true);
+        const index = tabs.findIndex(tab => !$("panel-" + tab).hidden);
+        const delta = e.key === "ArrowRight" ? 1 : -1;
+        const next = e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : (index + delta + tabs.length) % tabs.length;
+        selectTab(tabs[next], true);
     });
 
     on("themeBtn", "click", () => {
@@ -579,12 +586,14 @@ function bindEvents() {
         const calm = document.documentElement.dataset.calm !== "true";
         store.set("calm", String(calm));
         applyCalm(calm);
+        if (!$("panel-party").hidden) showParty();
     });
     on("langBtn", "click", () => {
         state.lang = state.lang === "en" ? "fr" : "en";
         store.set("lang", state.lang);
         $("promptLang").value = state.lang;
         applyLanguage();
+        if (!$("panel-party").hidden) showParty();
         render();
     });
     on("helpBtn", "click", () => $("helpDialog").showModal());
@@ -670,3 +679,7 @@ async function start() {
 }
 
 start().catch(fail);
+
+if (!backend.isDesktop && "serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./offline.js").catch(() => toast(t("offlineUnavailable")));
+}

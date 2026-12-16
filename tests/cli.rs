@@ -60,8 +60,15 @@ fn grab_file_prints_the_inbox_path() {
     assert!(output.status.success(), "{}", stderr(&output));
 
     let saved = PathBuf::from(stdout(&output));
-    assert_eq!(saved.parent(), Some(sandbox.workspace().join("inbox").as_path()));
-    assert!(saved.file_name().unwrap().to_string_lossy().starts_with("sam"));
+    assert_eq!(
+        saved.parent(),
+        Some(sandbox.workspace().join("inbox").as_path())
+    );
+    assert!(saved
+        .file_name()
+        .unwrap()
+        .to_string_lossy()
+        .starts_with("sam"));
     assert_eq!(image::open(&saved).unwrap().dimensions(), (10, 8));
 }
 
@@ -101,10 +108,13 @@ fn status_excludes_symlinked_photos() {
     let sandbox = Sandbox::new("status-symlink");
     fs::create_dir_all(sandbox.workspace().join("inbox")).unwrap();
     let outside = sandbox.photo(6, 4);
-    symlink(&outside, sandbox.workspace().join("inbox").join("photo.png")).unwrap();
+    symlink(
+        &outside,
+        sandbox.workspace().join("inbox").join("photo.png"),
+    )
+    .unwrap();
 
-    let json: serde_json::Value =
-        serde_json::from_str(&stdout(&sandbox.run(&["status"]))).unwrap();
+    let json: serde_json::Value = serde_json::from_str(&stdout(&sandbox.run(&["status"]))).unwrap();
     assert!(json["inbox"].as_array().unwrap().is_empty());
 }
 

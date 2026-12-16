@@ -1,0 +1,11 @@
+elf.glb, the 3D elf who spins the Dice of Destiny wheel, is built by
+scripts/build-elf.mjs from a public-domain (CC0 1.0) asset pack:
+
+- KayKit : Adventurers Character Pack 1.0, by Kay Lousberg (www.kaylousberg.com)
+  The hooded Rogue model and texture, and its Unarmed_Idle (renamed Idle) and
+  Cheer animations. Weapons and the other animations are removed.
+  https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0
+  License: Creative Commons Zero, CC0 1.0
+
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+Credit is not required by the licence; it is given here with thanks.

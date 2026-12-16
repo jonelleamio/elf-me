@@ -1,0 +1,242 @@
+.party {
+    max-width: 1180px;
+    margin: auto;
+    padding: 4px 16px 24px;
+    overflow-wrap: anywhere;
+}
+.party.expanded {
+    position: fixed;
+    inset: 0;
+    z-index: 15;
+    max-width: none;
+    overflow: auto;
+    background: var(--sky-base);
+    padding: 16px;
+}
+.party-tools { justify-content: flex-end; margin-bottom: 12px; }
+.party-tools button:first-child { margin-right: auto; }
+.party-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(18px, 4vw, 58px);
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    padding: clamp(22px, 4vw, 54px);
+    min-height: min(60vh, 570px);
+    background:
+        radial-gradient(ellipse at 23% 60%, #195268 0%, transparent 52%),
+        radial-gradient(ellipse at 100% 100%, #30224e, transparent 54%),
+        #0d2038;
+    color: #fff8e6;
+    border-radius: 30px;
+    box-shadow: 0 16px 42px -26px #0e133b;
+}
+.party-finale {
+    background: radial-gradient(ellipse at 23% 60%, #982e48, transparent 55%), #391533;
+}
+.party-stage::before {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    border: 1px solid #ffdc9366;
+    border-radius: 22px;
+    pointer-events: none;
+}
+.party-instruction { max-width: 38rem; }
+.party-stage h2 {
+    font: bold clamp(2.4rem, 5vw, 4.4rem)/1.04 Georgia, serif;
+    letter-spacing: -.035em;
+    margin: .25em 0;
+}
+.party-instruction p { margin: 14px 0 20px; font-size: clamp(1.1rem, 1.65vw, 1.55rem); }
+.party-instruction:has(textarea) p { font-size: 1rem; }
+.party-instruction .toolbar { gap: 18px; margin: 12px 0; }
+.party-instruction small { color: #e0e5f6; }
+.party-instruction textarea { font: inherit; margin: 4px 0; }
+.party-instruction .field { font-size: .96rem; }
+.party-kicker {
+    font-size: .85rem;
+    color: #ffda8b;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    font-weight: 750;
+}
+.party-rule { color: #ffda8b; font-size: clamp(1.4rem, 2.5vw, 2.2rem); }
+.party-action {
+    font-size: 1.16rem;
+    font-weight: 750;
+    min-height: 52px;
+    background: #ffda8b;
+    color: #192136;
+    border: 2px solid #ffeab7;
+    border-radius: 18px;
+    padding: 10px 24px;
+}
+.party-action:disabled { color: #343755; }
+.party-stage :focus-visible { outline-color: #fff; }
+.party-art {
+    pointer-events: none;
+    display: grid;
+    place-items: center;
+    perspective: 900px;
+    position: relative;
+    min-height: 310px;
+}
+.party-art::before, .party-art::after {
+    content: "✦";
+    position: absolute;
+    font-size: 36px;
+    color: #ffe599;
+    text-shadow: 9px -16px 0 #fff8;
+    transform: scaleX(.68);
+}
+.party-art::before { top: 2%; left: 3%; }
+.party-art::after { left: 4%; bottom: 1%; }
+.party-wheel { display: block; width: min(100%, 60vh, 590px); }
+.party-rotor { transform-box: fill-box; transform-origin: center; }
+.party-pointer { transform-box: fill-box; transform-origin: 50% 0; }
+.party-art > .party-gift { width: min(64%, 280px); transform: rotate(-8deg); }
+.party-cube {
+    --radius: clamp(52px, 8vw, 100px);
+    width: calc(2 * var(--radius));
+    height: calc(2 * var(--radius));
+    transform-style: preserve-3d;
+}
+.party-cube > div {
+    position: absolute;
+    inset: 0;
+    border: 2px solid #d6b879;
+    border-radius: 12%;
+    background: linear-gradient(145deg, #fff, #ffedc8);
+    box-shadow: inset 0 0 12px #985c2a42;
+    display: grid;
+    grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+    padding: 10%;
+    place-items: center;
+    backface-visibility: hidden;
+}
+.party-cube i {
+    width: 70%;
+    aspect-ratio: 1;
+    background: #a30f45;
+    box-shadow: inset 0 4px 4px #4e0a26aa;
+    border-radius: 50%;
+}
+.party-particle { position: absolute; top: 0; width: 7px; height: 13px; pointer-events: none; }
+.party-roster { margin-top: 16px; }
+.party-roster > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+.party-roster > div + div { margin-top: 12px; }
+.party-roster h3 { margin: 0; }
+.party-roster ol { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0; }
+.party-roster li { padding: 4px 10px; border-radius: 10px; background: var(--solid); }
+.party-roster li[aria-current] { background: var(--accent); color: var(--accent-text); font-weight: 750; }
+.party-roster li[aria-current]::before { content: "▶ "; }
+.expanded .party-stage { min-height: 76vh; }
+.expanded .party-wheel { width: min(100%, 66vh); }
+.expanded .party-instruction p { font-size: clamp(1.2rem, 2.3vw, 2rem); }
+@media (max-width: 720px) {
+    .party, .party.expanded { padding: 8px; }
+    .party-stage { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: 12px; }
+    .party-tools { justify-content: center; }
+    .party-tools button:first-child { margin: 0; }
+    .party-art { min-height: 150px; }
+    .party-art > .party-gift { width: 120px; }
+    .party-wheel, .expanded .party-wheel { width: min(100%, 28vh); }
+    .party-instruction { text-align: center; }
+    .party-instruction .toolbar { justify-content: center; }
+    .party-instruction .field { text-align: left; }
+}
+@media (forced-colors: active) {
+    .party-cube i { background: CanvasText; }
+}
+@media print {
+    .party { display: none !important; }
+}
+
+/* Native View Transitions between turns; browsers without them just swap. */
+.party-art { view-transition-name: party-art; }
+.party-instruction { view-transition-name: party-copy; }
+::view-transition-old(party-copy) { animation: 160ms ease-in both party-copy-out; }
+::view-transition-new(party-copy) { animation: 340ms cubic-bezier(.2, .8, .2, 1) 60ms both party-copy-in; }
+::view-transition-old(party-art) { animation: 200ms ease-in both party-art-out; }
+::view-transition-new(party-art) { animation: 380ms cubic-bezier(.2, .9, .3, 1.2) both party-art-in; }
+@keyframes party-copy-out { to { opacity: 0; transform: translateY(-14px); } }
+@keyframes party-copy-in { from { opacity: 0; transform: translateY(18px); } }
+@keyframes party-art-out { to { opacity: 0; transform: scale(.86); } }
+@keyframes party-art-in { from { opacity: 0; transform: scale(.82) rotate(-4deg); } }
+:root[data-calm="true"]::view-transition-group(*),
+:root[data-calm="true"]::view-transition-old(*),
+:root[data-calm="true"]::view-transition-new(*) { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
+}
+
+/* Dice landing impact */
+.party-impact, .party-impact-spark { position: absolute; left: 50%; top: 50%; pointer-events: none; }
+.party-impact {
+    width: 180px; height: 180px; margin: -90px 0 0 -90px; border-radius: 50%;
+    border: 6px solid #ffda8b; box-shadow: 0 0 24px #ffda8b, inset 0 0 24px #ffda8b;
+}
+.party-impact-spark { width: 12px; height: 12px; border-radius: 50%; background: #fff3c4; box-shadow: 0 0 10px #ffda8b; }
+.party-cube.party-landed > div { box-shadow: 0 0 0 3px #ffda8b, 0 0 34px #ffda8baa; transition: box-shadow .4s; }
+
+/* Santa's Last Chance introduction */
+.party-santa, .party-fireworks { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; border-radius: inherit; }
+.party-santa { background: radial-gradient(ellipse at 50% 110%, #3a1238ee, #0b1026f2 62%); display: grid; place-items: center; }
+.party-santa-moon {
+    position: absolute; right: 12%; top: 10%; width: 74px; height: 74px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fffbe8, #ffe7a6 60%, #f5c86e); box-shadow: 0 0 60px #ffe7a6aa;
+}
+.party-santa-star { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #fff8de; box-shadow: 0 0 8px #fff3c4; }
+.party-santa-sleigh { position: absolute; width: clamp(70px, 12vw, 130px); filter: drop-shadow(0 0 14px #ffda8b); }
+.party-santa-spark { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: #ffe9a8; box-shadow: 0 0 10px #ffda8b; }
+.party-santa-title {
+    position: relative; padding: 0 5%; text-align: center; color: #ffe39a;
+    font-size: clamp(2rem, 6vw, 4.6rem); font-weight: 800; line-height: 1.05;
+    text-shadow: 0 0 22px #ff6f8acc, 0 4px 0 #8c1c3c;
+}
+.party-santa-title span { display: inline-block; white-space: pre; }
+/* End-of-game fireworks */
+.party-firework { position: absolute; width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 12px currentColor; }
+.party-falling-gift { position: absolute; top: 0; width: 46px; height: 46px; }
+.party-wave { display: inline-block; white-space: pre; }
+
+/* Dice roll show: shout bubbles and the face burst */
+.party-shout {
+    position: absolute; left: 50%; top: 4%; z-index: 1; white-space: nowrap;
+    padding: .45em .9em; border-radius: 1.2em; background: #fff8e6; color: #3a1238;
+    font-weight: 850; font-size: clamp(1.05rem, 2.2vw, 1.6rem); box-shadow: 0 6px 0 #c9a45c, 0 12px 24px #0006;
+}
+.party-shout::after {
+    content: ""; position: absolute; left: 50%; bottom: -10px; margin-left: -8px;
+    border: 10px solid transparent; border-bottom: 0; border-top-color: #fff8e6;
+}
+.party-face-burst {
+    position: absolute; left: 50%; top: 12%; z-index: 1; pointer-events: none;
+    font-size: clamp(3rem, 9vw, 6.5rem); font-weight: 900; color: #ffe39a;
+    text-shadow: 0 0 22px #ff6f8acc, 0 5px 0 #8c1c3c, 0 0 2px #3a1238;
+}
+
+/* three.js die (the CSS cube stays as the fallback) */
+.party-art > .party-dice { align-self: stretch; justify-self: stretch; position: relative; display: grid; place-items: center; min-height: inherit; }
+.party-dice.is-3d > .party-cube, .party-dice.is-pending > .party-cube { visibility: hidden; }
+/* The die gets the stage's full height; dice3d.js keeps every pose in frame. */
+.party-art:has(> .party-dice) { align-self: stretch; }
+.party-die3d { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* The Stop button while the die tumbles */
+.party-action.party-stop { background: #ff6788; color: #2a0b1c; animation: party-stop-pulse .8s ease-in-out infinite alternate; }
+@keyframes party-stop-pulse { to { background: #ff8aa3; box-shadow: 0 0 0 6px #ff678855, 0 0 30px #ff6788aa; } }
+:root[data-calm="true"] .party-action.party-stop { animation: none; }
+@media (prefers-reduced-motion: reduce) { .party-action.party-stop { animation: none; } }
+.party-action.party-stop:disabled { animation: none; }
+
+/* The pushing 3D elf (positioned over the wheel's .party-elf-spot) and its power meter */
+.party-elf3d { position: absolute; pointer-events: none; }
+.party-power {
+    position: absolute; right: 3%; bottom: 8%; width: 18px; height: 42%; border-radius: 9px;
+    background: #0b1a30; border: 2px solid #ffda8b; overflow: hidden; display: flex; align-items: flex-end;
+}
+.party-power > i { display: block; width: 100%; height: 0; border-radius: 6px; }
+.party-power-locked { box-shadow: 0 0 16px #ffda8b; }

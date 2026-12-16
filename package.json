@@ -1,0 +1,20 @@
+{
+  "name": "elf-me-web-tests",
+  "private": true,
+  "description": "Test and vendoring tooling for the Elf-Me web UI. The app loads no npm packages at runtime; three.js is bundled into web/vendor/.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "e2e:install": "playwright install --with-deps chromium webkit",
+    "e2e": "node tests/party.e2e.cjs",
+    "vendor:three": "node scripts/vendor-three.mjs",
+    "build:elf": "node scripts/build-elf.mjs"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "esbuild": "0.25.12",
+    "playwright": "1.63.0",
+    "three": "0.187.0"
+  }
+}

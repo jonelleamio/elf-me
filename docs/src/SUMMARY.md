@@ -9,6 +9,7 @@
 - [Let the AI do it](agent-tutorial.md)
 - [Seeds: procedural elves](seeds.md)
 - [Print the A4 sheet](printing.md)
+- [Play Dice of Destiny](dice.md)
 - [Use an image AI](image-ai.md)
 
 # Reference

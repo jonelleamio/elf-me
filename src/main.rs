@@ -1,5 +1,7 @@
 //! `elf-me`: turn any photo into a printable Christmas elf cutout.
 
+mod dice;
+mod game_store;
 mod studio;
 mod workspace;
 

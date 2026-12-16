@@ -1,5 +1,6 @@
 // All backend access goes through here. Inside Tauri it calls Rust commands; opened in a
-// plain browser (UI development only) it keeps everything in memory.
+// plain browser (UI development only) it keeps media in memory and the game in IndexedDB.
+import {savedGame} from "./game-store.js";
 const invoke = window.__TAURI__?.core?.invoke;
 export const isDesktop = Boolean(invoke);
 
@@ -13,6 +14,8 @@ function remember(kind, label, dataUrl) {
 }
 
 const preview = {
+    get_game: () => savedGame(),
+    play_game: savedGame,
     list_media: async () => memory,
     read_media: async ({kind, name}) => memory[kind].find((i) => i.name === name).dataUrl,
     grab_clipboard: async () => {
@@ -57,3 +60,6 @@ export const moveSheetImage = (name, restore) => call("move_sheet_image", {name,
 export const exportPng = (label, dataUrl) => call("export_png", {label, dataUrl});
 export const copyImage = (dataUrl) => call("copy_image", {dataUrl});
 export const printPage = () => call("print_page");
+
+export const getGame = () => call("get_game");
+export const playGame = (revision, command) => call("play_game", {revision, command});

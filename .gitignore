@@ -13,3 +13,6 @@
 /.idea/
 /.vscode/
 /.rustrover/
+
+/workspace/.dice/
+/node_modules/
