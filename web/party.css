@@ -92,7 +92,7 @@
     transform: scaleX(.68);
 }
 .party-art::before { top: 2%; left: 3%; }
-.party-art::after { right: 4%; bottom: 1%; }
+.party-art::after { left: 4%; bottom: 1%; }
 .party-wheel { display: block; width: min(100%, 60vh, 590px); }
 .party-rotor { transform-box: fill-box; transform-origin: center; }
 .party-pointer { transform-box: fill-box; transform-origin: 50% 0; }
@@ -235,7 +235,7 @@
 /* The pushing 3D elf (positioned over the wheel's .party-elf-spot) and its power meter */
 .party-elf3d { position: absolute; pointer-events: none; }
 .party-power {
-    position: absolute; left: 3%; bottom: 8%; width: 18px; height: 42%; border-radius: 9px;
+    position: absolute; right: 3%; bottom: 8%; width: 18px; height: 42%; border-radius: 9px;
     background: #0b1a30; border: 2px solid #ffda8b; overflow: hidden; display: flex; align-items: flex-end;
 }
 .party-power > i { display: block; width: 100%; height: 0; border-radius: 6px; }

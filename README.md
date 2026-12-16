@@ -279,7 +279,7 @@ Tauri CSP. To update it, change the pinned `three` version in `package.json`, th
 
 The elf is `web/assets/party/elf.glb` (300 KB), the CC0 KayKit Adventurers hooded
 character by Kay Lousberg with its idle and cheer animations. The spin is posed in
-`web/js/elf3d.js`: the elf grips the rim low on the wheel's left and heaves it upward, its
+`web/js/elf3d.js`: the elf grips the rim high on the wheel's right and pulls it down, its
 arm placed with inverse kinematics. The source and licence are in
 `web/assets/party/ELF-LICENSE.txt`. To rebuild it, clone the KayKit pack and run
 `npm run build:elf -- <KayKit Characters/gltf folder>`.

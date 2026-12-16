@@ -33,7 +33,7 @@ export function gift() {
 }
 
 export function wheel(names, seats) {
-    const dial = svg("svg", {viewBox: "-370 -214 575 419", class: "party-wheel"});
+    const dial = svg("svg", {viewBox: "-205 -214 575 419", class: "party-wheel"});
     // An invisible full circle keeps the rotor's bounding box centred on the hub,
     // so it turns around the hub whatever the label lengths.
     const rotor = svg("g", {class: "party-rotor"});
@@ -79,11 +79,11 @@ export function wheel(names, seats) {
 }
 
 // The 3D elf who spins the wheel (web/js/elf3d.js) stands in this invisible
-// spot left of the wheel, clear of the rim. Without WebGL the spot stays
+// spot right of the wheel, clear of the rim. Without WebGL the spot stays
 // empty and the wheel works on its own.
 let elf3d;
 function elfSpot() {
-    return svg("rect", {class: "party-elf-spot", x: -370, y: -214, width: 270, height: 419, fill: "none"});
+    return svg("rect", {class: "party-elf-spot", x: 100, y: -214, width: 270, height: 419, fill: "none"});
 }
 
 function upgradeElf(dial) {
@@ -100,7 +100,7 @@ function elf(action, ...values) {
 }
 
 // Power meter for the push: a bar that rises and falls until the player presses
-// Push!. The elf crouches lower with it, gripping the rim. stop() returns the force in [0, 1].
+// Push!. The elf reaches higher with it, gripping the rim. stop() returns the force in [0, 1].
 export function charge(stage) {
     if (quiet()) return null;
     const art = stage.querySelector(".party-art");
@@ -369,7 +369,7 @@ export function finaleShow(stage, title) {
     return Promise.all(motions).then(() => show.remove());
 }
 
-// Wheel physics. The elf grabs the rim and heaves it through PULL degrees with
+// Wheel physics. The elf grabs the rim and pulls it through PULL degrees with
 // an even push, so the wheel speeds up from rest to w0 degrees per second. Then
 // it lets go and bearing friction (mu, constant) and air drag (DRAG,
 // proportional to speed) slow it down:   dw/dt = -mu - DRAG * w

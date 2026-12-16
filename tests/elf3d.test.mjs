@@ -24,12 +24,12 @@ test("the bundled elf is a small rigged model with idle and cheer clips and the 
     assert.ok(json.nodes.every(node => !/crossbow|knife|throwable/i.test(node.name ?? "")));
 });
 
-test("the elf grabs the rim low on the wheel's left and heaves it upward, the way a clockwise wheel turns", () => {
+test("the elf grips the rim high on the wheel's right and pulls it down, the way a clockwise wheel turns", () => {
     const [grabX, grabY] = rimPoint(GRAB);
     const [releaseX, releaseY] = rimPoint(GRAB + PULL);
     assert.ok(Math.abs(Math.hypot(grabX, grabY) - RIM) < 1e-9);
-    assert.ok(grabX < 0 && grabY > 0, "starts on the lower left");
-    assert.ok(releaseX < 0 && releaseY < grabY, "the hand rises as the wheel turns clockwise");
+    assert.ok(grabX > 0 && grabY < RIM / 2, "starts high on the right");
+    assert.ok(releaseX > 0 && releaseY > grabY, "the hand falls as the wheel turns clockwise");
     assert.deepEqual(rimPoint(90).map(v => Math.round(v) + 0), [RIM, 0]);
     assert.deepEqual(rimPoint(180).map(v => Math.round(v) + 0), [0, RIM]);
 });

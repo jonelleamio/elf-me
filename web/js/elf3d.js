@@ -2,10 +2,10 @@
 //
 // web/assets/party/elf.glb is the CC0 KayKit hooded Rogue with its Idle and
 // Cheer clips (scripts/build-elf.mjs). The spin is posed on top of Idle, the way
-// a game-show host spins a wheel: the elf crouches and grips the rim low on the
-// wheel's left with its near hand, then heaves it upward (the wheel turns
-// clockwise, so its left side rises), the hand following the rim until it lets
-// go. The arm and legs are placed with two-bone inverse kinematics.
+// a person spins a wheel: standing right of the wheel, the elf reaches up and
+// grips the rim with its near hand, then pulls it down (the wheel turns
+// clockwise, so its right side falls), the hand following the rim until it
+// lets go. The arm and legs are placed with two-bone inverse kinematics.
 //
 // One renderer and one elf are shared by every wheel the party draws; mounting
 // moves the canvas to the newest wheel. The canvas follows an invisible
@@ -19,12 +19,12 @@ import {PULL} from "./party-motion.js";
 const MODEL = new URL("../assets/party/elf.glb", import.meta.url).href;
 
 // The camera frames the spot from straight ahead; the elf stands at the world
-// origin facing the viewer, turned a little towards the wheel (+x).
-export const VIEW = {fov: 24, position: [0.21, 2.0, 9.86], target: [0.21, 2.0, 0], heading: 0.35};
+// origin facing the viewer, turned a little towards the wheel (-x).
+export const VIEW = {fov: 24, position: [-0.21, 2.0, 9.86], target: [-0.21, 2.0, 0], heading: -0.35};
 
 // Where the hand grips the rim, in degrees clockwise from the top of the wheel,
 // and the rim radius in the wheel's SVG units.
-export const GRAB = 238;
+export const GRAB = 95;
 export const RIM = 190;
 
 // A point on the rim of the wheel (centred on the SVG origin) at `degrees`
@@ -224,29 +224,30 @@ const approach = (value, goal, rate, seconds) => value + (goal - value) * (1 - M
 const ease = t => t * t * (3 - 2 * t);
 
 // The pose on top of the Idle clip: grip blends the hand from the clip to the
-// rim, crouch lowers the hips with the feet planted and rise lifts the elf onto
-// its toes as it heaves.
+// rim, rise lifts the elf onto its toes as it reaches up, and crouch lowers the
+// hips with the feet planted as it pulls down.
 function pose(seconds) {
     const spin = world.spin;
     if (!spin) return;
     const now = performance.now() / 1000;
     let hold = GRAB, radius = RIM, crouch = 0, rise = 0, grip = 1, swing = 0;
     if (spin.stage === "windup") {
-        crouch = 0.75 + 0.25 * spin.value;
+        rise = approach(spin.rise, 0.5 + 0.5 * spin.value, 10, seconds);
         grip = Math.min(1, (now - spin.since) / 0.35);
+        spin.rise = rise;
     } else {
         const turned = spin.clock();
         if (turned < spin.motion.pull) {
-            const progress = spin.motion.angle(turned) / PULL;
+            const progress = ease(spin.motion.angle(turned) / PULL);
             hold = GRAB + PULL * progress;
-            crouch = spin.from * (1 - ease(progress));
-            rise = ease(progress);
+            rise = spin.from * (1 - progress);
+            crouch = 0.8 * progress;
         } else {
             const after = Math.max(0, turned - spin.motion.pull);
             swing = 1 - Math.exp(-after / 0.15);
             hold = GRAB + PULL + 30 * swing;
             radius = RIM + 25 * swing;
-            rise = Math.max(0, 1 - after / 0.6);
+            crouch = (0.8 + 0.2 * swing) * (1 - ease(Math.min(1, after / 0.7)));
             grip = Math.max(0, 1 - after / 0.7);
             if (after > 0.7) {
                 world.spin = null;
@@ -254,8 +255,7 @@ function pose(seconds) {
             }
         }
     }
-    spin.crouch = spin.stage === "windup" ? approach(spin.crouch, crouch, 10, seconds) : crouch;
-    applyPose(rimPoint(hold, radius), 0.3 * swing, spin.crouch, rise, grip);
+    applyPose(rimPoint(hold, radius), 0.3 * swing, crouch, rise, grip);
 }
 
 function applyPose(hand, ahead, crouch, rise, grip) {
@@ -263,17 +263,17 @@ function applyPose(hand, ahead, crouch, rise, grip) {
     world.posed = world.posable.map(bone => [bone, bone.position.clone(), bone.quaternion.clone()]);
     elf.updateMatrixWorld(true);
     const forward = new Vector3(Math.sin(VIEW.heading), 0, Math.cos(VIEW.heading));
-    const left = new Vector3(Math.cos(VIEW.heading), 0, -Math.sin(VIEW.heading));
+    const side = new Vector3(Math.cos(VIEW.heading), 0, -Math.sin(VIEW.heading));
     const feet = Object.values(bones.legs).map(leg => worldPosition(leg.end));
     bones.hips.position.y -= 0.3 * crouch - 0.07 * rise;
     bones.hips.updateMatrixWorld(true);
-    rotate(bones.spine, new Quaternion().setFromAxisAngle(left, 0.18 * crouch));
+    rotate(bones.spine, new Quaternion().setFromAxisAngle(side, 0.18 * crouch));
     Object.values(bones.legs).forEach((leg, index) => {
         const foot = feet[index].add(new Vector3(0, 0.08 * rise, 0));
         reach(leg, foot, worldPosition(leg.middle).add(forward.clone().multiplyScalar(2)));
     });
     if (grip <= 0) return;
-    const arm = bones.arms.left;
+    const arm = bones.arms.right;
     const shoulder = worldPosition(arm.top);
     const held = svgToWorld(hand, shoulder.z + ahead);
     const target = worldPosition(arm.end).lerp(held, grip);
@@ -281,25 +281,25 @@ function applyPose(hand, ahead, crouch, rise, grip) {
     reach(arm, target, pole, 1.6);
 }
 
-// While the power meter runs: the elf crouches and grips the rim low on the
-// wheel's left, lower the higher the meter. value is in [0, 1].
+// While the power meter runs: the elf reaches up and grips the rim high on the
+// wheel's right, stretching higher the higher the meter. value is in [0, 1].
 export function windup(value) {
     if (!ready()) return;
     if (world.spin?.stage !== "windup") {
         world.actions.cheer.stop();
         world.actions.idle.play();
-        world.spin = {stage: "windup", since: performance.now() / 1000, crouch: 0, value};
+        world.spin = {stage: "windup", since: performance.now() / 1000, rise: 0, value};
     }
     world.spin.value = value;
 }
 
-// The heave: `motion` is the wheel's motion (party-motion.js wheelMotion) and
+// The pull: `motion` is the wheel's motion (party-motion.js wheelMotion) and
 // `clock` the seconds the rotor has turned for, so the hand stays on the rim
-// while it accelerates. The elf rises with it, lets go at full speed and
+// while it accelerates. The elf bends into the pull, lets go at full speed and
 // relaxes back to idle while the wheel coasts.
 export function spin(motion, clock) {
     if (!ready()) return;
-    world.spin = {stage: "heave", motion, clock, from: world.spin?.crouch ?? 0, crouch: world.spin?.crouch ?? 0};
+    world.spin = {stage: "pull", motion, clock, from: world.spin?.rise ?? 0};
 }
 
 // The wheel has stopped: the elf celebrates once, then goes back to idle.
