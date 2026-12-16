@@ -1,7 +1,7 @@
 import {getGame, playGame} from "./bridge.js";
 import {seatLabels} from "./dice.js";
 import {translator} from "./i18n.js";
-import {celebrate, die, enableSound, gift, quiet, reveal, transition, tumble, wheel, wheelSeats} from "./party-motion.js";
+import {celebrate, charge, die, enableSound, gift, quiet, reveal, transition, tumble, wheel, wheelSeats} from "./party-motion.js";
 
 const panel = document.getElementById("panel-party");
 const t = (key, vars) => translator(document.documentElement.lang)("party" + key, vars);
@@ -204,7 +204,22 @@ function turn(art, copy) {
     }
     const hint = node("p", "", instruction);
     let tumbling = false;
+    let meter = null;
     const go = button(action, () => {
+        if (phase === "draw") {
+            // With motion on, the first press starts the power meter; Push! locks
+            // the strength (animation only) and then draws, like any other draw.
+            const stage = go.closest(".party-stage");
+            if (meter) {
+                stage.dataset.force = String(meter.stop());
+                return dispatch({type: "draw"});
+            }
+            if (!stage?.querySelector(".party-rotor") || !(meter = charge(stage))) return dispatch({type: "draw"});
+            go.textContent = t("Push");
+            go.classList.add("party-stop");
+            hint.textContent = t("PushHint");
+            return;
+        }
         if (phase !== "roll" || tumbling) return dispatch({type: phase});
         // First press sets the die tumbling; the second press stops it and only
         // then rolls (with secure randomness, so timing can't pick the result).

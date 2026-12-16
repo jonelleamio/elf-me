@@ -126,6 +126,11 @@ async function scenario(browser, engine, url) {
         }
         record(performance.now());
     });
+    // With motion on, the first press only starts the power meter.
+    const charging = await state();
+    await action.click();
+    await page.locator(".party-power").waitFor();
+    assert.deepEqual(await state(), charging);
     const spin = advance();
     await page.waitForFunction(() => document.querySelector(".party-rotor")?.getAnimations().length);
     const committed = await state();
@@ -137,6 +142,8 @@ async function scenario(browser, engine, url) {
         return Math.round(1000 * (times.length - 1) / (times.at(-1) - times[0]));
     });
     await advance();
+    await action.click();
+    await page.locator(".party-power").waitFor();
     const interrupted = advance();
     await page.waitForFunction(() => document.querySelector(".party-rotor")?.getAnimations().length);
     await page.locator("#calmBtn").click();
@@ -162,7 +169,8 @@ async function scenario(browser, engine, url) {
     assert.equal(await page.locator(".party-rotor").count(), 0);
     assert.equal((await advance()).phase, "open");
     for (let i = 0; i < 6 && !(next = await state()).finalists.length; i++) {
-        if (next.phase === "roll") await action.click(); // with motion on, the first press only tumbles
+        // With motion on, the first press only tumbles the die or charges the push.
+        if (next.phase === "roll" || (next.phase === "draw" && await page.locator(".party-rotor").count())) await action.click();
         await advance();
     }
     await page.locator(".party-finale").waitFor();

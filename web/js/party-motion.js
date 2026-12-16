@@ -27,7 +27,7 @@ export function gift() {
 }
 
 export function wheel(names, seats) {
-    const dial = svg("svg", {viewBox: "-205 -214 410 419", class: "party-wheel"});
+    const dial = svg("svg", {viewBox: "-330 -214 535 419", class: "party-wheel"});
     // An invisible full circle keeps the rotor's bounding box centred on the hub,
     // so it turns around the hub whatever the label lengths.
     const rotor = svg("g", {class: "party-rotor"});
@@ -66,7 +66,81 @@ export function wheel(names, seats) {
         hub,
         svg("path", {d: "M-16 -205H16L0 -165Z", class: "party-pointer", fill: "#ffcf65", stroke: "#fff4d7", "stroke-width": 4, "stroke-linejoin": "round"})
     );
+    dial.prepend(elf());
     return dial;
+}
+
+// The elf who pushes the wheel: an original little helper on the wheel's lower
+// left, hands on the rim. It leans back while the power charges and shoves on Push.
+function elf() {
+    const group = svg("g", {class: "party-elf"});
+    const parts = [
+        ["path", {d: "M-300 186 L-282 150 L-262 150 L-250 186 Z", fill: "#0b6b4f"}], // legs
+        ["path", {d: "M-306 190 Q-300 180 -288 186 L-288 192 Z M-256 186 Q-244 180 -236 190 L-254 192 Z", fill: "#7a2e1d"}], // curly shoes
+        ["path", {d: "M-300 156 Q-302 92 -268 86 Q-236 92 -238 156 Z", fill: "#11845f"}], // tunic
+        ["rect", {x: -301, y: 128, width: 64, height: 9, rx: 3, fill: "#9a2341"}], // belt
+        ["rect", {x: -275, y: 127, width: 12, height: 11, rx: 2, fill: "#ffd272"}], // buckle
+        ["path", {d: "M-250 100 Q-210 104 -152 128", stroke: "#11845f", "stroke-width": 12, "stroke-linecap": "round", fill: "none"}], // arm
+        ["path", {d: "M-262 112 Q-214 124 -160 146", stroke: "#0e7352", "stroke-width": 12, "stroke-linecap": "round", fill: "none"}], // arm
+        ["circle", {cx: -150, cy: 128, r: 8, fill: "#f1c3a0"}], // hands on the rim
+        ["circle", {cx: -158, cy: 147, r: 8, fill: "#f1c3a0"}],
+        ["path", {d: "M-296 64 L-312 50 L-292 58 Z M-240 64 L-224 50 L-244 58 Z", fill: "#f1c3a0"}], // pointy ears
+        ["circle", {cx: -268, cy: 64, r: 26, fill: "#f6d2b3"}], // face
+        ["circle", {cx: -277, cy: 61, r: 3.2, fill: "#2a1a1a"}],
+        ["circle", {cx: -259, cy: 61, r: 3.2, fill: "#2a1a1a"}],
+        ["path", {d: "M-276 74 Q-268 81 -260 74", stroke: "#9a2341", "stroke-width": 3, fill: "none", "stroke-linecap": "round"}],
+        ["circle", {cx: -283, cy: 71, r: 4, fill: "#f2a0a8", opacity: 0.7}],
+        ["circle", {cx: -253, cy: 71, r: 4, fill: "#f2a0a8", opacity: 0.7}],
+        ["path", {d: "M-296 50 Q-268 30 -240 50 L-252 24 Q-262 -6 -300 -10 Q-276 8 -286 26 Z", fill: "#11845f"}], // hat
+        ["path", {d: "M-298 50 Q-268 36 -238 50", stroke: "#fff6e0", "stroke-width": 8, "stroke-linecap": "round", fill: "none"}],
+        ["circle", {cx: -301, cy: -10, r: 7, fill: "#fff6e0"}], // pompom
+    ];
+    for (const [tag, attributes] of parts) group.append(svg(tag, attributes));
+    return group;
+}
+
+function shove(figure, force) {
+    if (!figure?.animate || quiet()) return;
+    figure.animate([
+        {transform: `translateX(${-6 - 10 * force}px) rotate(${-6 - 8 * force}deg)`},
+        {transform: `translateX(${10 + 22 * force}px) rotate(${6 + 8 * force}deg)`, offset: 0.25, easing: "cubic-bezier(.2,.9,.3,1)"},
+        {transform: `translateX(${6 + 14 * force}px) rotate(${3 + 4 * force}deg)`, offset: 0.5},
+        {transform: "none"},
+    ], {duration: 1100, easing: "ease-out"});
+}
+
+// Power meter for the push: a bar that rises and falls until the player presses
+// Push!. The elf leans back with it. stop() returns the force in [0, 1].
+export function charge(stage) {
+    if (quiet()) return null;
+    const art = stage.querySelector(".party-art");
+    const figure = stage.querySelector(".party-elf");
+    if (!art || typeof document === "undefined") return null;
+    const meter = document.createElement("div");
+    meter.className = "party-power";
+    meter.setAttribute("aria-hidden", "true");
+    const fill = document.createElement("i");
+    meter.append(fill);
+    art.append(meter);
+    const start = performance.now();
+    let value = 0, running = true;
+    const step = now => {
+        if (!running || quiet()) return;
+        value = (1 - Math.cos(2 * Math.PI * (now - start) / 1600)) / 2;
+        fill.style.height = `${Math.round(value * 100)}%`;
+        fill.style.background = `hsl(${120 - 120 * value} 85% 55%)`;
+        if (figure) figure.style.transform = `translateX(${-12 * value}px) rotate(${-10 * value}deg)`;
+        requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+    return {
+        stop() {
+            running = false;
+            if (figure) figure.style.transform = "";
+            meter.classList.add("party-power-locked");
+            return value;
+        },
+    };
 }
 
 export function die(face) {
@@ -385,6 +459,7 @@ export async function reveal(stage, before, after, labels = {}) {
         const stop = `rotate(${motion.total}deg)`;
         rotor.style.transform = stop;
         if (!rotor?.animate) return;
+        shove(stage.querySelector(".party-elf"), force);
         // Sample the physics densely; linear steps between samples read as one smooth curve.
         const samples = 240;
         const frames = Array.from({length: samples + 1}, (_, k) =>
