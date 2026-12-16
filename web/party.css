@@ -93,7 +93,7 @@
 }
 .party-art::before { top: 2%; left: 3%; }
 .party-art::after { right: 4%; bottom: 1%; }
-.party-wheel { display: block; width: min(100%, 56vh, 550px); }
+.party-wheel { display: block; width: min(100%, 60vh, 590px); }
 .party-rotor { transform-box: fill-box; transform-origin: center; }
 .party-pointer { transform-box: fill-box; transform-origin: 50% 0; }
 .party-art > .party-gift { width: min(64%, 280px); transform: rotate(-8deg); }
@@ -133,7 +133,7 @@
 .party-roster li[aria-current] { background: var(--accent); color: var(--accent-text); font-weight: 750; }
 .party-roster li[aria-current]::before { content: "▶ "; }
 .expanded .party-stage { min-height: 76vh; }
-.expanded .party-wheel { width: min(100%, 62vh); }
+.expanded .party-wheel { width: min(100%, 66vh); }
 .expanded .party-instruction p { font-size: clamp(1.2rem, 2.3vw, 2rem); }
 @media (max-width: 720px) {
     .party, .party.expanded { padding: 8px; }
@@ -142,7 +142,7 @@
     .party-tools button:first-child { margin: 0; }
     .party-art { min-height: 150px; }
     .party-art > .party-gift { width: 120px; }
-    .party-wheel, .expanded .party-wheel { width: min(100%, 26vh); }
+    .party-wheel, .expanded .party-wheel { width: min(100%, 28vh); }
     .party-instruction { text-align: center; }
     .party-instruction .toolbar { justify-content: center; }
     .party-instruction .field { text-align: left; }

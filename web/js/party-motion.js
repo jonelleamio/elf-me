@@ -33,7 +33,7 @@ export function gift() {
 }
 
 export function wheel(names, seats) {
-    const dial = svg("svg", {viewBox: "-330 -214 535 419", class: "party-wheel"});
+    const dial = svg("svg", {viewBox: "-370 -214 575 419", class: "party-wheel"});
     // An invisible full circle keeps the rotor's bounding box centred on the hub,
     // so it turns around the hub whatever the label lengths.
     const rotor = svg("g", {class: "party-rotor"});
@@ -83,7 +83,7 @@ export function wheel(names, seats) {
 // empty and the wheel works on its own.
 let elf3d;
 function elfSpot() {
-    return svg("rect", {class: "party-elf-spot", x: -330, y: -24, width: 240, height: 229, fill: "none"});
+    return svg("rect", {class: "party-elf-spot", x: -370, y: -214, width: 270, height: 419, fill: "none"});
 }
 
 function upgradeElf(dial) {

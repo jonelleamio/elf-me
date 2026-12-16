@@ -14,9 +14,9 @@ import {
 
 const MODEL = new URL("../assets/party/elf.glb", import.meta.url).href;
 
-// The camera looks at the elf from slightly in front, so it pushes towards the
-// right edge of its spot (the wheel's rim) and the face stays visible.
-export const VIEW = {fov: 30, position: [0.7, 1.45, 5.7], target: [-0.05, 1.0, 0], heading: Math.PI / 2 - 0.55};
+// The camera frames the whole spot from straight ahead, so the elf stands clear
+// of the rim with room to crouch, stretch and cheer, and the face stays visible.
+export const VIEW = {fov: 24, position: [0.21, 2.0, 9.86], target: [0.21, 2.0, 0], heading: Math.PI / 2 - 0.55};
 
 // How the push follows the force the player locked on the meter, in [0, 1]:
 // a harder push is faster and lasts a little longer.
