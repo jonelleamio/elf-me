@@ -93,3 +93,56 @@ for (const [theme, selector] of [["light", ":root"], ["dark", ':root[data-theme=
         assert.ok(ratio(hex(t["success-text"]), hex(t.success)) >= 4.5, "success button");
     });
 }
+
+test("a customized elf gets a seed that reproduces it", async () => {
+    const {seedOf} = await import("../web/js/look.js");
+    const look = generateLook(manifest, "frost-pine-0421");
+    assert.equal(seedOf(manifest, "frost-pine-0421", look), "frost-pine-0421");
+
+    const custom = {...look, hat: "crown", trim: "holly", primary: manifest.colors.primary.at(-1).id, hatY: -70, hatRot: 30};
+    const seed = seedOf(manifest, "frost-pine-0421", custom);
+    assert.match(seed, /^\d+$/);
+    assert.deepEqual(generateLook(manifest, seed), custom);
+    assert.deepEqual(generateLook(manifest, ` ${seed} `), custom);
+});
+
+test("every part, colour and hat position survives a shared seed", async () => {
+    const {seedOf} = await import("../web/js/look.js");
+    const base = generateLook(manifest, "base");
+    const variants = [{hatY: 40, hatRot: -30}, {hatY: 0, hatRot: 0}];
+    for (const slot of SLOTS) for (const part of manifest.slots[slot].filter((p) => !p.auto)) variants.push({[slot]: part.id});
+    for (const slot of ["primary", "secondary", "accent", "tights"]) for (const color of manifest.colors[slot]) variants.push({[slot]: color.id});
+    for (const change of variants) {
+        const look = {...base, ...change};
+        assert.deepEqual(generateLook(manifest, seedOf(manifest, "base", look)), look, JSON.stringify(change));
+    }
+});
+
+test("any number typed as a seed gives a complete, repeatable elf", () => {
+    for (const seed of ["0", "7", "42", "123456789", "0042", "9".repeat(24), "31415926535897932384626433832795"]) {
+        const look = generateLook(manifest, seed);
+        assert.deepEqual(generateLook(manifest, seed), look);
+        for (const slot of SLOTS) assert.ok(manifest.slots[slot].some((p) => p.id === look[slot] && !p.auto), `${seed} ${slot}`);
+        assert.ok(look.hatY >= -70 && look.hatY <= 40 && look.hatRot >= -30 && look.hatRot <= 30);
+    }
+    const looks = new Set(Array.from({length: 500}, (_, i) => JSON.stringify(generateLook(manifest, String(i)))));
+    assert.ok(looks.size > 495, `only ${looks.size} unique`);
+});
+
+test("the photo crop frame starts on the whole photo and stays inside it", async () => {
+    const {cropHeight, cropZoom, moveCrop, resizeCrop, wholeCrop} = await import("../web/js/crop.js");
+    const wide = wholeCrop(1600, 900);
+    assert.deepEqual(wide, {x: 440, y: 0, w: 720});
+    assert.equal(cropHeight(wide), 900);
+    const tall = wholeCrop(800, 2000);
+    assert.deepEqual(tall, {x: 0, y: 500, w: 800});
+
+    const moved = moveCrop(wide, -5000, 300, 1600, 900);
+    assert.deepEqual(moved, {x: 0, y: 0, w: 720});
+
+    const zoomed = resizeCrop(wide, 360, 1600, 900);
+    assert.deepEqual(zoomed, {x: 620, y: 225, w: 360});
+    assert.equal(cropZoom(zoomed, 1600, 900), 2);
+    assert.deepEqual(resizeCrop(moveCrop(zoomed, 5000, 5000, 1600, 900), 5000, 1600, 900), {x: 880, y: 0, w: 720});
+    assert.equal(resizeCrop(wide, 1, 1600, 900).w, 32);
+});

@@ -5,10 +5,11 @@ Like a world seed in a block-building game, a seed is a short text that decides 
 ![The seed field with buttons to copy it, go back or roll a new elf](images/step-seed.png)
 
 - The same seed always gives the same elf.
-- Type any word, such as your name, to see its elf.
+- Type any word or number, such as your name or `4207`, to see its elf.
 - **Copy seed** to share an outfit with a friend.
+- Choose a part, keep a locked part through a roll or move the hat, and the seed becomes a 24-digit number that reproduces your customized elf.
 
-Your photo, hand tone, locked parts and manual changes are not part of the seed.
+Your photo and hand tone are not part of the seed.
 
 ## Using seeds with an AI agent
 
@@ -23,4 +24,4 @@ not identical AI pixels or guaranteed facial fidelity. AI rendering may vary.
 
 ## How it works
 
-Each part (hat, pose, tights and so on) is chosen on its own, by hashing the seed with the name of every option and taking the highest. So adding new art changes only the elves that pick the new part. Renaming or removing a part changes existing seeds.
+Each part (hat, pose, tights and so on) is chosen on its own, by hashing the seed with the name of every option and taking the highest. So adding new art changes only the elves that pick the new part. Renaming or removing a part changes existing seeds. Customized 24-digit seeds store each part's position in `manifest.json`, so add new parts at the end of their list.

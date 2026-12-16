@@ -50,6 +50,18 @@ function canvasOf(w, h) {
 
 const art = canvasOf(WIDTH * SCALE, HEIGHT * SCALE);
 
+export function portraitPath(g, w, h) {
+    const hw = w * 0.49;
+    const hh = h * 0.49;
+    g.beginPath();
+    g.moveTo(0, -hh);
+    g.bezierCurveTo(hw * 0.95, -hh, hw, -hh * 0.45, hw * 0.96, hh * 0.25);
+    g.bezierCurveTo(hw * 0.9, hh * 0.78, hw * 0.46, hh, 0, hh);
+    g.bezierCurveTo(-hw * 0.46, hh, -hw * 0.9, hh * 0.78, -hw * 0.96, hh * 0.25);
+    g.bezierCurveTo(-hw, -hh * 0.45, -hw * 0.95, -hh, 0, -hh);
+    g.closePath();
+}
+
 function drawPhoto(g, head) {
     g.save();
     g.translate(head.x, head.y);
@@ -73,15 +85,7 @@ function drawPhoto(g, head) {
     const h = w * (head.image.height / Math.max(1, head.image.width));
     if (head.soft) {
         // Generous portrait shape: room for hair on top and sides, narrower toward the collar.
-        const hw = w * 0.49;
-        const hh = h * 0.49;
-        g.beginPath();
-        g.moveTo(0, -hh);
-        g.bezierCurveTo(hw * 0.95, -hh, hw, -hh * 0.45, hw * 0.96, hh * 0.25);
-        g.bezierCurveTo(hw * 0.9, hh * 0.78, hw * 0.46, hh, 0, hh);
-        g.bezierCurveTo(-hw * 0.46, hh, -hw * 0.9, hh * 0.78, -hw * 0.96, hh * 0.25);
-        g.bezierCurveTo(-hw, -hh * 0.45, -hw * 0.95, -hh, 0, -hh);
-        g.closePath();
+        portraitPath(g, w, h);
         g.clip();
     }
     g.drawImage(head.image, -w / 2, -h / 2, w, h);

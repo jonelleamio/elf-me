@@ -38,7 +38,7 @@ Choose the **[hands-on studio tutorial](docs/src/first-elf.md)** (local, no AI) 
 per picture).
 
 1. **Add a photo** (PNG, JPEG or WebP): copy any picture and click *Paste from clipboard*, drop a file on the Photos panel, or click *Add a photo file*.
-2. **Fit the head:** drag it, or focus the preview and use arrow keys, `+` `−` and `[` `]`. Try *Remove background* for plain walls.
+2. **Fit the head:** badly framed photo? Click *Crop photo* and move or zoom the frame until the face and all the hair sit inside the dotted outline. Then drag the head, or focus the preview and use arrow keys, `+` `−` and `[` `]`. Try *Remove background* for plain walls.
 3. **Pick an elf:** click *New random elf*, type a seed, or choose parts. Lock a choice to keep it between rolls.
 4. **Print:** *Add to sheet*, open *A4 sheet*, choose 4, 6, 8 or 9 per page, then *Print* on A4 at 100% scale.
 
@@ -165,13 +165,15 @@ One elf per chat keeps earlier faces and outfits from leaking into the next one.
 
 ## Seeds (procedural elves)
 
-Every procedural studio outfit comes from a short text seed such as
-`frost-pine-0421`. The same seed gives the same outfit, and there are over a
-trillion combinations. Manual changes, locks, hand tone and the photo are not
+Every procedural studio outfit comes from a short seed such as
+`frost-pine-0421` or any number, like `4207`. The same seed gives the same
+outfit, and there are over a trillion combinations. Choosing a part, keeping a
+locked part through a roll or moving the hat turns the seed into a 24-digit
+number that reproduces the customized elf. Hand tone and the photo are not
 stored in the seed. Agent workers receive the resolved seeded design, but image
 AI does not guarantee identical pixels or perfect adherence to every part.
 
-Each part is chosen independently, so adding new art changes only the seeds that roll the new part. Renaming or removing a part id, or changing the hashing in `web/js/look.js`, changes existing seeds.
+Each part is chosen independently, so adding new art changes only the seeds that roll the new part. Renaming or removing a part id, or changing the hashing in `web/js/look.js`, changes existing seeds. Customized 24-digit seeds store each part's position in `manifest.json`, so add new parts at the end of their list.
 
 ## Command line
 
