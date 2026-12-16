@@ -6,6 +6,9 @@ async function scenario(browser, engine, url) {
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
+    // Say why a page went away instead of only "Target page has been closed".
+    page.on("crash", () => console.error(`${engine}: the page crashed (renderer process died)`));
+    page.on("console", message => message.type() === "error" && console.error(`${engine} console: ${message.text()}`));
     page.setDefaultTimeout(30000);
     await page.goto(url);
     const action = page.locator(".party-action");
