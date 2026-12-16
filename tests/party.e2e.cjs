@@ -115,7 +115,8 @@ async function scenario(browser, engine, url) {
     await page.locator("#themeBtn").click();
     await party.click();
     await page.locator("#calmBtn").click();
-    await button("Sound").click();
+    // Sound is on by default; the first press below starts the audio.
+    await page.getByRole("button", {name: /^✓ Sound$/, pressed: true}).waitFor();
     await names.fill("Comet\nStar\nNova");
     await advance();
     await page.evaluate(() => {
@@ -150,7 +151,7 @@ async function scenario(browser, engine, url) {
     assert.equal((await interrupted).phase, "open");
     await advance();
     await page.locator("#calmBtn").click();
-    await button("Sound").waitFor();
+    await page.getByRole("button", {name: /^✓ Sound$/, pressed: true}).waitFor();
     // First press only sets the die tumbling: nothing is rolled until Stop.
     const tumbling = await state();
     await action.click();

@@ -11,6 +11,29 @@ let busy = false;
 let sound = false;
 let draft = "";
 
+// Sound is on unless the player turned it off. Browsers only start audio on a
+// press, so it begins with the first press in the party panel.
+const SOUND = "elfme.partySound";
+function soundWanted() {
+    try {
+        return localStorage.getItem(SOUND) !== "off";
+    } catch {
+        return true;
+    }
+}
+
+function rememberSound(wanted) {
+    try {
+        localStorage.setItem(SOUND, wanted ? "on" : "off");
+    } catch {
+        return;
+    }
+}
+
+panel.addEventListener("click", () => {
+    if (!sound && soundWanted() && !quiet()) sound = enableSound(true, {chime: false});
+}, true);
+
 function node(tag, className = "", text = "") {
     const element = document.createElement(tag);
     element.className = className;
@@ -97,12 +120,13 @@ function tools() {
     bar.append(mode);
     if (!quiet()) {
         const audio = button("Sound", () => {
-            const requested = !sound;
+            const requested = !(sound || soundWanted());
+            rememberSound(requested);
             sound = enableSound(requested);
-            audio.setAttribute("aria-pressed", String(sound));
+            audio.setAttribute("aria-pressed", String(requested));
             if (requested && !sound) bar.append(node("span", "", t("Unavailable")));
         });
-        audio.setAttribute("aria-pressed", String(sound));
+        audio.setAttribute("aria-pressed", String(sound || soundWanted()));
         bar.append(audio);
     }
     bar.append(button("Rules", () => showDialog("Rules", rules())));

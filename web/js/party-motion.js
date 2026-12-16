@@ -204,7 +204,7 @@ export function quiet() {
 }
 
 let audio;
-export function enableSound(enabled) {
+export function enableSound(enabled, {chime: ding = true} = {}) {
     try {
         if (!enabled || quiet()) {
             audio?.close().catch(() => {});
@@ -213,7 +213,7 @@ export function enableSound(enabled) {
         }
         audio ??= new AudioContext();
         audio.resume().catch(() => {});
-        chime([660]);
+        if (ding) chime([660]);
         return true;
     } catch {
         return false;
