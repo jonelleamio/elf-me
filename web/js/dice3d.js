@@ -12,7 +12,7 @@ import {
 const SIZE = 1.6;
 const ROUND = 0.22;
 const YAW = 0.42; // final heading, so two side faces show as well as the top
-const FLOOR_PIPS = "#9a2341";
+const PIP_COLOR = "#9a2341";
 const deg = Math.PI / 180;
 
 // BoxGeometry face order is +x, -x, +y, -y, +z, -z. Opposite faces sum to 7.
@@ -63,11 +63,18 @@ export function roll(t) {
     return 41 * (1 - u * u); // gravity: slow start, fast finish
 }
 
-// Height of the die's centre above the floor while it rests on the floor at a roll angle.
-const resting = angle => {
-    const a = (((angle % 90) + 90) % 90) * deg;
-    return (SIZE / 2 - ROUND) * (Math.cos(a) + Math.sin(a)) + ROUND;
-};
+// Height of the die's centre when its lowest point touches the floor, for any
+// orientation: the lowest of the eight rounded corners, plus the corner radius.
+const corner = new Vector3();
+export function contact(q) {
+    const half = SIZE / 2 - ROUND;
+    let lowest = Infinity;
+    for (let i = 0; i < 8; i++) {
+        corner.set(i & 1 ? half : -half, i & 2 ? half : -half, i & 4 ? half : -half).applyQuaternion(q);
+        lowest = Math.min(lowest, corner.y);
+    }
+    return ROUND - lowest;
+}
 
 // Extra height in the air: the throw arc, then a parabola between each bounce.
 export function air(t) {
@@ -102,14 +109,14 @@ export function frame(t, face) {
     const forward = t <= T.rolled ? -2.0 * (1 - smooth(clamp(travelled))) : 0;
     let x = forward * Math.cos(YAW);
     let z = -forward * Math.sin(YAW) - 0.2;
-    let y = resting(rolling) + air(t);
+    let y = contact(q) + air(t);
     if (t < T.throw) {
         // Shaking in the cup: held up at the left, jitter growing with excitement.
         const grow = 0.35 + 0.65 * clamp(t / T.shake);
         x = -2.0 * Math.cos(YAW) + 0.28 * grow * wave(t, 7.3);
         z = 2.0 * Math.sin(YAW) - 0.2 + 0.18 * grow * wave(t, 5.1, 1);
-        y = 1.4 + resting(45) + 0.22 * grow * Math.abs(wave(t, 9.7));
         q.multiply(turn("x", 0.5 * grow * wave(t, 6.1))).multiply(turn("y", 0.6 * grow * wave(t, 4.3, 2)));
+        y = 1.4 + contact(q) + 0.22 * grow * Math.abs(wave(t, 9.7));
     }
     return {x, y, z, q};
 }
@@ -139,7 +146,7 @@ function faceTexture(value) {
         const cy = 56 + Math.floor((spot - 1) / 3) * 72;
         const pip = g.createRadialGradient(cx - 6, cy - 6, 2, cx, cy, 24);
         pip.addColorStop(0, "#c23a5a");
-        pip.addColorStop(1, FLOOR_PIPS);
+        pip.addColorStop(1, PIP_COLOR);
         g.fillStyle = pip;
         g.beginPath();
         g.arc(cx, cy, value === 1 ? 30 : 23, 0, 2 * Math.PI);
@@ -207,7 +214,9 @@ function draw(host) {
     const {renderer, camera} = world;
     const width = Math.max(1, host.clientWidth);
     const height = Math.max(1, host.clientHeight);
-    if (renderer.domElement.width !== Math.round(width * renderer.getPixelRatio())) renderer.setSize(width, height, false);
+    const ratio = renderer.getPixelRatio();
+    const canvas = renderer.domElement;
+    if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     renderer.render(world.scene, camera);
@@ -226,14 +235,18 @@ export function mount(host, face = null) {
     world.glow.intensity = 0;
     host.append(world.renderer.domElement);
     if (face) place({...frame(T.end, face)});
-    else place({x: 0, y: resting(0), z: -0.2, q: turn("y", YAW).multiply(turn("x", -18 * deg)).multiply(turn("z", 12 * deg))});
+    else {
+        const q = turn("y", YAW).multiply(turn("x", -18 * deg)).multiply(turn("z", 12 * deg));
+        place({x: 0, y: contact(q), z: -0.2, q});
+    }
     draw(host);
     return true;
 }
 
 // Plays the roll in the mounted canvas. `cue(kind, level)` lets the caller add
-// sound; `onShake(seconds)` fires once per frame during the shake. Resolves when
-// the die has landed, or right away if another mount took the canvas.
+// sound at bounces, face clacks and the landing; `cancelled()` is checked every
+// frame (Calm mode). Resolves when the die has landed, is cancelled, or another
+// mount took the canvas.
 export function play(host, face, {cue = () => {}, cancelled = () => false} = {}) {
     if (!world || world.renderer.domElement.parentNode !== host) return Promise.resolve();
     const run = ++world.run;

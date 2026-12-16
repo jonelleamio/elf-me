@@ -34,3 +34,13 @@ test("the 3D roll slows down, balances on an edge, then falls flat", () => {
     gaps.slice(1).forEach((gap, i) => assert.ok(gap > gaps[i], "each clack comes later than the last"));
     assert.ok(T.end >= 10, "long enough for the table to shout");
 });
+
+test("the die never sinks into the table, in the air or rolling", async () => {
+    const {contact} = await import("../web/js/dice3d.js");
+    for (let face = 1; face <= 6; face++) {
+        for (let t = 0; t <= T.end; t += 0.01) {
+            const {y, q} = frame(t, face);
+            assert.ok(y >= contact(q) - 1e-9, `face ${face} at ${t.toFixed(2)} s`);
+        }
+    }
+});
