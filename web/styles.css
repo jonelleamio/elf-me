@@ -234,6 +234,10 @@ summary { cursor: pointer; font-weight: 700; min-height: 28px; }
 /* ---- dialogs and toast ---- */
 dialog { width: min(640px, calc(100% - 32px)); max-height: 88vh; padding: 22px; background: var(--solid); }
 dialog.confirm { width: min(420px, calc(100% - 32px)); }
+dialog.crop { display: none; flex-direction: column; gap: 8px; }
+dialog.crop[open] { display: flex; }
+#cropCanvas { display: block; align-self: center; max-width: 100%; max-height: 58vh; border-radius: 12px; cursor: grab; touch-action: none; }
+#cropCanvas:active { cursor: grabbing; }
 dialog.glass { background: color-mix(in srgb, var(--solid) 94%, transparent); }
 :root[data-calm="true"] dialog.glass { background: var(--solid); }
 dialog::backdrop { background: rgb(8 8 28 / 0.6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }

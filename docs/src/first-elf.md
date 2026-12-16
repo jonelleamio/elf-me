@@ -16,6 +16,8 @@ PNG, JPEG or WebP. A clearly visible face and hair works best.
 
 ## 2. Fit the head
 
+Photo badly framed, for example a picture from the web? Click **Crop photo**, then drag and zoom until the face and all the hair sit inside the dotted outline, and click **Apply**.
+
 Drag the head onto the collar. If the wall behind is plain, click **Remove background**; click it again to undo.
 
 With the preview focused you can use the keyboard:
