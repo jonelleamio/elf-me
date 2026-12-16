@@ -1,0 +1,17 @@
+elf.glb, the 3D elf who pushes the Dice of Destiny wheel, is built by
+scripts/build-elf.mjs from two public-domain (CC0 1.0) asset packs:
+
+- KayKit : Adventurers Character Pack 1.0, by Kay Lousberg (www.kaylousberg.com)
+  The hooded Rogue model and texture, and its Unarmed_Idle (renamed Idle) and
+  Cheer animations. Weapons and the other animations are removed.
+  https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0
+  License: Creative Commons Zero, CC0 1.0
+
+- Universal Animation Library (standard, free), by Quaternius (quaternius.com)
+  The Push_Loop animation, retargeted onto the KayKit rig as "Push".
+  https://quaternius.com/packs/universalanimationlibrary.html
+  glTF copy used: https://github.com/J-Ponzo/gltf-universal-animation-library
+  License: Creative Commons Zero, CC0 1.0
+
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+Credit is not required by either licence; it is given here with thanks.
