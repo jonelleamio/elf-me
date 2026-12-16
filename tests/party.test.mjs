@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import {landingAngle, wheelSeats, diePose} from "../web/js/party-motion.js";
+import {landingAngle, upsideDown, wheelSeats, diePose} from "../web/js/party-motion.js";
 
 test("the pointer lands on the chosen sector for every wheel size, even one", () => {
     for (let count = 1; count <= 100; count++) {
@@ -133,3 +133,9 @@ test("the wheel coasts on physics: one smooth slowdown that ends inside the chos
     assert.ok(hard.duration > soft.duration);
 });
 
+
+test("names on the lower half of the wheel are flipped so they read upright at rest", () => {
+    assert.deepEqual([0, 1].map(i => upsideDown(i, 2)), [false, true]);
+    assert.deepEqual([0, 1, 2, 3].map(i => upsideDown(i, 4)), [false, false, true, false]);
+    assert.deepEqual(Array.from({length: 6}, (_, i) => upsideDown(i, 6)), [false, false, true, true, true, false]);
+});

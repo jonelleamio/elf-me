@@ -4,6 +4,12 @@ export function wheelSeats({names, order, finalists}) {
 }
 
 export const landingAngle = (index, count) => 1080 - index * 360 / count;
+// Labels whose segment sits on the lower half of the wheel at rest are turned
+// half a turn about their own centre so they read upright.
+export const upsideDown = (index, count) => {
+    const angle = index * 360 / count % 360;
+    return angle > 90 && angle < 270;
+};
 export const diePose = (face) => [[0, 0], [0, 90], [90, 0], [-90, 0], [0, -90], [0, 180]][face - 1];
 const turn = (x, y) => `rotateX(${x}deg) rotateY(${y}deg)`;
 const palette = ["#9a2341", "#006356", "#392c66", "#b93445", "#064956", "#484284"];
@@ -48,7 +54,8 @@ export function wheel(names, seats) {
             svg("path", {d: `M0 0L${-x} ${y}A172 172 0 0 1 ${x} ${y}Z`, fill, stroke: "#ffda8b", "stroke-width": count > 100 ? 0 : 1}));
         if (count <= 64) {
             const size = Math.min(20, 380 / count);
-            const label = svg("text", {y: -119, fill: "#fff9e6", "font-size": size, "text-anchor": "middle", "font-weight": 750});
+            const label = svg("text", {y: -119, fill: "#fff9e6", "font-size": size, "text-anchor": "middle", "dominant-baseline": "central", "font-weight": 750});
+            if (upsideDown(i, count)) label.setAttribute("transform", "rotate(180 0 -119)");
             const name = names[seats[i]];
             const limit = count <= 2 ? 9 : Math.min(9, 1.65 * x / size);
             label.textContent = !name ? "✦" : Array.from(name).length > limit ? `#${seats[i] + 1}` : name;
