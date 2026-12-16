@@ -30,6 +30,10 @@ export const T = {
     end: 11.35,
 };
 
+// Framed so every pose of the throw, bounces and tumble stays inside the canvas
+// (tests/dice3d.test.mjs checks it). Narrow, phone-shaped canvases zoom out.
+export const CAMERA = {fov: 36, position: [0, 8.5, 9.8], target: [0, 1, 0], zoom: aspect => Math.min(1, aspect / 1.2)};
+
 const axis = {x: new Vector3(1, 0, 0), y: new Vector3(0, 1, 0), z: new Vector3(0, 0, 1)};
 const turn = (name, radians) => new Quaternion().setFromAxisAngle(axis[name], radians);
 const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
@@ -80,12 +84,12 @@ export function contact(q) {
 export function air(t) {
     if (t <= T.throw) return 0;
     const points = [T.throw, ...T.contacts];
-    const peaks = [2.6, 1.15, 0.5, 0.2, 0.07];
+    const peaks = [1.7, 0.9, 0.42, 0.18, 0.06];
     for (let i = 0; i < peaks.length; i++) {
         const [a, b] = [points[i], points[i + 1]];
         if (t <= b) {
             const v = (t - a) / (b - a);
-            const start = i === 0 ? 1.4 : 0;
+            const start = i === 0 ? 1.0 : 0;
             return start * (1 - v) + 4 * peaks[i] * v * (1 - v);
         }
     }
@@ -106,17 +110,17 @@ export function frame(t, face) {
         .multiply(turn(name, angle * deg));
     // Travel: from the left back to the centre, in step with the roll.
     const travelled = 1 - (rolling - 45) / TUMBLE;
-    const forward = t <= T.rolled ? -2.0 * (1 - smooth(clamp(travelled))) : 0;
+    const forward = t <= T.rolled ? -1.6 * (1 - smooth(clamp(travelled))) : 0;
     let x = forward * Math.cos(YAW);
     let z = -forward * Math.sin(YAW) - 0.2;
     let y = contact(q) + air(t);
     if (t < T.throw) {
         // Shaking in the cup: held up at the left, jitter growing with excitement.
         const grow = 0.35 + 0.65 * clamp(t / T.shake);
-        x = -2.0 * Math.cos(YAW) + 0.28 * grow * wave(t, 7.3);
-        z = 2.0 * Math.sin(YAW) - 0.2 + 0.18 * grow * wave(t, 5.1, 1);
+        x = -1.6 * Math.cos(YAW) + 0.28 * grow * wave(t, 7.3);
+        z = 1.6 * Math.sin(YAW) - 0.2 + 0.18 * grow * wave(t, 5.1, 1);
         q.multiply(turn("x", 0.5 * grow * wave(t, 6.1))).multiply(turn("y", 0.6 * grow * wave(t, 4.3, 2)));
-        y = 1.4 + contact(q) + 0.22 * grow * Math.abs(wave(t, 9.7));
+        y = 1.0 + contact(q) + 0.22 * grow * Math.abs(wave(t, 9.7));
     }
     return {x, y, z, q};
 }
@@ -171,9 +175,9 @@ function build() {
     renderer.domElement.className = "party-die3d";
     renderer.domElement.setAttribute("aria-hidden", "true");
     const scene = new Scene();
-    const camera = new PerspectiveCamera(36, 1, 0.1, 100);
-    camera.position.set(0, 5.4, 6.2);
-    camera.lookAt(0, 0.4, 0);
+    const camera = new PerspectiveCamera(CAMERA.fov, 1, 0.1, 100);
+    camera.position.set(...CAMERA.position);
+    camera.lookAt(...CAMERA.target);
     scene.add(new HemisphereLight(new Color("#fff1d6"), new Color("#2a1a3a"), 1.4));
     const sun = new DirectionalLight(new Color("#fff4dc"), 2.6);
     sun.position.set(-3, 9, 5);
@@ -210,14 +214,16 @@ function place(state) {
     world.die.quaternion.copy(state.q);
 }
 
-function draw(host) {
+function draw() {
     const {renderer, camera} = world;
-    const width = Math.max(1, host.clientWidth);
-    const height = Math.max(1, host.clientHeight);
+    // Size from the canvas itself: CSS lets it extend past its holder.
+    const width = Math.max(1, renderer.domElement.clientWidth);
+    const height = Math.max(1, renderer.domElement.clientHeight);
     const ratio = renderer.getPixelRatio();
     const canvas = renderer.domElement;
     if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) renderer.setSize(width, height, false);
     camera.aspect = width / height;
+    camera.zoom = CAMERA.zoom(camera.aspect);
     camera.updateProjectionMatrix();
     renderer.render(world.scene, camera);
 }
@@ -239,7 +245,7 @@ export function mount(host, face = null) {
         const q = turn("y", YAW).multiply(turn("x", -18 * deg)).multiply(turn("z", 12 * deg));
         place({x: 0, y: contact(q), z: -0.2, q});
     }
-    draw(host);
+    draw();
     return true;
 }
 
@@ -251,9 +257,9 @@ export function hover(s) {
         .multiply(turn("z", s * 5.1))
         .multiply(turn("y", s * 3.7));
     return {
-        x: -1.1 * Math.cos(YAW) + 0.12 * wave(s, 0.9),
-        y: 1.4 + contact(q) + 0.18 * wave(s, 1.3),
-        z: 1.1 * Math.sin(YAW) - 0.2,
+        x: -0.9 * Math.cos(YAW) + 0.12 * wave(s, 0.9),
+        y: 1.0 + contact(q) + 0.15 * wave(s, 1.3),
+        z: 0.9 * Math.sin(YAW) - 0.2,
         q,
     };
 }
@@ -272,7 +278,7 @@ export function tumble(host, {cue = () => {}} = {}) {
         const s = (now - start) / 1000;
         world.held = hover(s);
         place(world.held);
-        draw(host);
+        draw();
         if (s > (rattles + 1) * 0.17) {
             rattles++;
             cue("rattle", 0.5);
@@ -313,7 +319,7 @@ export function play(host, face, {cue = () => {}, cancelled = () => false} = {})
             }
             place(state);
             world.glow.intensity = t >= T.teeter ? 3 * clamp((t - T.teeter) / (T.end - T.teeter)) : 0;
-            draw(host);
+            draw();
             if (t >= T.end) return resolve();
             requestAnimationFrame(step);
         };
