@@ -232,8 +232,8 @@
 @media (prefers-reduced-motion: reduce) { .party-action.party-stop { animation: none; } }
 .party-action.party-stop:disabled { animation: none; }
 
-/* The pushing elf and its power meter */
-.party-elf { transform-box: fill-box; transform-origin: 50% 100%; }
+/* The pushing 3D elf (positioned over the wheel's .party-elf-spot) and its power meter */
+.party-elf3d { position: absolute; pointer-events: none; }
 .party-power {
     position: absolute; left: 3%; bottom: 8%; width: 18px; height: 42%; border-radius: 9px;
     background: #0b1a30; border: 2px solid #ffda8b; overflow: hidden; display: flex; align-items: flex-end;
