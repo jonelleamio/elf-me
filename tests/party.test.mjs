@@ -103,21 +103,33 @@ test("Calm mode and reduced motion skip the Santa intro and the end show entirel
     }
 });
 
-test("the long spin crawls to the edge, teases, then lands inside the chosen segment", async () => {
-    const {spinFrames, spinAngle, landingAngle, crossings} = await import("../web/js/party-motion.js");
+test("the wheel coasts on physics: one smooth slowdown that ends inside the chosen segment", async () => {
+    const {wheelMotion, landingAngle, crossings} = await import("../web/js/party-motion.js");
     for (let count = 2; count <= 24; count++) {
-        const step = 360 / count;
         for (let position = 0; position < count; position++) {
-            const angle = spinAngle(position, count);
-            const frames = spinFrames(angle, step);
-            const turns = frames.map(frame => +frame.transform.match(/-?[\d.]+/)[0]);
-            assert.ok(turns[1] < 0, "wind-up");
-            for (let i = 2; i < turns.length; i++) assert.ok(turns[i] >= turns[i - 1], "never spins backwards after the wind-up");
-            // Still one segment short at 95% of the spin, over the line only at the end.
-            const target = crossings(landingAngle(position, count) + 720, count);
-            assert.equal(crossings(turns.at(-2), count), target - 1);
-            assert.equal(crossings(turns.at(-1), count), target);
-            assert.equal(turns.at(-1), angle);
+            for (const force of [0, 0.3, 0.7, 1]) {
+                const motion = wheelMotion(position, count, force);
+                // Lands in the same segment as the old centred landing angle, well inside it.
+                const step = 360 / count;
+                const target = ((crossings(landingAngle(position, count), count) % count) + count) % count;
+                assert.equal(((crossings(motion.total, count) % count) + count) % count, target);
+                const into = (((motion.total - landingAngle(position, count)) % step) + step) % step;
+                assert.ok(Math.min(into, step - into) <= 0.31 * step);
+                assert.ok(Math.abs(motion.angle(motion.duration) - motion.total) < 1e-6);
+                // Speed only ever drops: no stall and restart.
+                let speed = Infinity;
+                for (let t = 0; t <= motion.duration; t += motion.duration / 300) {
+                    const now = motion.speed(t);
+                    assert.ok(now <= speed + 1e-9 && now >= 0);
+                    speed = now;
+                }
+                assert.ok(motion.duration >= 10 && motion.duration <= 21, `duration ${motion.duration}`);
+            }
         }
     }
+    // A harder push spins longer and further.
+    const soft = wheelMotion(3, 12, 0.1), hard = wheelMotion(3, 12, 0.95);
+    assert.ok(hard.total > soft.total + 720);
+    assert.ok(hard.duration > soft.duration);
 });
+

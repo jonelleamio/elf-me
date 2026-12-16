@@ -307,27 +307,40 @@ export function finaleShow(stage, title) {
     return Promise.all(motions).then(() => show.remove());
 }
 
-export const SPIN_MS = 18000;
-export const PAST_EDGE = 0.25; // where the pointer rests, in segments past the edge
-// Total turn for a spin: two extra laps over the landing angle, resting just past the edge.
-export const spinAngle = (index, count) => landingAngle(index, count) + 720 - (0.5 - PAST_EDGE) * 360 / count;
+// Wheel physics. The push leaves the wheel turning at w0 degrees per second;
+// bearing friction (mu, constant) and air drag (DRAG, proportional to speed)
+// slow it down:   dw/dt = -mu - DRAG * w
+// so it decelerates smoothly and monotonically: no stall, no restart. The
+// result is already drawn, so the motion is fitted to it: a stronger push
+// spins longer and for more laps, and w0 is tuned so the coast ends exactly
+// inside the chosen segment.
+export const DRAG = 0.25;
+const coast = (w0, mu) => {
+    const duration = Math.log(1 + DRAG * w0 / mu) / DRAG;
+    const angle = t => ((w0 + mu / DRAG) * (1 - Math.exp(-DRAG * Math.min(t, duration))) - mu * Math.min(t, duration)) / DRAG;
+    const speed = t => t >= duration ? 0 : (w0 + mu / DRAG) * Math.exp(-DRAG * t) - mu / DRAG;
+    return {w0, mu, duration, angle, speed, total: angle(duration)};
+};
 
-// The wheel's script: a small wind-up, a fast whirl, a long slow crawl through the
-// last segments and a tease right at the edge before it tips over onto the result.
-// Each keyframe's easing shapes the move to the next one.
-export function spinFrames(angle, step) {
-    const at = (offset, rotation, easing) => ({offset, transform: `rotate(${rotation}deg)`, easing});
-    const edge = angle - PAST_EDGE * step; // boundary into the chosen segment
-    return [
-        at(0, 0, "ease-in-out"),
-        at(0.05, -14, "cubic-bezier(.4,0,.2,1)"),
-        at(0.16, angle * 0.45, "cubic-bezier(.25,.55,.45,1)"),
-        at(0.5, Math.max(angle * 0.85, edge - 4 * step), "cubic-bezier(.3,.35,.5,1)"),
-        at(0.8, edge - 0.8 * step, "cubic-bezier(.35,.3,.55,1)"),
-        at(0.93, edge - 0.04 * step, "ease-in-out"),
-        at(0.97, edge - 0.03 * step, "ease-in"),
-        at(1, angle),
-    ];
+// `index`/`count`: the chosen segment; `force` in [0, 1] from the power meter.
+export function wheelMotion(index, count, force) {
+    const step = 360 / count;
+    const strength = Math.min(1, Math.max(0, force));
+    const seconds = 12.5 + 5.5 * strength;
+    const nominal = 260 + 920 * strength;
+    const mu = DRAG * nominal / (Math.exp(DRAG * seconds) - 1);
+    // Where in the segment it stops varies with the push, never on a boundary.
+    const inside = ((strength * 7919) % 1 - 0.5) * 0.6 * step;
+    const base = (((-index * step + inside) % 360) + 360) % 360;
+    const laps = Math.max(2, Math.round((coast(nominal, mu).total - base) / 360));
+    const total = base + 360 * laps;
+    let lo = 1, hi = 1e5;
+    for (let i = 0; i < 100; i++) {
+        const mid = (lo + hi) / 2;
+        if (coast(mid, mu).total < total) lo = mid;
+        else hi = mid;
+    }
+    return {...coast(lo, mu), total};
 }
 
 // A short wooden "tick" for each wheel segment that passes the pointer.
@@ -365,16 +378,18 @@ export async function reveal(stage, before, after, labels = {}) {
     if (before.phase === "draw") {
         const seats = wheelSeats(before);
         if (seats.length < 2) return; // the last person is simply called, no spin
-        const step = 360 / seats.length;
-        // An 18 s spin, mostly spent slowing down. Stop just past the chosen segment's leading edge, so the pointer creeps over
-        // the line at the very end.
-        const angle = spinAngle(seats.indexOf(after.current), seats.length);
+        const force = Number(stage.dataset?.force ?? 0.5);
+        const motion = wheelMotion(seats.indexOf(after.current), seats.length, force);
         const rotor = stage.querySelector(".party-rotor");
         const pointer = stage.querySelector(".party-pointer");
-        const stop = `rotate(${angle}deg)`;
+        const stop = `rotate(${motion.total}deg)`;
         rotor.style.transform = stop;
         if (!rotor?.animate) return;
-        const spin = rotor.animate(spinFrames(angle, step), {duration: SPIN_MS});
+        // Sample the physics densely; linear steps between samples read as one smooth curve.
+        const samples = 240;
+        const frames = Array.from({length: samples + 1}, (_, k) =>
+            ({transform: `rotate(${motion.angle(motion.duration * k / samples)}deg)`}));
+        const spin = rotor.animate(frames, {duration: motion.duration * 1000, easing: "linear"});
         // Follow the real rotation frame by frame: one tick (and pointer flick) per segment crossing.
         let turned = 0, heading = 0, passed = 0;
         const follow = () => {
