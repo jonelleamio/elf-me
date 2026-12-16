@@ -220,7 +220,7 @@
 
 /* three.js die (the CSS cube stays as the fallback) */
 .party-art > .party-dice { align-self: stretch; justify-self: stretch; position: relative; display: grid; place-items: center; min-height: inherit; }
-.party-dice.is-3d > .party-cube { visibility: hidden; }
+.party-dice.is-3d > .party-cube, .party-dice.is-pending > .party-cube { visibility: hidden; }
 /* The die gets the stage's full height; dice3d.js keeps every pose in frame. */
 .party-art:has(> .party-dice) { align-self: stretch; }
 .party-die3d { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }

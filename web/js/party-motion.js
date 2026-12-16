@@ -74,6 +74,7 @@ export function wheel(names, seats) {
         svg("path", {d: "M-16 -205H16L0 -165Z", class: "party-pointer", fill: "#ffcf65", stroke: "#fff4d7", "stroke-width": 4, "stroke-linejoin": "round"})
     );
     dial.prepend(elfSpot());
+    preloadDice();
     if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => upgradeElf(dial));
     return dial;
 }
@@ -147,24 +148,35 @@ export function die(face) {
         cube.append(side);
     });
     // The CSS cube is the fallback; when WebGL and the 3D module are available the
-    // same spot shows the three.js die instead.
+    // same spot shows the three.js die instead. The cube stays hidden until the
+    // upgrade fails, so it never flashes before the 3D die.
     const holder = document.createElement("div");
-    holder.className = "party-dice";
+    holder.className = "party-dice is-pending";
     holder.append(cube);
-    requestAnimationFrame(() => upgrade(holder, face));
+    if (dice3dModule !== undefined) queueMicrotask(() => upgrade(holder, face));
+    else preloadDice().then(() => requestAnimationFrame(() => upgrade(holder, face)));
     return holder;
 }
 
-let dice3d;
+let dice3d, dice3dModule;
+export function preloadDice() {
+    dice3d ??= import("./dice3d.js").catch(() => null).then(module => (dice3dModule = module));
+    return dice3d;
+}
+
 function upgrade(holder, face) {
-    if (!holder.isConnected) return;
-    dice3d ??= import("./dice3d.js").catch(() => null);
-    dice3d.then(module => {
-        if (module && holder.isConnected && module.mount(holder, face)) {
-            holder.dice3d = module;
-            holder.classList.add("is-3d");
-        }
-    });
+    if (!holder.isConnected) {
+        if (!holder.waited) {
+            holder.waited = true;
+            requestAnimationFrame(() => upgrade(holder, face));
+        } else holder.classList.remove("is-pending");
+        return;
+    }
+    if (dice3dModule?.mount(holder, face)) {
+        holder.dice3d = dice3dModule;
+        holder.classList.add("is-3d");
+    }
+    holder.classList.remove("is-pending");
 }
 
 // Runs a DOM update inside a native View Transition when the browser has one and
