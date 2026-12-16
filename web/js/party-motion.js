@@ -307,7 +307,7 @@ export function finaleShow(stage, title) {
     return Promise.all(motions).then(() => show.remove());
 }
 
-export const SPIN_MS = 12000;
+export const SPIN_MS = 18000;
 export const PAST_EDGE = 0.25; // where the pointer rests, in segments past the edge
 // Total turn for a spin: two extra laps over the landing angle, resting just past the edge.
 export const spinAngle = (index, count) => landingAngle(index, count) + 720 - (0.5 - PAST_EDGE) * 360 / count;
@@ -321,10 +321,11 @@ export function spinFrames(angle, step) {
     return [
         at(0, 0, "ease-in-out"),
         at(0.05, -14, "cubic-bezier(.4,0,.2,1)"),
-        at(0.3, angle * 0.6, "cubic-bezier(.2,.5,.4,1)"),
-        at(0.66, Math.max(angle * 0.85, edge - 2.5 * step), "cubic-bezier(.3,.4,.5,1)"),
-        at(0.86, edge - 0.3 * step, "cubic-bezier(.3,.3,.5,1)"),
-        at(0.95, edge - 0.03 * step, "ease-in"),
+        at(0.16, angle * 0.45, "cubic-bezier(.25,.55,.45,1)"),
+        at(0.5, Math.max(angle * 0.85, edge - 4 * step), "cubic-bezier(.3,.35,.5,1)"),
+        at(0.8, edge - 0.8 * step, "cubic-bezier(.35,.3,.55,1)"),
+        at(0.93, edge - 0.04 * step, "ease-in-out"),
+        at(0.97, edge - 0.03 * step, "ease-in"),
         at(1, angle),
     ];
 }
@@ -365,7 +366,7 @@ export async function reveal(stage, before, after, labels = {}) {
         const seats = wheelSeats(before);
         if (seats.length < 2) return; // the last person is simply called, no spin
         const step = 360 / seats.length;
-        // A 12 s spin. Stop just past the chosen segment's leading edge, so the pointer creeps over
+        // An 18 s spin, mostly spent slowing down. Stop just past the chosen segment's leading edge, so the pointer creeps over
         // the line at the very end.
         const angle = spinAngle(seats.indexOf(after.current), seats.length);
         const rotor = stage.querySelector(".party-rotor");
