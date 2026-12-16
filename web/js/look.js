@@ -34,8 +34,61 @@ export function normalizeSeed(seed) {
     return String(seed).trim().toLowerCase().replace(/\s+/g, "-").slice(0, 48);
 }
 
+export const HAT_Y = {min: -70, max: 40};
+export const HAT_ROT = {min: -30, max: 30};
+const PART_CAPACITY = 16;
+const CHECK_DIGITS = 2;
+const hatSpan = (range) => BigInt(range.max - range.min + 1);
+const CODE_SLOTS = [...SLOTS, ...COLOR_SLOTS];
+const CODE_LIMIT = BigInt(PART_CAPACITY) ** BigInt(CODE_SLOTS.length) * hatSpan(HAT_Y) * hatSpan(HAT_ROT);
+const PAYLOAD_DIGITS = String(CODE_LIMIT - 1n).length;
+const codeOptions = (manifest, slot) => (manifest.slots[slot] ?? manifest.colors[slot]).filter((o) => !o.auto);
+const checkOf = (payload) => String(hash(`look|${payload}`) % 10 ** CHECK_DIGITS).padStart(CHECK_DIGITS, "0");
+
+export function encodeLook(manifest, look) {
+    let index = 0n;
+    for (const slot of CODE_SLOTS) {
+        const position = codeOptions(manifest, slot).findIndex((o) => o.id === look[slot]);
+        if (position < 0 || position >= PART_CAPACITY) throw new Error(`Cannot share ${slot} "${look[slot]}" in a seed`);
+        index = index * BigInt(PART_CAPACITY) + BigInt(position);
+    }
+    for (const [key, range] of [["hatY", HAT_Y], ["hatRot", HAT_ROT]]) {
+        const value = Math.min(range.max, Math.max(range.min, Math.round(look[key])));
+        index = index * hatSpan(range) + BigInt(value - range.min);
+    }
+    const payload = String(index).padStart(PAYLOAD_DIGITS, "0");
+    return payload + checkOf(payload);
+}
+
+function decodeLook(manifest, seed) {
+    if (seed.length !== PAYLOAD_DIGITS + CHECK_DIGITS || !/^\d+$/.test(seed)) return null;
+    const payload = seed.slice(0, PAYLOAD_DIGITS);
+    let index = BigInt(payload);
+    if (index >= CODE_LIMIT || seed.slice(PAYLOAD_DIGITS) !== checkOf(payload)) return null;
+    const look = {};
+    for (const [key, range] of [["hatRot", HAT_ROT], ["hatY", HAT_Y]]) {
+        look[key] = Number(index % hatSpan(range)) + range.min;
+        index /= hatSpan(range);
+    }
+    for (const slot of [...CODE_SLOTS].reverse()) {
+        const options = codeOptions(manifest, slot);
+        const position = Number(index % BigInt(PART_CAPACITY));
+        index /= BigInt(PART_CAPACITY);
+        look[slot] = options[position]?.id ?? pick(seed, slot, options);
+    }
+    return look;
+}
+
+const sameLook = (a, b) => [...CODE_SLOTS, "hatY", "hatRot"].every((key) => a[key] === b[key]);
+
+export function seedOf(manifest, seed, look) {
+    return sameLook(generateLook(manifest, seed), look) ? normalizeSeed(seed) : encodeLook(manifest, look);
+}
+
 export function generateLook(manifest, rawSeed) {
     const seed = normalizeSeed(rawSeed);
+    const shared = decodeLook(manifest, seed);
+    if (shared) return shared;
     const look = {};
     for (const slot of SLOTS) {
         // "auto" parts (the hoodie's hood) are only applied by resolveLook.

@@ -1,9 +1,10 @@
 import {showParty, hideParty} from "./party.js";
 import * as backend from "./bridge.js";
 import {startEffects} from "./effects.js";
-import {drawElf, HEIGHT, loadManifest, SCALE, WIDTH} from "./elf.js";
+import {cropHeight, cropZoom, moveCrop, resizeCrop, wholeCrop} from "./crop.js";
+import {drawElf, HEIGHT, loadManifest, portraitPath, SCALE, WIDTH} from "./elf.js";
 import {translator} from "./i18n.js";
-import {countLooks, generateLook, normalizeSeed, randomSeed, resolveLook} from "./look.js";
+import {countLooks, generateLook, HAT_ROT, HAT_Y, normalizeSeed, randomSeed, resolveLook, seedOf} from "./look.js";
 import {buildPrompt} from "./prompt.js";
 
 const $ = (id) => document.getElementById(id);
@@ -23,6 +24,7 @@ const state = {
     head: {...HEAD_START},
     photo: null, // original image of the selected photo
     cutout: null, // background-removed canvas, when active
+    crop: null,
     selected: null,
     inbox: [],
     planche: [],
@@ -64,8 +66,24 @@ const menuLabel = (text) => text.replace(/^(an?|une?|des) /i, "").replace(/^./, 
 const labelOf = (slot, id) => optionsFor(slot).find((o) => o.id === id)?.[state.lang] ?? id;
 const elfName = () => $("nameInput").value.trim();
 
+const photoSource = () => state.cutout ?? state.photo;
+let framed = {source: null, crop: null, canvas: null};
+
+function framedPhoto() {
+    const source = photoSource();
+    if (!source || !state.crop) return source;
+    if (framed.source !== source || framed.crop !== state.crop) {
+        const {x, y, w} = state.crop;
+        const h = cropHeight(state.crop);
+        const frame = element("canvas", {width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h))});
+        frame.getContext("2d").drawImage(source, x, y, w, h, 0, 0, frame.width, frame.height);
+        framed = {source, crop: state.crop, canvas: frame};
+    }
+    return framed.canvas;
+}
+
 function headState() {
-    return {...state.head, image: state.cutout ?? state.photo, soft: $("softInput").checked, placeholder: t("photoHere")};
+    return {...state.head, image: framedPhoto(), soft: $("softInput").checked, placeholder: t("photoHere")};
 }
 
 let drawing = Promise.resolve();
@@ -102,6 +120,12 @@ function updatePrompt(look) {
 }
 
 /* ---------- seeds ---------- */
+function showSeed(seed) {
+    state.seed = seedOf(manifest, seed, state.look);
+    store.set("seed", state.seed);
+    $("seedInput").value = state.seed;
+}
+
 function applySeed(seed, {remember = true} = {}) {
     const next = normalizeSeed(seed) || randomSeed();
     if (remember && state.look && next !== state.seed) state.history.push(state.seed);
@@ -109,10 +133,8 @@ function applySeed(seed, {remember = true} = {}) {
     for (const slot of state.locks) {
         if (slot !== "skin") look[slot] = state.look[slot];
     }
-    state.seed = next;
     state.look = look;
-    store.set("seed", next);
-    $("seedInput").value = next;
+    showSeed(next);
     $("prevBtn").disabled = state.history.length === 0;
     return render();
 }
@@ -131,6 +153,7 @@ function buildControls() {
                     store.set("skin", state.skin);
                 } else {
                     state.look[slot] = select.value;
+                    showSeed(state.seed);
                 }
                 render();
             });
@@ -160,12 +183,13 @@ function buildControls() {
         input.addEventListener("input", () => {
             const [target, key] = range.split(".");
             (target === "head" ? state.head : state.look)[key] = Number(input.value);
+            if (target === "look") showSeed(state.seed);
             render();
         });
         const output = element("output");
         return element("label", {className: "slider"}, element("span", {textContent: `${t(label)} `}), input, output);
     };
-    $("hatSliders").replaceChildren(slider("look.hatY", "hatY", -70, 40, 1), slider("look.hatRot", "hatRot", -30, 30, 1));
+    $("hatSliders").replaceChildren(slider("look.hatY", "hatY", HAT_Y.min, HAT_Y.max, 1), slider("look.hatRot", "hatRot", HAT_ROT.min, HAT_ROT.max, 1));
     $("photoSliders").replaceChildren(
         slider("head.scale", "headScale", 0.75, 2.1, 0.01),
         slider("head.rot", "headRot", -25, 25, 1),
@@ -275,6 +299,7 @@ function clearPhoto() {
     state.selected = null;
     state.photo = null;
     state.cutout = null;
+    state.crop = null;
     $("bgBtn").setAttribute("aria-pressed", "false");
 }
 
@@ -555,6 +580,100 @@ function bindCanvas() {
     });
 }
 
+/* ---------- crop ---------- */
+let cropDraft = null;
+
+function drawCrop() {
+    const source = photoSource();
+    const view = $("cropCanvas");
+    const g = view.getContext("2d");
+    const k = view.width / source.width;
+    const {x, y, w} = cropDraft;
+    const h = cropHeight(cropDraft);
+    g.clearRect(0, 0, view.width, view.height);
+    g.drawImage(source, 0, 0, view.width, view.height);
+    g.fillStyle = "rgb(8 8 28 / 0.6)";
+    g.beginPath();
+    g.rect(0, 0, view.width, view.height);
+    g.rect(x * k, y * k, w * k, h * k);
+    g.fill("evenodd");
+    g.strokeStyle = "#ffffff";
+    g.lineWidth = 2;
+    g.strokeRect(x * k, y * k, w * k, h * k);
+    g.save();
+    g.translate((x + w / 2) * k, (y + h / 2) * k);
+    portraitPath(g, w * k, h * k);
+    g.setLineDash([10, 7]);
+    g.strokeStyle = "#ffd34d";
+    g.lineWidth = 3;
+    g.stroke();
+    g.restore();
+    $("cropZoom").value = cropZoom(cropDraft, source.width, source.height);
+}
+
+function changeCrop(next) {
+    cropDraft = next;
+    drawCrop();
+}
+
+function openCrop() {
+    if (!state.photo) return toast(t("needPhoto"));
+    const source = photoSource();
+    const fit = Math.min(1, 900 / Math.max(source.width, source.height));
+    $("cropCanvas").width = Math.max(1, Math.round(source.width * fit));
+    $("cropCanvas").height = Math.max(1, Math.round(source.height * fit));
+    cropDraft = state.crop ?? wholeCrop(source.width, source.height);
+    drawCrop();
+    $("cropDialog").returnValue = "cancel";
+    $("cropDialog").showModal();
+}
+
+function bindCrop() {
+    const view = $("cropCanvas");
+    const size = () => [photoSource().width, photoSource().height];
+    const toPhoto = (e) => {
+        const rect = view.getBoundingClientRect();
+        const [width, height] = size();
+        return {x: ((e.clientX - rect.left) / rect.width) * width, y: ((e.clientY - rect.top) / rect.height) * height};
+    };
+    let last = null;
+    view.addEventListener("pointerdown", (e) => {
+        last = toPhoto(e);
+        view.setPointerCapture(e.pointerId);
+    });
+    view.addEventListener("pointermove", (e) => {
+        if (!last) return;
+        const p = toPhoto(e);
+        changeCrop(moveCrop(cropDraft, p.x - last.x, p.y - last.y, ...size()));
+        last = p;
+    });
+    for (const type of ["pointerup", "pointercancel"]) view.addEventListener(type, () => (last = null));
+    view.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        changeCrop(resizeCrop(cropDraft, cropDraft.w * (1 + e.deltaY * 0.001), ...size()));
+    }, {passive: false});
+    view.addEventListener("keydown", (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        const step = cropDraft.w * (e.shiftKey ? 0.1 : 0.02);
+        const move = {ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step]}[e.key];
+        const zoom = {"+": 0.95, "=": 0.95, "-": 1.05}[e.key];
+        if (!move && !zoom) return;
+        e.preventDefault();
+        changeCrop(move ? moveCrop(cropDraft, ...move, ...size()) : resizeCrop(cropDraft, cropDraft.w * zoom, ...size()));
+    });
+    $("cropZoom").addEventListener("input", (e) => {
+        const [width, height] = size();
+        const whole = wholeCrop(width, height);
+        changeCrop(resizeCrop(cropDraft, whole.w / Number(e.target.value), width, height));
+    });
+    $("cropResetBtn").addEventListener("click", () => changeCrop(wholeCrop(...size())));
+    $("cropDialog").addEventListener("close", () => {
+        if ($("cropDialog").returnValue !== "ok") return;
+        state.crop = cropDraft;
+        render();
+    });
+}
+
 async function copyText(text) {
     try {
         await navigator.clipboard.writeText(text);
@@ -612,6 +731,7 @@ function bindEvents() {
     on("copyPromptBtn", "click", () => copyText($("promptBox").value));
 
     on("bgBtn", "click", removeBackground);
+    on("cropBtn", "click", openCrop);
     on("copyImageBtn", "click", async () => {
         await render();
         // Flattened on white: some AI tools turn transparent pixels black.
@@ -657,6 +777,7 @@ function bindEvents() {
     on("printBtn", "click", backend.printPage);
 
     bindCanvas();
+    bindCrop();
 }
 
 async function start() {
