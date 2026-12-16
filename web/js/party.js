@@ -1,7 +1,7 @@
 import {getGame, playGame} from "./bridge.js";
 import {seatLabels} from "./dice.js";
 import {translator} from "./i18n.js";
-import {celebrate, die, enableSound, gift, quiet, reveal, transition, wheel, wheelSeats} from "./party-motion.js";
+import {celebrate, die, enableSound, gift, quiet, reveal, transition, tumble, wheel, wheelSeats} from "./party-motion.js";
 
 const panel = document.getElementById("panel-party");
 const t = (key, vars) => translator(document.documentElement.lang)("party" + key, vars);
@@ -202,7 +202,20 @@ function turn(art, copy) {
             break;
         }
     }
-    copy.append(node("p", "", instruction), button(action, () => dispatch({type: phase}), "party-action"));
+    const hint = node("p", "", instruction);
+    let tumbling = false;
+    const go = button(action, () => {
+        if (phase !== "roll" || tumbling) return dispatch({type: phase});
+        // First press sets the die tumbling; the second press stops it and only
+        // then rolls (with secure randomness, so timing can't pick the result).
+        const stage = go.closest(".party-stage");
+        if (!stage || !tumble(stage, {shout: [t("ShoutIt"), t("HitStop")]})) return dispatch({type: "roll"});
+        tumbling = true;
+        go.textContent = t("Stop");
+        go.classList.add("party-stop");
+        hint.textContent = t("StopHint");
+    }, "party-action");
+    copy.append(hint, go);
 }
 
 function roster() {

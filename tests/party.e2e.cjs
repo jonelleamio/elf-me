@@ -144,6 +144,13 @@ async function scenario(browser, engine, url) {
     await advance();
     await page.locator("#calmBtn").click();
     await button("Sound").waitFor();
+    // First press only sets the die tumbling: nothing is rolled until Stop.
+    const tumbling = await state();
+    await action.click();
+    await page.locator(".party-dice[data-tumbling]").waitFor();
+    await button("Stop!").waitFor();
+    await page.waitForTimeout(500);
+    assert.deepEqual(await state(), tumbling);
     const roll = advance();
     await page.waitForFunction(() => document.querySelector(".party-dice[data-rolling]"));
     const rolled = await state();
@@ -154,7 +161,10 @@ async function scenario(browser, engine, url) {
     // One person left: they are called without a spin.
     assert.equal(await page.locator(".party-rotor").count(), 0);
     assert.equal((await advance()).phase, "open");
-    for (let i = 0; i < 6 && !(next = await state()).finalists.length; i++) await advance();
+    for (let i = 0; i < 6 && !(next = await state()).finalists.length; i++) {
+        if (next.phase === "roll") await action.click(); // with motion on, the first press only tumbles
+        await advance();
+    }
     await page.locator(".party-finale").waitFor();
     console.log(engine, "spin mean requestAnimationFrame rate", fps);
     assert.deepEqual(errors, []);

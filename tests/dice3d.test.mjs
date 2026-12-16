@@ -44,3 +44,14 @@ test("the die never sinks into the table, in the air or rolling", async () => {
         }
     }
 });
+
+test("while the player lets it tumble the die stays in the air and keeps turning", async () => {
+    const {hover, contact} = await import("../web/js/dice3d.js");
+    const seen = new Set();
+    for (let s = 0; s < 30; s += 0.05) {
+        const {y, q} = hover(s);
+        assert.ok(y - contact(q) > 1, "clear of the table");
+        seen.add(top(q)[1]);
+    }
+    assert.equal(seen.size, 6, "every face comes up while it tumbles");
+});

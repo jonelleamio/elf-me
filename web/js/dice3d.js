@@ -243,24 +243,75 @@ export function mount(host, face = null) {
     return true;
 }
 
+// Where the die hovers while the player lets it tumble: up at the throwing spot,
+// bobbing and spinning on three changing axes (s = seconds since it started).
+export function hover(s) {
+    const q = turn("y", YAW)
+        .multiply(turn("x", s * 7.3 + 0.6 * wave(s, 0.31)))
+        .multiply(turn("z", s * 5.1))
+        .multiply(turn("y", s * 3.7));
+    return {
+        x: -1.1 * Math.cos(YAW) + 0.12 * wave(s, 0.9),
+        y: 1.4 + contact(q) + 0.18 * wave(s, 1.3),
+        z: 1.1 * Math.sin(YAW) - 0.2,
+        q,
+    };
+}
+
+// Keeps the die tumbling in mid-air until land() is called: the player decides
+// when to stop it, and only then is the result drawn. `cue("rattle")` fires
+// a few times a second. Returns false when no 3D die is mounted in `host`.
+export function tumble(host, {cue = () => {}} = {}) {
+    if (!world || world.renderer.domElement.parentNode !== host) return false;
+    const run = ++world.run;
+    const start = performance.now();
+    let rattles = 0;
+    world.held = null;
+    const step = now => {
+        if (run !== world.run) return;
+        const s = (now - start) / 1000;
+        world.held = hover(s);
+        place(world.held);
+        draw(host);
+        if (s > (rattles + 1) * 0.17) {
+            rattles++;
+            cue("rattle", 0.5);
+        }
+        requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+    return true;
+}
+
 // Plays the roll in the mounted canvas. `cue(kind, level)` lets the caller add
 // sound at bounces, face clacks and the landing; `cancelled()` is checked every
-// frame (Calm mode). Resolves when the die has landed, is cancelled, or another
-// mount took the canvas.
+// frame (Calm mode). After tumble(), the throw starts from wherever the die is
+// and blends into the landing; otherwise it starts with the shake. Resolves when
+// the die has landed, is cancelled, or another mount took the canvas.
 export function play(host, face, {cue = () => {}, cancelled = () => false} = {}) {
     if (!world || world.renderer.domElement.parentNode !== host) return Promise.resolve();
     const run = ++world.run;
-    const pending = cues();
+    const held = world.held;
+    world.held = null;
+    const offset = held ? T.throw : 0;
+    const pending = cues().filter(item => item.at >= offset);
+    const blend = 0.45;
     return new Promise(resolve => {
         const start = performance.now();
         const step = now => {
             if (run !== world.run || cancelled()) return resolve();
-            const t = Math.min(T.end, (now - start) / 1000);
+            const t = Math.min(T.end, offset + (now - start) / 1000);
             while (pending.length && pending[0].at <= t) {
                 const {kind, level} = pending.shift();
                 cue(kind, level);
             }
-            place(frame(t, face));
+            const state = frame(t, face);
+            if (held && t - offset < blend) {
+                const k = smooth((t - offset) / blend);
+                state.q = held.q.clone().slerp(state.q, k);
+                for (const key of ["x", "y", "z"]) state[key] = held[key] + (state[key] - held[key]) * k;
+            }
+            place(state);
             world.glow.intensity = t >= T.teeter ? 3 * clamp((t - T.teeter) / (T.end - T.teeter)) : 0;
             draw(host);
             if (t >= T.end) return resolve();

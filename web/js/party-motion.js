@@ -444,12 +444,16 @@ async function roll3d(stage, holder, face, labels) {
     const shouts = labels.shout ?? ["Shake it…", "Shout your number!", "Roll it good!"];
     const timers = [];
     const later = (ms, cue) => timers.push(setTimeout(() => quiet() || cue(), ms));
-    shouts.forEach((text, i) => later(200 + i * 1050, () => shout(art, text, [-7, 6, -4][i % 3])));
-    let at = 0;
-    for (let i = 0; i < 20; i++) {
-        at += 250 - i * 9;
-        later(at, () => tick(0.55 + (i % 4) * 0.05));
+    // After a player-stopped tumble the die is thrown straight away; the shouting already happened.
+    if (!holder.tumbling) {
+        shouts.forEach((text, i) => later(200 + i * 1050, () => shout(art, text, [-7, 6, -4][i % 3])));
+        let at = 0;
+        for (let i = 0; i < 20; i++) {
+            at += 250 - i * 9;
+            later(at, () => tick(0.55 + (i % 4) * 0.05));
+        }
     }
+    holder.tumbling = false;
     try {
         await holder.dice3d.play(holder, face, {
             cancelled: quiet,
@@ -465,7 +469,31 @@ async function roll3d(stage, holder, face, labels) {
 // 2. wind up and throw it across the table, three bounces and a clack each time,
 // 3. it teeters on an edge, wobbling one way then the other,
 // 4. and flops onto the recorded face. The face never changes: only the drama.
+// Let the die tumble until the player stops it. Nothing is drawn yet: the
+// result is rolled only when they press Stop. Returns false in Calm mode or
+// with reduced motion, where the button simply rolls.
+export function tumble(stage, labels = {}) {
+    if (quiet()) return false;
+    const holder = stage.querySelector(".party-dice");
+    const art = stage.querySelector(".party-art");
+    if (!holder) return false;
+    const [first, second] = labels.shout ?? ["Shout your number!", "Hit stop!"];
+    shout(art, first, -6);
+    setTimeout(() => holder.tumbling && !quiet() && shout(art, second, 5), 1300);
+    holder.tumbling = true;
+    holder.dataset.tumbling = "true";
+    if (holder.dice3d?.tumble(holder, {cue: () => tick(0.5, 0.6)})) return true;
+    const cube = holder.querySelector(".party-cube");
+    holder.spin = cube?.animate?.([{transform: turn(0, 0)}, {transform: turn(360, 720)}], {duration: 700, iterations: Infinity});
+    return true;
+}
+
 async function rollShow(stage, cube, x, y, face, labels) {
+    const holder = stage.querySelector(".party-dice");
+    if (holder?.spin) {
+        holder.spin.cancel();
+        holder.spin = null;
+    }
     const art = stage.querySelector(".party-art");
     const pose = (dx, dy, rx, ry, scale = "") => `translate(${dx}%, ${dy}%) ${scale} ${turn(rx, ry)}`;
     const shouts = labels.shout ?? ["Shake it…", "Shout your number!", "Roll it good!"];
